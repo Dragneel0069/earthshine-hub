@@ -1,6 +1,13 @@
 import { useCallback, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+    dataLayer?: unknown[];
+  }
+}
+
 // Analytics configuration - set your GA4 Measurement ID here when ready
 const GA_MEASUREMENT_ID = import.meta.env.VITE_GA_MEASUREMENT_ID || 'G-FSYKJ23SGW';
 
@@ -15,7 +22,7 @@ const initializeGA = () => {
   if (!GA_MEASUREMENT_ID || typeof window === 'undefined') return;
   
   // Check if already loaded
-  if ((window as any).gtag) return;
+  if (window.gtag) return;
 
   // Load gtag script
   const script = document.createElement('script');
@@ -24,11 +31,11 @@ const initializeGA = () => {
   document.head.appendChild(script);
 
   // Initialize gtag
-  (window as any).dataLayer = (window as any).dataLayer || [];
-  function gtag(...args: any[]) {
-    (window as any).dataLayer.push(args);
+  window.dataLayer = window.dataLayer || [];
+  function gtag(...args: unknown[]) {
+    window.dataLayer.push(args);
   }
-  (window as any).gtag = gtag;
+  window.gtag = gtag;
   gtag('js', new Date());
   gtag('config', GA_MEASUREMENT_ID, {
     send_page_view: false, // We'll send page views manually for SPA
@@ -39,7 +46,7 @@ const initializeGA = () => {
 const trackPageView = (path: string, title?: string) => {
   if (!GA_MEASUREMENT_ID || !hasAnalyticsConsent()) return;
   
-  const gtag = (window as any).gtag;
+  const gtag = window.gtag;
   if (!gtag) return;
 
   gtag('event', 'page_view', {
@@ -52,11 +59,11 @@ const trackPageView = (path: string, title?: string) => {
 // Track custom event
 const trackEvent = (
   eventName: string,
-  parameters?: Record<string, any>
+  parameters?: Record<string, unknown>
 ) => {
   if (!GA_MEASUREMENT_ID || !hasAnalyticsConsent()) return;
   
-  const gtag = (window as any).gtag;
+  const gtag = window.gtag;
   if (!gtag) return;
 
   gtag('event', eventName, parameters);
@@ -123,7 +130,7 @@ export function useAnalytics() {
   }, [location.pathname]);
 
   // Memoized track function
-  const track = useCallback((eventName: string, parameters?: Record<string, any>) => {
+  const track = useCallback((eventName: string, parameters?: Record<string, unknown>) => {
     trackEvent(eventName, parameters);
   }, []);
 

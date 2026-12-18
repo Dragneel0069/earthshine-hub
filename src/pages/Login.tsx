@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Navbar } from "@/components/layout/Navbar";
+import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -50,7 +50,7 @@ const Login = () => {
     const result = loginSchema.safeParse({ email, password });
     if (!result.success) {
       const fieldErrors: { email?: string; password?: string } = {};
-      result.error.errors.forEach((err) => {
+      result.error.issues.forEach((err) => {
         if (err.path[0] === "email") fieldErrors.email = err.message;
         if (err.path[0] === "password") fieldErrors.password = err.message;
       });
@@ -77,7 +77,8 @@ const Login = () => {
 
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
-    await signInWithGoogle();
+    const {error}=await signInWithGoogle();
+    if(error)setIsGoogleLoading(false);
     // OAuth redirects, so no need to handle loading state after
   };
 
@@ -90,13 +91,13 @@ const Login = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="zg min-h-screen bg-background">
       <SEO 
         title="Login"
         url="/login"
-        description="Sign in to your Zero Graph account to access your emissions dashboard, reports, and carbon offset marketplace."
+        description="Sign in to your Zero Graph account to access your organization's emissions dashboard and reports."
       />
-      <Navbar />
+      <PublicHeader />
       <main className="container flex items-center justify-center py-16 lg:py-24">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">

@@ -97,7 +97,7 @@ export interface SupplyChainEmission {
 
 export interface CalculatorInput {
   type: 'energy' | 'transport' | 'waste' | 'water' | 'supply_chain';
-  data: Record<string, any>;
+  data: Record<string, unknown>;
 }
 
 export interface CalculatorResult {

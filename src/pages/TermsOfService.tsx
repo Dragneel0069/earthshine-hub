@@ -1,4 +1,4 @@
-import { Navbar } from "@/components/layout/Navbar";
+import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Card, CardContent } from "@/components/ui/card";
 import { 
   FileText, 
@@ -177,7 +177,7 @@ const TermsOfService = () => {
     <>
       <SEO title="Terms of Service" url="/terms" description="Read Zero Graph's terms of service. Understand your rights and responsibilities when using our carbon tracking platform." />
       <div className="min-h-screen bg-background">
-        <Navbar />
+        <PublicHeader />
         
         {/* Hero Section */}
         <section className="py-16 bg-gradient-to-b from-muted to-background">

@@ -1,4 +1,4 @@
-import { Helmet } from 'react-helmet-async';
+import { Helmet } from "react-helmet-async";
 
 interface SEOProps {
   title?: string;
@@ -6,59 +6,46 @@ interface SEOProps {
   keywords?: string;
   image?: string;
   url?: string;
-  type?: 'website' | 'article';
+  type?: "website" | "article";
   noIndex?: boolean;
   jsonLd?: Record<string, unknown>;
 }
 
-const BASE_URL = 'https://zerograph.in';
+const BASE_URL = "https://zerograph.in";
 const DEFAULT_IMAGE = `${BASE_URL}/og-image.png`;
-const SITE_NAME = 'Zero Graph';
+const SITE_NAME = "Zero Graph";
 
 const organizationJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'Zero Graph',
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Zero Graph",
   url: BASE_URL,
-  logo: `${BASE_URL}/logo.png`,
-  description: "India's leading carbon accounting and BRSR compliance platform for enterprises and SMEs.",
-  foundingDate: '2024',
-  areaServed: 'IN',
-  sameAs: [
-    'https://x.com/zeraboronkagraph',
-    'https://www.linkedin.com/company/zero-graph',
-  ],
-  contactPoint: {
-    '@type': 'ContactPoint',
-    email: 'info@zerograph.in',
-    contactType: 'customer service',
-    availableLanguage: ['English', 'Hindi'],
-  },
+  logo: `${BASE_URL}/mark.svg`,
+  description:
+    "Carbon accounting and emissions reporting for Indian businesses.",
+  areaServed: "IN",
+  email: "info@zerograph.in",
 };
 
 const websiteJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
+  "@context": "https://schema.org",
+  "@type": "WebSite",
   name: SITE_NAME,
   url: BASE_URL,
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: `${BASE_URL}/knowledge-agent?q={search_term_string}`,
-    'query-input': 'required name=search_term_string',
-  },
 };
-
 export function SEO({
   title,
-  description = "Zero Graph is India's #1 carbon accounting platform. Track emissions, automate BRSR compliance, buy verified carbon credits, and achieve net zero.",
-  keywords = 'zerograph, zero graph, carbon accounting India, carbon footprint calculator, BRSR compliance, carbon credits India, emissions tracking, sustainability platform, GHG protocol, net zero India, ESG reporting, carbon offset',
+  description = "Calculate Scope 1, 2 and 3 emissions, review emission factors and export carbon footprint reports for India's financial year.",
+  keywords = "zerograph, zero graph, carbon accounting India, carbon footprint calculator, emission factors, emissions tracking, sustainability platform, GHG protocol, net zero India, ESG reporting, carbon offset",
   image = DEFAULT_IMAGE,
   url,
-  type = 'website',
+  type = "website",
   noIndex = false,
   jsonLd,
 }: SEOProps) {
-  const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} - India's #1 Carbon Accounting & BRSR Compliance Platform`;
+  const fullTitle = title
+    ? `${title} | ${SITE_NAME}`
+    : `${SITE_NAME} - Carbon accounting and reporting`;
   const fullUrl = url ? `${BASE_URL}${url}` : BASE_URL;
 
   return (
@@ -95,9 +82,7 @@ export function SEO({
         {JSON.stringify(websiteJsonLd)}
       </script>
       {jsonLd && (
-        <script type="application/ld+json">
-          {JSON.stringify(jsonLd)}
-        </script>
+        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       )}
     </Helmet>
   );

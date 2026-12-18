@@ -165,7 +165,7 @@ export default function ComplianceHub() {
         .single();
       
       if (!membership) return null;
-      const org = (membership as any).organizations;
+      const org = membership.organizations;
       return {
         company_name: org?.name || '',
         industry_type: org?.sector || '',
@@ -226,7 +226,7 @@ export default function ComplianceHub() {
       });
 
       // Emissions Summary
-      const emissionsY = (doc as any).lastAutoTable.finalY + 15;
+      const emissionsY = (doc as jsPDF & {lastAutoTable: {finalY: number}}).lastAutoTable.finalY + 15;
       doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
       doc.text("GHG Emissions Summary", 20, emissionsY);
@@ -248,7 +248,7 @@ export default function ComplianceHub() {
       });
 
       // Framework Requirements
-      const reqY = (doc as any).lastAutoTable.finalY + 15;
+      const reqY = (doc as jsPDF & {lastAutoTable: {finalY: number}}).lastAutoTable.finalY + 15;
       doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
       doc.text(`${framework?.name} Requirements Checklist`, 20, reqY);
@@ -264,7 +264,7 @@ export default function ComplianceHub() {
       });
 
       // Disclaimer
-      const disclaimerY = (doc as any).lastAutoTable.finalY + 15;
+      const disclaimerY = (doc as jsPDF & {lastAutoTable: {finalY: number}}).lastAutoTable.finalY + 15;
       doc.setFontSize(9);
       doc.setFont("helvetica", "italic");
       doc.text("This report is auto-generated and should be reviewed by sustainability professionals", 20, disclaimerY);

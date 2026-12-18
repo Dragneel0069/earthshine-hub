@@ -1,4 +1,4 @@
-import { Navbar } from "@/components/layout/Navbar";
+import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Shield, Database, Cookie, Globe, UserCheck, Mail, Clock, Lock } from "lucide-react";
@@ -12,7 +12,7 @@ const sections = [
     title: "Introduction",
     content: `Zero Graph ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our carbon tracking and sustainability platform.
 
-We comply with the Information Technology Act, 2000, the Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011, the General Data Protection Regulation (GDPR), and other applicable data protection laws.
+Browser workspaces and demo edits are saved in local storage on this browser profile. They are separate from your account and remain on the device after you sign out. Delete a browser workspace from Settings or clear site data to remove it. Signed-in organization records are stored in Supabase.
 
 By accessing or using our services, you agree to this Privacy Policy. If you do not agree with our policies, please do not use our platform.`,
   },
@@ -238,7 +238,7 @@ export default function PrivacyPolicy() {
   return (
     <div className="min-h-screen bg-background">
       <SEO title="Privacy Policy" url="/privacy" description="Learn how Zero Graph collects, uses, and protects your data. Our privacy policy covers GDPR compliance and Indian data protection laws." />
-      <Navbar />
+      <PublicHeader />
       
       {/* Hero Section */}
       <section className="relative py-16 overflow-hidden">

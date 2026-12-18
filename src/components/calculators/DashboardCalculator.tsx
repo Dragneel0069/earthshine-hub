@@ -522,9 +522,9 @@ export function DashboardCalculator() {
 }
 
 // Form Components
-interface FormProps {
-  [key: string]: string | ((value: string) => void);
-}
+type FormProps<K extends string> = Record<K, string> & {
+  [P in K as `set${Capitalize<P>}`]: (value: string) => void;
+};
 
 function Scope1Form({
   naturalGas, setNaturalGas,
@@ -535,7 +535,7 @@ function Scope1Form({
   fleetPetrol, setFleetPetrol,
   refrigerantKg, setRefrigerantKg,
   refrigerantType, setRefrigerantType,
-}: any) {
+}: FormProps<"naturalGas" | "dieselStationary" | "furnaceOil" | "coalTonnes" | "fleetDiesel" | "fleetPetrol" | "refrigerantKg" | "refrigerantType">) {
   return (
     <div
       className="space-y-8"
@@ -605,7 +605,7 @@ function Scope2Form({
   electricityKwh, setElectricityKwh,
   renewablePercent, setRenewablePercent,
   dgDiesel, setDgDiesel,
-}: any) {
+}: FormProps<"electricityKwh" | "renewablePercent" | "dgDiesel">) {
   return (
     <div
       className="space-y-8"
@@ -650,7 +650,7 @@ function Scope3Form({
   employeeCount, setEmployeeCount,
   avgCommute, setAvgCommute,
   downstreamTransportTonneKm, setDownstreamTransportTonneKm,
-}: any) {
+}: FormProps<"purchasedGoodsLakhs" | "wasteKg" | "recycledPercent" | "businessTravelKm" | "employeeCount" | "avgCommute" | "downstreamTransportTonneKm">) {
   return (
     <div
       className="space-y-8"
@@ -707,7 +707,7 @@ function ProcessForm({
   primaryAluminumTonnes, setPrimaryAluminumTonnes,
   ammoniaTonnes, setAmmoniaTonnes,
   hydrogenTonnes, setHydrogenTonnes,
-}: any) {
+}: FormProps<"steelBOFTonnes" | "steelEAFTonnes" | "clinkerTonnes" | "primaryAluminumTonnes" | "ammoniaTonnes" | "hydrogenTonnes">) {
   return (
     <div
       className="space-y-8"

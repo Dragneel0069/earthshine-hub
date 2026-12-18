@@ -1,96 +1,78 @@
-import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
-import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from './useAuth';
-import type { Tables } from '@/integrations/supabase/types';
+import { useState, createContext, useContext, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "./useAuth";
+import type { Tables } from "@/integrations/supabase/types";
 
-type Organization = Tables<'organizations'>;
-type OrganizationMember = Tables<'organization_members'>;
-
+type Organization = Tables<"organizations">;
+type OrganizationMember = Tables<"organization_members">;
 interface OrganizationContextType {
   organization: Organization | null;
   membership: OrganizationMember | null;
+  organizations: Organization[];
+  selectOrganization: (id: string) => void;
   loading: boolean;
+  error: boolean;
   hasOrganization: boolean;
   refetch: () => Promise<void>;
 }
 
-const OrganizationContext = createContext<OrganizationContextType | undefined>(undefined);
-
+const OrganizationContext = createContext<OrganizationContextType | undefined>(
+  undefined,
+);
 export function OrganizationProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const [organization, setOrganization] = useState<Organization | null>(null);
-  const [membership, setMembership] = useState<OrganizationMember | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const fetchOrganization = async () => {
-    if (!user) {
-      setOrganization(null);
-      setMembership(null);
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    try {
-      // Get user's active membership
-      const { data: membershipData, error: membershipError } = await supabase
-        .from('organization_members')
-        .select('*')
-        .eq('user_id', user.id)
-        .eq('is_active', true)
-        .limit(1)
-        .maybeSingle();
-
-      if (membershipError) throw membershipError;
-
-      if (membershipData) {
-        setMembership(membershipData);
-        
-        // Fetch organization details
-        const { data: orgData, error: orgError } = await supabase
-          .from('organizations')
-          .select('*')
-          .eq('id', membershipData.org_id)
-          .maybeSingle();
-
-        if (orgError) throw orgError;
-        setOrganization(orgData);
-      } else {
-        setMembership(null);
-        setOrganization(null);
+  const [selected, setSelected] = useState<string>();
+  const memberships = useQuery({
+    queryKey: ["organization-memberships", user?.id],
+    enabled: !!user,
+    retry: 1,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("organization_members")
+        .select("*, organizations(*)")
+        .eq("user_id", user.id)
+        .eq("is_active", true)
+        .order("org_id");
+      if (
+        error ||
+        data.some(
+          (m) =>
+            !m.organizations ||
+            m.user_id !== user.id ||
+            m.org_id !== m.organizations.id,
+        )
+      ) {
+        throw Error("Organization access could not be verified.");
       }
-    } catch (error) {
-      console.error('Error fetching organization:', error);
-      setOrganization(null);
-      setMembership(null);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchOrganization();
-  }, [user?.id]);
-
+      return data;
+    },
+  });
+  const all = user ? (memberships.data ?? []) : [];
+  const membership = all.find((m) => m.org_id === selected) ?? all[0] ?? null;
+  const organization = membership?.organizations ?? null;
   return (
-    <OrganizationContext.Provider 
-      value={{ 
-        organization, 
-        membership, 
-        loading, 
+    <OrganizationContext.Provider
+      value={{
+        organization,
+        membership,
+        organizations: all.map((m) => m.organizations),
+        selectOrganization: setSelected,
         hasOrganization: !!organization,
-        refetch: fetchOrganization 
+        loading: !!user && memberships.isLoading,
+        error: !!user && memberships.isError,
+        refetch: async () => {
+          await memberships.refetch();
+        },
       }}
     >
       {children}
     </OrganizationContext.Provider>
   );
 }
-
 export function useOrganization() {
   const context = useContext(OrganizationContext);
-  if (context === undefined) {
-    throw new Error('useOrganization must be used within an OrganizationProvider');
-  }
+  if (!context)
+    throw Error("useOrganization must be used within an OrganizationProvider");
   return context;
 }

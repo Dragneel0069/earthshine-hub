@@ -34,7 +34,7 @@ export const EmissionsByCategory = ({ sources }: EmissionsByCategoryProps) => {
   // Sort by emissions descending
   categoryData.sort((a, b) => b.emissions - a.emissions);
 
-  const CustomTooltip = ({ active, payload }: any) => {
+  const CustomTooltip = ({ active, payload }: import('recharts').TooltipProps<number, string>) => {
     if (active && payload && payload.length) {
       const data = payload[0];
       return (

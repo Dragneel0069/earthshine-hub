@@ -1,73 +1,70 @@
-# Welcome to your Lovable project
+# ZeroGraph
 
-## Project info
+ZeroGraph turns activity data into a working greenhouse gas inventory for Indian financial years. The home page opens an interactive, fictional demonstration. Prospects can try the product before sharing company data. Use `/platform` for the sales page and [PILOT.md](PILOT.md) for the launch checklist.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Run locally
 
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Use Node 24 and npm 11. The tested lockfile is `package-lock.json`. Older Bun lockfiles predate the inventory work. If you have the prebuilt local edition, run `node serve.mjs` in the extracted folder and open `http://127.0.0.1:4317` on that computer.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm ci
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+The development server uses port 5173. For the production build, run the following.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```sh
+npm run typecheck
+npm test
+npm run lint
+npm run build
+npm run preview -- --port 4173 --strictPort
+```
 
-**Use GitHub Codespaces**
+Serve `dist/` over HTTPS, with missing navigation paths rewritten to `index.html`. Keep existing static files accessible. Leave the service worker and HTML revalidatable on deploy. Preview is for testing. No migration runs as part of a build.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Workspaces
 
-## What technologies are used for this project?
+- **Demo** has two years of synthetic records. It identifies itself in the workspace selector and both exports. Reset it under Settings.
+- **Browser** workspaces start empty. They use local storage in the current browser profile. Anyone using the profile can access them. They remain after account logout and disappear when site data is cleared. Use Settings to save a JSON backup, then restore it into a separate browser workspace. Backup and export files are unencrypted.
+- **Account** workspaces use the existing Supabase Auth and organization schema. Membership selection, permissions and activity queries are organization-specific. A new account with no membership can create an organization using the existing membership trigger. Browser data is never uploaded automatically.
 
-This project is built with:
+The source distribution omits environment files. The original Git checkout contains client configuration, so use a staging override before any real account testing. With no configuration, the browser edition still works. For a staging project, copy `.env.example` to `.env.local` and fill in your own public client settings. Never put a service role secret or a private key in a Vite variable. Rebuild after changing settings.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Account mode expects the existing `organizations`, `organization_members`, `profiles` and `emissions_records` tables, membership triggers and row-level policies. Check the target schema and auth redirect allowlist for `/`, `/dashboard` and `/reset-password`. Enable Google OAuth separately if used. Review the historical migrations on an isolated staging database before applying any SQL. The new UI does not require a new table.
 
-## How can I deploy this project?
+## Walk through the product
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+1. Choose **Create workspace** in the sidebar. Select FY 2025–26.
+2. In **Calculator**, choose Grid electricity. Record 1,000 kWh on 1 April 2025. The result is 675 kg, or 0.675 tonnes, of CO₂.
+3. Add 100 L of mineral diesel on the same day. This adds 266.155 kg CO₂e to Scope 1. The total becomes 0.941155 tCO₂e.
+4. Review quantities, sources and units in **Activity log**. A draft opens for editing. Rejected activities are excluded. Only single-date drafts are editable in this UI.
+5. Use **Reports** to download a summary PDF and detailed activity CSV. In **Reduction plan**, adjust one source at a time. The simulation does not change the inventory.
 
-## Can I connect a custom domain to my Lovable project?
+Use **Import data** for batches up to 500 rows and 1 MB. Replace the examples in the downloaded template. Keep the six headers, exact units and activity codes. Each row belongs to the selected year. For repeated identical transactions, include unique references. A failure rejects the batch before saving. The detailed CSV is an audit export, separate from the input template.
 
-Yes, you can!
+## Calculation boundaries
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+Quantity times a recorded factor returns kilograms. Summaries add unrounded row values and divide by 1,000 for tonnes. FY 2025–26 spans 1 April 2025 to 31 March 2026 inclusive. Dates use the Indian civil calendar, and a period-spanning record is counted at its start. Split records at financial-year and month boundaries before importing when period allocation matters.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+The working inventory includes drafts, pending review, approved and locked rows. A record in a month indicates activity, not complete coverage. Prior-year comparisons require entries in all 12 months of both years and a positive baseline. No offsets are deducted. Existing Supabase rows retain their stored kg and factor metadata. Check historical rows with missing references before relying on them.
+
+- [CEA CO₂ Baseline Database v22, Annexure I](https://cea.nic.in/api/cdm-report-version/view-pdf/en/82) supplies location-based Indian grid CO₂ including renewable generation. A tonne per MWh equals a kilogram per kWh. Years beyond FY 2025–26 use the latest bundled value as a labelled proxy. This series omits non-CO₂ gases.
+- [UK Government 2025 conversion factors](https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2025) supply the other defaults. The flat-file row IDs are visible in the library. LPG, landfill and paper use tonne rates divided by 1,000. Travel and freight use the stated passenger, vehicle or tonne distance. UK rates are proxies outside the UK. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+- Use a custom factor for substantiated site or supplier figures. Record the source, unit and vintage. The platform does not independently validate user-entered factors.
+- These are gross working estimates. Assurance, BRSR filing, market-based Scope 2 calculations, a complete Scope 3 inventory and carbon credit transactions require separate review. The PDF uses embedded Latin fonts. Use CSV for source text in all scripts.
+
+## Verification and code map
+
+`src/inventory/model.ts` defines factors and aggregations, `useWorkspace.ts` handles storage and mutations, and `csv.ts`, `backup.ts` and `pdf.ts` define file formats. The PDF embeds static instances of Inter under the SIL Open Font License in `src/assets/fonts`. The landscape is an original generated illustration. The main interface uses the existing React, Vite, Radix and Supabase stack.
+
+The Node tests cover dates, conversions, aggregate consistency, imports, backup integrity and formula escaping. Browser checks require Python Playwright and Chromium. Start the production preview on port 4173, then run the following.
+
+```sh
+python tests/workflow.py 4173
+python tests/organizations.py 4173
+```
+
+The organization test intercepts outgoing requests and uses synthetic users. It requires a build with Supabase enabled. Dummy settings such as a syntactically valid HTTPS URL under `.invalid` and a placeholder public key suffice for this intercepted test. It does not verify live row-level security.
+
+The previous dashboard, compliance generator, and marketing prototypes remain in source for reference. Main routes now lead to the inventory. The prior industry calculator is at `/tools/industry`. Other legacy pages such as marketplace and CBAM remain separate from the new inventory. Review them before offering them as customer services. Earlier implementation summaries describe the previous version.

@@ -19,7 +19,7 @@ export const EmissionsBreakdownChart = ({ footprint }: EmissionsBreakdownChartPr
     { name: 'Scope 3', value: footprint.scope3, color: COLORS.scope3 },
   ].filter(item => item.value > 0);
 
-  const CustomTooltip = ({ active, payload }: any) => {
+  const CustomTooltip = ({ active, payload }: import('recharts').TooltipProps<number, string>) => {
     if (active && payload && payload.length) {
       const data = payload[0];
       return (

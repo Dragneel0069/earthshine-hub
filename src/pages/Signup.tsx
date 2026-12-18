@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Navbar } from "@/components/layout/Navbar";
+import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,12 +15,13 @@ import { useRateLimiter } from "@/hooks/useRateLimiter";
 
 const benefits = [
   "Track emissions across all operations",
-  "Generate compliance-ready reports",
-  "Access carbon offset marketplace",
-  "14-day free trial, no credit card",
+  "Export emissions reports in PDF and CSV",
+  "Trace every emission factor",
+  "Model reductions by source",
 ];
 
 const Signup = () => {
+  const [checkEmail,setCheckEmail]=useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [company, setCompany] = useState("");
@@ -50,7 +51,8 @@ const Signup = () => {
     const securityCheck = validateSubmission();
     if (!securityCheck.valid) {
       console.warn('Security validation failed:', securityCheck.reason);
-      return; // Silent fail for bots
+      if(securityCheck.reason==="timing") setErrors({email:"Please wait a moment and submit again."});
+      return;
     }
 
     // Rate limiting check
@@ -67,7 +69,7 @@ const Signup = () => {
     const result = signupSchema.safeParse({ firstName, lastName, company, email, password });
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
-      result.error.errors.forEach((err) => {
+      result.error.issues.forEach((err) => {
         if (err.path[0]) fieldErrors[err.path[0] as string] = err.message;
       });
       setErrors(fieldErrors);
@@ -75,13 +77,14 @@ const Signup = () => {
     }
 
     setIsLoading(true);
-    const { error } = await signUp(email, password, {
+    const { error,confirmEmail } = await signUp(email, password, {
       first_name: firstName,
       last_name: lastName,
       company,
     });
     setIsLoading(false);
 
+    if(confirmEmail){setCheckEmail(true);return;}
     if (!error) {
       navigate("/dashboard");
     }
@@ -89,10 +92,13 @@ const Signup = () => {
 
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
-    await signInWithGoogle();
+    const {error}=await signInWithGoogle();
+    if(error)setIsGoogleLoading(false);
     // OAuth redirects, so no need to handle loading state after
   };
 
+  if(checkEmail) return <main className="zg zg-center"><section className="zg-card zg-pad zg-stack"><h1>Check your inbox</h1>
+    <p>If your email needs verification, follow the link sent to {email} to finish signing up.</p><Link to="/login" className="zg-link">Back to sign in</Link></section></main>;
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -102,14 +108,14 @@ const Signup = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="zg min-h-screen bg-background">
       <SEO 
         title="Sign Up"
         url="/signup"
-        description="Create your free Zero Graph account. Start tracking emissions, generating compliance reports, and accessing carbon credits today."
+        description="Create your ZeroGraph account to calculate emissions and prepare your company inventory."
       />
-      <Navbar />
-      <main className="container py-16 lg:py-24">
+      <PublicHeader />
+      <main className="container py-8 lg:py-14">
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-24 items-center max-w-5xl mx-auto">
           {/* Left side - Benefits */}
           <div className="hidden lg:block">
@@ -117,7 +123,7 @@ const Signup = () => {
               Start your sustainability journey
             </h1>
             <p className="text-muted-foreground text-lg mb-8">
-              Join thousands of organizations reducing their environmental impact with Zero Graph.
+              Bring your activity data and emission factors together in a shared company inventory.
             </p>
             <ul className="space-y-4">
               {benefits.map((benefit, index) => (

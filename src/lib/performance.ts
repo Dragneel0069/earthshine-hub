@@ -104,9 +104,10 @@ export function prefersReducedMotion(): boolean {
 export function getConnectionSpeed(): 'slow' | 'fast' | 'unknown' {
   if (typeof navigator === 'undefined') return 'unknown';
   
-  const connection = (navigator as any).connection || 
-                     (navigator as any).mozConnection || 
-                     (navigator as any).webkitConnection;
+  const network = navigator as Navigator & Partial<Record<
+    'connection' | 'mozConnection' | 'webkitConnection', { effectiveType?: string }
+  >>;
+  const connection = network.connection || network.mozConnection || network.webkitConnection;
   
   if (!connection) return 'unknown';
   

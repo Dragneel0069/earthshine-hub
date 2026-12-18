@@ -29,7 +29,7 @@ export const SupplyChainCalculator = () => {
   const [suppliers, setSuppliers] = useState<Supplier[]>([
     { id: '1', name: '', category: 'raw_materials', spend: 0, emissionIntensity: 0.025 }
   ]);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<ReturnType<typeof calculateSupplyChainFootprint> | null>(null);
 
   const addSupplier = () => {
     setSuppliers([
@@ -48,7 +48,7 @@ export const SupplyChainCalculator = () => {
     setSuppliers(suppliers.filter(s => s.id !== id));
   };
 
-  const updateSupplier = (id: string, field: keyof Supplier, value: any) => {
+  const updateSupplier = (id: string, field: keyof Supplier, value: Supplier[keyof Supplier]) => {
     setSuppliers(suppliers.map(s => {
       if (s.id === id) {
         const updated = { ...s, [field]: value };
@@ -173,7 +173,7 @@ export const SupplyChainCalculator = () => {
 
             <div className="space-y-2">
               <h4 className="text-sm font-medium">Breakdown by Category</h4>
-              {result.breakdown.map((item: any, index: number) => (
+              {result.breakdown.map((item, index) => (
                 <div key={index} className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">{item.category}</span>
                   <span className="font-medium">

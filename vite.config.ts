@@ -8,18 +8,18 @@ import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
-    port: 8080,
+    port: 5173,
   },
   plugins: [
     react(),
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.png", "og-image.png"],
+      includeAssets: ["favicon.png"],
       manifest: {
         name: "Zero Graph - Carbon Emissions Tracking",
         short_name: "Zero Graph",
-        description: "Track, reduce, and offset your carbon footprint with India's leading carbon emissions platform",
+        description: "Calculate and report emissions across Scopes 1, 2 and 3",
         theme_color: "#059669",
         background_color: "#0a0a0a",
         display: "standalone",
@@ -31,20 +31,20 @@ export default defineConfig(({ mode }) => ({
             src: "/pwa-192x192.png",
             sizes: "192x192",
             type: "image/png",
-            purpose: "any"
+            purpose: "any",
           },
           {
             src: "/pwa-512x512.png",
             sizes: "512x512",
             type: "image/png",
-            purpose: "any"
+            purpose: "any",
           },
           {
             src: "/pwa-maskable-512x512.png",
             sizes: "512x512",
             type: "image/png",
-            purpose: "maskable"
-          }
+            purpose: "maskable",
+          },
         ],
         categories: ["business", "productivity", "utilities"],
         shortcuts: [
@@ -52,56 +52,39 @@ export default defineConfig(({ mode }) => ({
             name: "Dashboard",
             short_name: "Dashboard",
             url: "/dashboard",
-            icons: [{ src: "/pwa-192x192.png", sizes: "192x192" }]
+            icons: [{ src: "/pwa-192x192.png", sizes: "192x192" }],
           },
           {
             name: "Calculator",
             short_name: "Calculator",
-            url: "/calculators",
-            icons: [{ src: "/pwa-192x192.png", sizes: "192x192" }]
-          }
-        ]
+            url: "/calculator",
+            icons: [{ src: "/pwa-192x192.png", sizes: "192x192" }],
+          },
+        ],
       },
       workbox: {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MiB
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "google-fonts-cache",
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "gstatic-fonts-cache",
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          }
-        ]
-      }
-    })
+        globIgnores: ["**/og-image.png"],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff2}"],
+        navigateFallbackDenylist: [/^\/handoff\//, /\.(?:pdf|csv|zip)$/],
+      },
+    }),
   ].filter(Boolean),
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ["react", "react-dom", "react-router-dom"],
+          account: ["@supabase/supabase-js", "@tanstack/react-query"],
+          documents: ["jspdf", "jspdf-autotable"],
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
-    dedupe: ["react", "react-dom", "three"],
+    dedupe: ["react", "react-dom"],
   },
 }));

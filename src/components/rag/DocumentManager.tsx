@@ -94,7 +94,7 @@ export function DocumentManager({ documents, onDocumentsChange, isLoading }: Doc
     const result = addTextDocumentSchema.safeParse({ title, content });
     
     if (!result.success) {
-      const firstError = result.error.errors[0];
+      const firstError = result.error.issues[0];
       toast.error(firstError?.message || "Validation error");
       return;
     }
@@ -119,7 +119,7 @@ export function DocumentManager({ documents, onDocumentsChange, isLoading }: Doc
     const result = addUrlDocumentSchema.safeParse({ title, url });
     
     if (!result.success) {
-      const firstError = result.error.errors[0];
+      const firstError = result.error.issues[0];
       toast.error(firstError?.message || "Validation error");
       return;
     }

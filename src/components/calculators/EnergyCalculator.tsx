@@ -14,7 +14,7 @@ export const EnergyCalculator = () => {
   const [electricityConsumption, setElectricityConsumption] = useState('');
   const [fuelType, setFuelType] = useState('diesel');
   const [fuelAmount, setFuelAmount] = useState('');
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<ReturnType<typeof calculateEnergyFootprint> | null>(null);
 
   const handleCalculate = () => {
     const electricity = electricityConsumption ? [{
@@ -149,7 +149,7 @@ export const EnergyCalculator = () => {
 
             <div className="space-y-2">
               <h4 className="text-sm font-medium">Breakdown</h4>
-              {result.breakdown.map((item: any, index: number) => (
+              {result.breakdown.map((item, index) => (
                 <div key={index} className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">{item.category}</span>
                   <span className="font-medium">

@@ -1,4 +1,4 @@
-import { Navbar } from "@/components/layout/Navbar";
+import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -84,7 +84,7 @@ const Consultation = () => {
     
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
-      result.error.errors.forEach((err) => {
+      result.error.issues.forEach((err) => {
         if (err.path[0]) fieldErrors[err.path[0] as string] = err.message;
       });
       setErrors(fieldErrors);
@@ -98,24 +98,13 @@ const Consultation = () => {
     
     setIsSubmitting(true);
     
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    toast({
-      title: "Consultation Request Sent!",
-      description: "Our team will contact you within 24 hours.",
-    });
-    
-    // Reset form
-    setFirstName("");
-    setLastName("");
-    setEmail("");
-    setPhone("");
-    setCompany("");
-    setCompanySize("");
-    setService("");
-    setMessage("");
-    
+    const draft = [
+      "I'd like to discuss a ZeroGraph pilot.",
+      "Organization: " + company, "Team size: " + companySize, "Topic: " + service,
+      "Contact: " + firstName + " " + lastName, email, phone, message
+    ].join("\n");
+    window.location.href = "mailto:info@zerograph.in?subject=ZeroGraph%20pilot&body=" + encodeURIComponent(draft);
+    toast({title:"Send the draft in your mail app",description:"If it did not open, email info@zerograph.in. Your details are still here."});
     setIsSubmitting(false);
   };
 
@@ -127,7 +116,7 @@ const Consultation = () => {
         description="Get a free consultation with our sustainability experts. We help with carbon assessments, BRSR compliance, Net Zero strategies, and offset planning."
         keywords="sustainability consultation India, carbon assessment, BRSR compliance help, Net Zero strategy, carbon offset planning"
       />
-      <Navbar />
+      <PublicHeader />
       
       {/* Hero */}
       <section className="py-16 bg-gradient-to-b from-primary/5 to-background">
@@ -293,12 +282,12 @@ const Consultation = () => {
                           Submitting...
                         </>
                       ) : (
-                        "Request Consultation"
+                        "Open email draft"
                       )}
                     </Button>
                     
                     <p className="text-xs text-muted-foreground text-center">
-                      By submitting this form, you agree to our Terms of Service and Privacy Policy.
+                      Your mail app will open a draft. Send it there to complete your request.
                     </p>
                   </form>
                 </CardContent>
@@ -331,12 +320,8 @@ const Consultation = () => {
                   <h3 className="text-xl font-semibold">Contact Information</h3>
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
-                      <Phone className="h-5 w-5" />
-                      <span>+91 1800-XXX-XXXX (Toll Free)</span>
-                    </div>
-                    <div className="flex items-center gap-3">
                       <Mail className="h-5 w-5" />
-                      <span>consulting@zerograph.in</span>
+                      <span>info@zerograph.in</span>
                     </div>
                     <div className="flex items-center gap-3">
                       <MapPin className="h-5 w-5" />
@@ -355,7 +340,7 @@ const Consultation = () => {
                 <ul className="space-y-3">
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="h-5 w-5 text-success mt-0.5 flex-shrink-0" />
-                    <span className="text-sm">Response within 24 hours</span>
+                    <span className="text-sm">Review your data sources and reporting period</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="h-5 w-5 text-success mt-0.5 flex-shrink-0" />

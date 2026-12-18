@@ -20,7 +20,7 @@ export function useImagePreload(src: string, options: PreloadOptions = {}) {
     
     // Set fetchpriority for modern browsers
     if (options.priority) {
-      (img as any).fetchPriority = options.priority;
+      img.fetchPriority = options.priority;
     }
 
     img.onload = () => {

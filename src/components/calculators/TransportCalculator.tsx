@@ -15,7 +15,7 @@ export const TransportCalculator = () => {
   const [travelType, setTravelType] = useState('flight_domestic');
   const [travelDistance, setTravelDistance] = useState('');
   const [travelTrips, setTravelTrips] = useState('');
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<ReturnType<typeof calculateTransportFootprint> | null>(null);
 
   const handleCalculate = () => {
     const commute = commuteDistance ? [{
@@ -166,7 +166,7 @@ export const TransportCalculator = () => {
 
             <div className="space-y-2">
               <h4 className="text-sm font-medium">Breakdown</h4>
-              {result.breakdown.map((item: any, index: number) => (
+              {result.breakdown.map((item, index) => (
                 <div key={index} className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">{item.category}</span>
                   <span className="font-medium">
