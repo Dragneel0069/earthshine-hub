@@ -2,6 +2,12 @@
 
 ZeroGraph turns activity data into a working greenhouse gas inventory for Indian financial years. The home page opens an interactive, fictional demonstration. Prospects can try the product before sharing company data. Use `/platform` for the sales page and [PILOT.md](PILOT.md) for the launch checklist.
 
+## Open the single-file edition
+
+Open `ZeroGraph.html` in a current desktop browser with JavaScript enabled. No server or account is needed. Its installed copy is a self-contained demo and calculator. Keep the file at a stable location. Storage for local files varies by browser and can disappear if the file moves. Save a JSON backup before closing or moving the file. For a stable origin, use the local server below.
+
+To rebuild the standalone file after installing dependencies, run `npm run portable`. The file is created under `portable/`. Its routes use URL fragments and its security policy disables network connections. Run `python tests/workflow.py portable/ZeroGraph.html` with Playwright to exercise it in offline mode.
+
 ## Run locally
 
 Use Node 24 and npm 11. The tested lockfile is `package-lock.json`. Older Bun lockfiles predate the inventory work. If you have the prebuilt local edition, run `node serve.mjs` in the extracted folder and open `http://127.0.0.1:4317` on that computer.

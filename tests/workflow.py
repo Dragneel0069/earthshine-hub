@@ -1,4 +1,4 @@
-"""Run against a local production build using the preview port as the argument."""
+"""Run against a local production build using the preview port or path to the portable HTML file."""
 
 import shutil, tempfile
 import sys, csv, pathlib, math
@@ -6,7 +6,12 @@ from playwright.sync_api import sync_playwright, expect
 
 artifacts = tempfile.TemporaryDirectory()
 root = pathlib.Path(artifacts.name)
-url = "http://127.0.0.1:" + sys.argv[1]
+portable = sys.argv[1].endswith(".html")
+url = (
+    "https://zerograph-test.invalid/ZeroGraph.html#"
+    if portable
+    else "http://127.0.0.1:" + sys.argv[1]
+)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=shutil.which("chromium"))
     page = b.new_page(
@@ -15,12 +20,32 @@ with sync_playwright() as p:
         service_workers="block",
     )
     errors = []
+    if portable:
+        # Serve only the bundled document from an in-memory test fixture.
+        # No browser access to the host filesystem or network is needed.
+        payload = pathlib.Path(sys.argv[1]).read_bytes()
+        page.route(
+            url[:-1],
+            lambda route: route.fulfill(
+                body=payload, content_type="text/html; charset=utf-8"
+            ),
+        )
+        page.context.set_offline(True)
+        page.on(
+            "request",
+            lambda req: (
+                errors.append(req.url)
+                if req.url.split("#")[0] != url[:-1]
+                and req.url.startswith(("http:", "https:"))
+                else None
+            ),
+        )
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.on(
         "console", lambda m: print(m.type, m.text[:200]) if m.type == "error" else None
     )
     page.set_default_timeout(15000)
-    page.goto(url, wait_until="domcontentloaded", timeout=50000)
+    page.goto(url + "/", wait_until="domcontentloaded", timeout=50000)
 
     def btn(name, ctx=page):
         return ctx.get_by_role("button", name=name, exact=True)
@@ -148,7 +173,7 @@ with sync_playwright() as p:
                     snap("mob" + route[1:])
                 if width == 1440 and route in ["/platform", "/login"]:
                     snap(route[1:])
-        page.goto(url)
+        page.goto(url + "/")
         btn("Open navigation").click()
         link("Reports").last.click()
         expect(page.get_by_role("heading", name="Emissions reports")).to_be_visible()
