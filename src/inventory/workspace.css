@@ -1614,3 +1614,34 @@
 .zg.zg-center .zg-label input {
   width: 100%;
 }
+
+.zg-team {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+.zg-member {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.zg-member p {
+  text-transform: capitalize;
+}
+.zg-member > div,
+.zg-join,
+.zg-join form {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.zg-join summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--brand);
+}
+.zg-join form {
+  margin-top: 14px;
+}
+.zg-team form,
+.zg-team .zg-result {
+  max-width: 480px;
+  width: 100%;
+}

@@ -17,6 +17,7 @@ export const supabase = createClient<Database>(
   accountsEnabled ? SUPABASE_PUBLISHABLE_KEY : "offline",
   {
     auth: {
+      flowType: "pkce",
       detectSessionInUrl: accountsEnabled,
       persistSession: accountsEnabled,
       autoRefreshToken: accountsEnabled,

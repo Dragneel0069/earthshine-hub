@@ -7,7 +7,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider } from "@/hooks/useAuth";
 import { OrganizationProvider } from "@/hooks/useOrganization";
 import { GlobalErrorBoundary } from "@/components/shared/GlobalErrorBoundary";
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { useAuth } from "@/hooks/useAuth";
 import { lazy, Suspense } from "react";
 import { Navigate, Link } from "react-router-dom";
 import { accountsEnabled } from "./integrations/supabase/client";
@@ -24,11 +24,6 @@ const Calculators = lazy(() => import("./pages/Calculators"));
 const Certifications = lazy(() => import("./pages/Certifications"));
 const Blog = lazy(() => import("./pages/Blog"));
 const SustainabilityQuiz = lazy(() => import("./pages/SustainabilityQuiz"));
-const KnowledgeAgent = lazy(() => import("./pages/KnowledgeAgent"));
-const Suppliers = lazy(() => import("./pages/Suppliers"));
-const MarketplaceEnhanced = lazy(() => import("./pages/MarketplaceEnhanced"));
-const Integrations = lazy(() => import("./pages/Integrations"));
-const CBAMCompliance = lazy(() => import("./pages/CBAMCompliance"));
 
 const queryClient = new QueryClient();
 
@@ -48,6 +43,14 @@ function LocalOnly() {
     </main>
   );
 }
+function AccountBoundary({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  return (
+    <OrganizationProvider key={user?.id ?? "public"}>
+      {children}
+    </OrganizationProvider>
+  );
+}
 const App = () => (
   <GlobalErrorBoundary>
     <HelmetProvider>
@@ -57,7 +60,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <AuthProvider>
-              <OrganizationProvider>
+              <AccountBoundary>
                 <Suspense
                   fallback={<div className="zg zg-center">Loading…</div>}
                 >
@@ -121,51 +124,28 @@ const App = () => (
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/blog/:slug" element={<Blog />} />
                     <Route path="/quiz" element={<SustainabilityQuiz />} />
-                    <Route
-                      path="/knowledge"
-                      element={
-                        <ProtectedRoute>
-                          <KnowledgeAgent />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/suppliers"
-                      element={
-                        <ProtectedRoute>
-                          <Suppliers />
-                        </ProtectedRoute>
-                      }
-                    />
                     <Route path="/tools/industry" element={<Calculators />} />
-                    <Route
-                      path="/marketplace"
-                      element={<MarketplaceEnhanced />}
-                    />
                     <Route
                       path="/certifications"
                       element={<Certifications />}
                     />
-                    <Route
-                      path="/integrations"
-                      element={
-                        <ProtectedRoute>
-                          <Integrations />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/cbam"
-                      element={
-                        <ProtectedRoute>
-                          <CBAMCompliance />
-                        </ProtectedRoute>
-                      }
-                    />
+                    {[
+                      "/knowledge",
+                      "/marketplace",
+                      "/suppliers",
+                      "/integrations",
+                      "/cbam",
+                    ].map((path) => (
+                      <Route
+                        key={path}
+                        path={path}
+                        element={<Navigate to="/platform" replace />}
+                      />
+                    ))}
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                 </Suspense>
-              </OrganizationProvider>
+              </AccountBoundary>
             </AuthProvider>
           </BrowserRouter>
         </TooltipProvider>

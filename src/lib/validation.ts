@@ -90,6 +90,9 @@ export const loginSchema = z.object({
     .max(128, "Password must be less than 128 characters"),
 });
 
+export const newPasswordSchema = z.string()
+  .min(12, "Use at least 12 characters.")
+  .refine(s => new TextEncoder().encode(s).length <= 72, "Use at most 72 bytes for your password.");
 export const signupSchema = z.object({
   firstName: z
     .string()
@@ -115,10 +118,7 @@ export const signupSchema = z.object({
     .email("Please enter a valid email address")
     .max(MAX_EMAIL_LENGTH, `Email must be less than ${MAX_EMAIL_LENGTH} characters`)
     .transform(s => s.toLowerCase()),
-  password: z
-    .string()
-    .min(6, "Password must be at least 6 characters")
-    .max(128, "Password must be less than 128 characters"),
+  password: newPasswordSchema,
 });
 
 // ============================================

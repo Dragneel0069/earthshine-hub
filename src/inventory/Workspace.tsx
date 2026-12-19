@@ -46,6 +46,8 @@ import {
   type Summary,
 } from "./model";
 import { useWorkspace, type Workspace } from "./useWorkspace";
+import { VerifyAccount } from "./VerifyAccount";
+import { Team, JoinTeam } from "./Team";
 import "./workspace.css";
 
 const navigation = [
@@ -242,6 +244,8 @@ export default function Inventory() {
           <Brand />
           {w.loading ? (
             "Loading workspace…"
+          ) : w.verificationRequired && !w.problem ? (
+            <VerifyAccount email={w.user.email} />
           ) : w.problem ? (
             <>
               <p role="alert">{w.problem}</p>
@@ -256,9 +260,10 @@ export default function Inventory() {
             <>
               <h2>Create your organization</h2>
               <NewWorkspace w={w} online done={home} />
+              <JoinTeam w={w} done={home} />
             </>
           )}
-          {w.organizations.length > 1 &&
+          {w.organizations.length > 0 &&
             w.organizations.map((o) => (
               <button
                 key={o.id}
@@ -535,8 +540,11 @@ export default function Inventory() {
                   {w.user?.email ||
                     "Sign in to work with your organization's shared inventory. Browser data stays separate."}
                 </p>
+                {w.role && <p>Organization role · {w.role}</p>}
                 {account}
+                {w.user && <JoinTeam w={w} done={home} />}
               </section>
+              {w.role === "admin" && <Team w={w} />}
             </div>
           )}
           {page.path === "/help" && (

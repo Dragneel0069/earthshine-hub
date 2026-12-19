@@ -37,7 +37,28 @@ Serve `dist/` over HTTPS, with missing navigation paths rewritten to `index.html
 
 The source distribution omits environment files. The original Git checkout contains client configuration, so use a staging override before any real account testing. With no configuration, the browser edition still works. For a staging project, copy `.env.example` to `.env.local` and fill in your own public client settings. Never put a service role secret or a private key in a Vite variable. Rebuild after changing settings.
 
-Account mode expects the existing `organizations`, `organization_members`, `profiles` and `emissions_records` tables, membership triggers and row-level policies. Check the target schema and auth redirect allowlist for `/`, `/dashboard` and `/reset-password`. Enable Google OAuth separately if used. Review the historical migrations on an isolated staging database before applying any SQL. The new UI does not require a new table.
+## Customer accounts and team access
+
+Sign in using Google or a password followed by the emailed sign-in link. Open the latest email in the same browser and device. Authorization uses Supabase Auth session records, including the authentication method. A password alone cannot open an organization, even if the provider auto-confirms new email addresses. Recovery requires a recovery link and signs out existing sessions after a password change.
+
+1. Create an organization while signed in, or expand **Join with an invitation code**.
+2. As an administrator, open **Settings → Team access**, enter a teammate's email, choose a role and create the invitation.
+3. Share the code privately with the named colleague. ZeroGraph does not send this invitation automatically. The code works once, expires after 48 hours and is replaced by a new code for that address. The teammate can enter it during onboarding or in Settings after verifying the matching email.
+4. Use Settings to cancel an invitation, change a role or revoke a membership. The database applies changes to new requests immediately. An open foreground tab normally refreshes membership within 20 seconds. Offline cloud access is blocked. Any files already exported or data already seen by a member remain outside this control.
+
+| Role | Read inventory and report summaries | Edit drafts | Use PDF and CSV exports | Manage membership |
+| --- | --- | --- | --- | --- |
+| Viewer | Yes | No | No | No |
+| Editor | Yes | Yes | Yes | No |
+| Administrator | Yes | Yes | Yes | Yes |
+
+Viewers can inspect the rows that make up a summary. Export controls cannot prevent copying readable data. New members can be editors or viewers. Only the organization creator receives administrator access. The database preserves organization and author identity, recomputes totals from quantities and rates, records changes in the ledger, and limits application writes to drafts. Emission factors and underlying activity evidence still need review.
+
+## Deployment and verification
+
+For an existing organization-schema deployment, apply only [the workspace migration](supabase/migrations/20261219124900_workspace_access.sql) in one transaction before publishing this frontend. It adds private invitations, scoped RPCs and session checks. Check that the Auth redirect allowlist includes the production root, `/dashboard` and `/reset-password`. Verify the email sender and Google OAuth separately. Historical setup migrations include destructive resets. Never replay them on a populated project. If the web release must be reverted, keep the stricter grants in place and pause account onboarding until frontend and database are compatible again.
+
+Run `bash tests/security/run.sh` from the checkout after `npm ci`. The suite requires Docker Compose, Python Playwright, Chromium and curl. It boots fresh PostgreSQL, GoTrue, Mailpit and PostgREST containers, supplies local-only configuration to a production build, and destroys its own containers on exit. It tests account creation, email-link login and recovery, authorization, profile protection, team changes, isolation, deletion history, offline behavior and revocation. Only local fixture mail is sent. Live mail delivery, real Google consent and infrastructure recovery are separate operational checks.
 
 ## Walk through the product
 
@@ -73,4 +94,4 @@ python tests/organizations.py 4173
 
 The organization test intercepts outgoing requests and uses synthetic users. It requires a build with Supabase enabled. Dummy settings such as a syntactically valid HTTPS URL under `.invalid` and a placeholder public key suffice for this intercepted test. It does not verify live row-level security.
 
-The previous dashboard, compliance generator, and marketing prototypes remain in source for reference. Main routes now lead to the inventory. The prior industry calculator is at `/tools/industry`. Other legacy pages such as marketplace and CBAM remain separate from the new inventory. Review them before offering them as customer services. Earlier implementation summaries describe the previous version.
+The previous dashboard, compliance generator, and marketing prototypes remain in source for reference. Main routes now lead to the inventory. The prior industry calculator is at `/tools/industry`. The old marketplace, knowledge, supplier, integrations and CBAM paths redirect to the platform overview. Browser clients cannot run payment, approval or direct ledger-writing operations. Earlier implementation summaries describe the previous version.

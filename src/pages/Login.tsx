@@ -59,14 +59,13 @@ const Login = () => {
     }
 
     setIsLoading(true);
-    const { error } = await signIn(email, password);
+    const { error } = await signIn(result.data.email, password);
     setIsLoading(false);
 
     if (error) {
       logSecurityEvent({
         type: 'auth_failure',
         message: 'Login failed',
-        details: { email: email.substring(0, 3) + '***' },
         timestamp: Date.now(),
       });
     } else {
@@ -106,7 +105,7 @@ const Login = () => {
             </div>
             <CardTitle className="text-2xl font-display">Welcome back</CardTitle>
             <CardDescription>
-              Sign in to your Zero Graph account
+              Use Google or verify your email after entering your password.
             </CardDescription>
           </CardHeader>
           <CardContent>

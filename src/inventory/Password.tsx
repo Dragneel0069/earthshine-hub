@@ -3,13 +3,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { newPasswordSchema } from "@/lib/validation";
 import { SEO } from "@/components/shared/SEO";
 
 export default function Password({ reset = false }: { reset?: boolean }) {
   const [value, setValue] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const { user, loading } = useAuth();
+  const { user, loading, recovery, signOut } = useAuth();
   const navigate = useNavigate();
   const title = reset ? "Set a new password" : "Reset your password";
   return (
@@ -20,6 +21,14 @@ export default function Password({ reset = false }: { reset?: boolean }) {
         style={{ maxWidth: 420, width: "100%" }}
         onSubmit={async (e) => {
           e.preventDefault();
+          if (reset) {
+            if (!recovery || !user) return;
+            const check = newPasswordSchema.safeParse(value);
+            if (!check.success) {
+              setMessage(check.error.issues[0].message);
+              return;
+            }
+          }
           setBusy(true);
           try {
             if (reset) {
@@ -27,8 +36,17 @@ export default function Password({ reset = false }: { reset?: boolean }) {
                 password: value,
               });
               if (error) throw error;
-              toast.success("Password changed");
-              navigate("/dashboard", { replace: true });
+              setValue("");
+              if (!(await signOut())) {
+                setMessage(
+                  "Password updated. Sign out again once your connection is restored.",
+                );
+                return;
+              }
+              toast.success(
+                "Password changed. Sign in with your new password.",
+              );
+              navigate("/login", { replace: true });
             } else {
               const { error } = await supabase.auth.resetPasswordForEmail(
                 value.trim(),
@@ -36,7 +54,7 @@ export default function Password({ reset = false }: { reset?: boolean }) {
               );
               if (error) throw error;
               setMessage(
-                "If this address has an account, check your inbox for a reset link.",
+                "If this address has an account, check your inbox for a reset link. Open it in this browser on this device.",
               );
             }
           } catch {
@@ -49,7 +67,7 @@ export default function Password({ reset = false }: { reset?: boolean }) {
         }}
       >
         <h1>{title}</h1>
-        {reset && !user ? (
+        {reset && (!user || !recovery) ? (
           <p>
             {loading ? (
               "Checking your link…"
@@ -67,7 +85,10 @@ export default function Password({ reset = false }: { reset?: boolean }) {
               <input
                 type={reset ? "password" : "email"}
                 required
-                minLength={reset ? 8 : undefined}
+                minLength={reset ? 12 : undefined}
+                placeholder={
+                  reset ? "At least 12 characters" : "you@company.com"
+                }
                 maxLength={reset ? 128 : 255}
                 value={value}
                 onChange={(e) => setValue(e.target.value)}

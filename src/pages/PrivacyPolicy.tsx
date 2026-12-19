@@ -52,9 +52,8 @@ By accessing or using our services, you agree to this Privacy Policy. If you do 
 
 **Service Delivery:**
 • Providing carbon tracking and reporting services
-• Generating BRSR, CSRD, CDP, and other compliance reports
-• Facilitating carbon credit purchases and offsets
-• Processing transactions and billing
+• Generating PDF summaries and CSV exports
+• Managing invitations, organization membership and activity history
 
 **Platform Improvement:**
 • Analyzing usage patterns to improve user experience
@@ -186,27 +185,11 @@ You may request earlier deletion of your data, subject to legal retention requir
     id: "security",
     icon: Shield,
     title: "Data Security",
-    content: `We implement robust security measures to protect your information:
+    content: `Organization records are stored in Supabase and accessed over HTTPS. A shared workspace requires an active session verified by an email link or Google. The database checks organization membership and role permissions on each request.
 
-**Technical Safeguards:**
-• End-to-end encryption for data transmission (TLS 1.3)
-• Encryption at rest for stored data (AES-256)
-• Regular security audits and penetration testing
-• Multi-factor authentication options
+Administrators can see the email addresses of members and invitees. Invitation codes are valid for 48 hours and are tied to the invited email. Administrators can change access and revoke membership. Role changes and activity edits are recorded in an organization audit log. Removing a draft from the inventory does not remove the audit entry.
 
-**Organizational Measures:**
-• Access controls and role-based permissions
-• Employee security training
-• Incident response procedures
-• Regular security reviews
-
-**Infrastructure Security:**
-• SOC 2 Type II compliant hosting
-• Geographic data redundancy
-• 24/7 monitoring and threat detection
-• Regular vulnerability assessments
-
-While we strive to protect your data, no method of transmission over the internet is 100% secure. We encourage you to use strong passwords and protect your login credentials.`,
+Keep sign-in links and invitation codes private. Sign out on shared devices. Browser workspaces, backups, and downloaded reports remain on the device after sign-out. Removing a member prevents further access through the service but cannot recall previously downloaded files.`,
   },
   {
     id: "contact",

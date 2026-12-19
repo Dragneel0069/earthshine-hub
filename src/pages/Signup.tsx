@@ -77,10 +77,10 @@ const Signup = () => {
     }
 
     setIsLoading(true);
-    const { error,confirmEmail } = await signUp(email, password, {
-      first_name: firstName,
-      last_name: lastName,
-      company,
+    const { error,confirmEmail } = await signUp(result.data.email, password, {
+      first_name: result.data.firstName,
+      last_name: result.data.lastName,
+      company: result.data.company,
     });
     setIsLoading(false);
 
@@ -98,7 +98,7 @@ const Signup = () => {
   };
 
   if(checkEmail) return <main className="zg zg-center"><section className="zg-card zg-pad zg-stack"><h1>Check your inbox</h1>
-    <p>If your email needs verification, follow the link sent to {email} to finish signing up.</p><Link to="/login" className="zg-link">Back to sign in</Link></section></main>;
+    <p>If your email needs verification, open the link sent to {email} in this browser to finish signing up.</p><Link to="/login" className="zg-link">Back to sign in</Link></section></main>;
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -143,7 +143,7 @@ const Signup = () => {
               </div>
               <CardTitle className="text-2xl font-display">Create an account</CardTitle>
               <CardDescription>
-                Get started with Zero Graph in minutes
+                Verify your email to open a shared workspace.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -252,7 +252,7 @@ const Signup = () => {
                   <Input
                     id="password"
                     type="password"
-                    placeholder="••••••••"
+                    placeholder="At least 12 characters"
                     className="h-11"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}

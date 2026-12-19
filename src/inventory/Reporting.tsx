@@ -53,6 +53,7 @@ export function Export({ w, summary: s }: { w: Workspace; summary: Summary }) {
           setBusy(true);
           try {
             const { inventoryPdf } = await import("./pdf");
+            await w.verifyExport();
             inventoryPdf(s, w.name, w.demo).save(base + ".pdf");
           } catch {
             toast.error(
@@ -68,7 +69,20 @@ export function Export({ w, summary: s }: { w: Workspace; summary: Summary }) {
       </button>
       <button
         className="zg-btn"
-        onClick={() => download(base + ".csv", auditCsv(s, w.name, w.demo))}
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            await w.verifyExport();
+            download(base + ".csv", auditCsv(s, w.name, w.demo));
+          } catch {
+            toast.error(
+              "Export unavailable. Check your connection and report permission.",
+            );
+          } finally {
+            setBusy(false);
+          }
+        }}
       >
         <FileSpreadsheet size={17} />
         Download activity CSV

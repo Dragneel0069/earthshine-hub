@@ -1,0 +1,12 @@
+-- Only used in the fresh ephemeral test database, before starting GoTrue.
+create role anon nologin;
+create role authenticated nologin;
+create role service_role nologin bypassrls;
+create role authenticator login noinherit password :'password';
+grant anon,authenticated to authenticator;
+create role supabase_auth_admin login password :'password';
+create schema auth authorization supabase_auth_admin;
+alter role supabase_auth_admin set search_path=auth;
+grant usage on schema auth to anon, authenticated;
+alter default privileges in schema public grant all on tables to anon,authenticated,service_role;
+alter default privileges in schema public grant execute on functions to anon,authenticated,service_role;

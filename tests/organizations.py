@@ -23,7 +23,9 @@ with sync_playwright() as p:
         {
             "user_id": user["id"],
             "org_id": o,
-            "organizations": {"id": o, "name": o},
+            "organizations": {"id": o, "name": o, "is_active": True},
+            "org_role": "editor" if o == "Ocean" else "viewer",
+            "accepted_at": "2025-01-01",
             "is_active": True,
             "permissions": ["can_view_emissions"]
             + (["can_edit_emissions", "can_generate_reports"] if o == "Ocean" else []),
@@ -87,6 +89,8 @@ with sync_playwright() as p:
                     "user": user,
                 }
             )
+        if u.path in ("/rest/v1/rpc/workspace_session", "/rest/v1/rpc/has_permission"):
+            return reply(True)
         if u.path == "/rest/v1/organization_members":
             return reply(orgs)
         if u.path == "/rest/v1/emissions_records":

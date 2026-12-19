@@ -63,7 +63,7 @@ function fromDb(row: Tables<"emissions_records">): Item {
     },
   });
 }
-async function fetchRows(orgId: string) {
+async function fetchRows(orgId: string, signal: AbortSignal) {
   const rows: Item[] = [];
   let total = 0;
   do {
@@ -73,7 +73,8 @@ async function fetchRows(orgId: string) {
       .eq("org_id", orgId)
       .neq("status", "rejected")
       .order("id")
-      .range(rows.length, rows.length + 499);
+      .range(rows.length, rows.length + 499)
+      .abortSignal(signal);
     if (
       error ||
       count == null ||
@@ -121,6 +122,7 @@ export function useWorkspace() {
     membership,
     loading: orgLoading,
     error: orgError,
+    verificationRequired,
     refetch,
   } = useOrganization();
   const [problem, setProblem] = useState("");
@@ -139,24 +141,66 @@ export function useWorkspace() {
     membership.org_id === organization?.id
       ? organization
       : null;
-  const canEdit =
-    !cloud || !!membership?.permissions.includes("can_edit_emissions");
   const canView =
-    !cloud || !!membership?.permissions.includes("can_view_emissions");
+    !cloud ||
+    (!!org && !!membership?.permissions?.includes("can_view_emissions"));
+  const writer =
+    !!org &&
+    (membership?.org_role === "admin" || membership?.org_role === "editor");
+  const canEdit =
+    !cloud ||
+    (canView &&
+      writer &&
+      membership.permissions.includes("can_edit_emissions"));
   const canExport =
-    !cloud || !!membership?.permissions.includes("can_generate_reports");
+    !cloud ||
+    (canView &&
+      writer &&
+      membership.permissions.includes("can_generate_reports"));
+  async function verifyExport() {
+    if (!cloud) return;
+    if (!canExport || !org) throw Error("Access unavailable");
+    const { data, error } = await supabase.rpc("has_permission", {
+      _user_id: user.id,
+      _org_id: org.id,
+      _permission: "can_generate_reports",
+    });
+    if (error || data !== true) {
+      await refetch();
+      throw Error("Report access could not be verified.");
+    }
+  }
+  async function join(ticket: string) {
+    const { data, error } = await supabase.rpc("team_join", {
+      ticket: ticket.trim(),
+    });
+    if (error || !data)
+      throw Error(
+        "Check the invitation code and sign in with the invited email. Codes expire after 48 hours.",
+      );
+    selectOrganization(data);
+    setPrivateMode(false);
+    setChoice(undefined);
+    await refetch();
+  }
   const key = ["inventory", user?.id, org?.id];
   const client = useQueryClient();
   const inventory = useQuery({
     queryKey: key,
     enabled: cloud && !!org && canView,
-    queryFn: () => fetchRows(org.id),
+    queryFn: ({ signal }) => fetchRows(org.id, signal),
+    gcTime: 0,
+    networkMode: "always",
     retry: 1,
   });
   const browser = local?.spaces.find((space) => space.id === local.selected);
   const id = cloud ? (org?.id ?? "missing") : browser?.id;
   const demo = id === "demo";
-  const rows = cloud ? (inventory.data ?? []) : (browser?.rows ?? []);
+  const rows = cloud
+    ? canView && !inventory.isError
+      ? (inventory.data ?? [])
+      : []
+    : (browser?.rows ?? []);
   const [choice, setChoice] = useState<{ id: string; year: number }>();
   const newest = rows.reduce((y, r) => Math.max(y, yearOf(r.date)), 0);
   const year =
@@ -205,7 +249,8 @@ export function useWorkspace() {
   async function create(name: string, online = false) {
     if (!name.trim()) throw Error("Enter a workspace name.");
     if (online) {
-      if (!user || org) throw Error("Sign in to create your organization.");
+      if (!user || org || verificationRequired || orgError)
+        throw Error("Sign in to create your organization.");
       const { error } = await supabase
         .from("organizations")
         .insert({ name: name.trim() });
@@ -213,6 +258,7 @@ export function useWorkspace() {
         throw Error(
           "Organization could not be created. Check your account and try again.",
         );
+      selectOrganization(undefined);
       await refetch();
       setPrivateMode(false);
     } else {
@@ -276,7 +322,8 @@ export function useWorkspace() {
         rows: [...batch, ...rows.filter((row) => row.id !== existing?.id)],
       });
     } else {
-      if (!org) throw Error("Select an organization first.");
+      if (!org || (existing && !rows.some((r) => r.id === existing.id)))
+        throw Error("Select the correct organization first.");
       if (existing) {
         const mutation = remove
           ? supabase.from("emissions_records").delete()
@@ -331,6 +378,10 @@ export function useWorkspace() {
     save,
     canEdit,
     canExport,
+    verifyExport,
+    role: cloud ? membership?.org_role : undefined,
+    join,
+    verificationRequired: cloud && verificationRequired,
     needsOrg: cloud && !org,
     loading:
       authLoading ||

@@ -1045,6 +1045,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      workspace_session: { Args: never; Returns: boolean }
+      team_list: { Args: { workspace: string }; Returns: Json }
+      team_join: { Args: { ticket: string }; Returns: string }
+      team_invite: { Args: { workspace: string; recipient: string; access_role: "editor" | "viewer" }; Returns: string }
+      team_change: { Args: { workspace: string; target: string; action: string }; Returns: undefined }
       approve_emission: { Args: { _emission_id: string }; Returns: Json }
       approve_report: { Args: { _report_id: string }; Returns: Json }
       cancel_order: {

@@ -29,12 +29,12 @@ These Terms constitute a legally binding agreement between you and Zero Graph Pr
     id: "services",
     icon: Globe,
     title: "2. Description of Services",
-    content: `Zero Graph provides carbon emissions tracking, reporting, and offset services for businesses operating in India. Our Services include:
+    content: `ZeroGraph provides carbon inventory and reporting tools for businesses operating in India. The current release includes these features.
 
 • **Carbon Footprint Calculators**: Tools to measure Scope 1, 2, and 3 emissions
 • **Emissions Dashboard**: Real-time analytics and visualization of carbon data
-• **Carbon Credit Marketplace**: Access to verified Indian carbon offset projects
-• **Compliance Reporting**: BRSR, CDP, and other regulatory report generation
+• **Organization workspaces** for administrators, editors and viewers
+• **Reporting** with PDF estimates and CSV activity exports
 • **Knowledge Resources**: Educational content and sustainability guidance
 
 We reserve the right to modify, suspend, or discontinue any aspect of our Services at any time without prior notice.`
@@ -110,7 +110,9 @@ We reserve the right to investigate and take appropriate action against anyone w
     id: "carbon-credits",
     icon: RefreshCw,
     title: "8. Carbon Credits & Offsets",
-    content: `**Marketplace Transactions**: When purchasing carbon credits through our marketplace, you are transacting directly with the project developers or authorized sellers. Zero Graph facilitates these transactions but is not the seller of record.
+    content: `Carbon credit transactions and retirement are unavailable in the current application. The following terms apply only when these services are offered.
+
+**Marketplace Transactions**: When purchasing carbon credits through our marketplace, you are transacting directly with the project developers or authorized sellers. Zero Graph facilitates these transactions but is not the seller of record.
 
 **Verification Standards**: We list only projects verified by recognized standards (VCS, Gold Standard, etc.). However, we do not guarantee project performance or the accuracy of project claims.
 
