@@ -137,6 +137,23 @@ with sync_playwright() as p:
         assert page.get_by_role("button", name="Add activity").count() == 0
         assert page.get_by_role("button", name="Export report").count() == 0
         assert len(data["River"]) == 1
+        base = "http://127.0.0.1:" + sys.argv[1]
+        page.goto(base + "/demo")
+        expect(page.locator(".zg-switch")).to_contain_text("Demo workspace")
+        page.get_by_role("link", name="Calculator", exact=True).click()
+        page.reload()
+        expect(page.locator(".zg-switch")).to_contain_text("Demo workspace")
+        page.get_by_label("Quantity").fill("1000")
+        page.get_by_role("button", name="Save activity").click()
+        expect(page.locator(".zg-switch")).to_contain_text("Demo workspace")
+        expect(
+            page.get_by_role("heading", name="Activity log", exact=True)
+        ).to_be_visible()
+        assert len(data["River"]) == 1 and len(data["Ocean"]) == 2
+        page.goto(base + "/dashboard")
+        expect(page.locator(".zg-switch")).to_contain_text("River")
+        expect(page.locator(".zg-figure")).to_contain_text("2.6")
+        assert page.get_by_role("button", name="Add activity").count() == 0
         page.locator(".zg-person").click()
         page.get_by_role("button", name="Sign out").click()
         expect(page.locator(".zg-switch")).to_contain_text("Demo workspace")

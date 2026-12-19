@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
+import { useLocation } from "react-router-dom";
+import { workspaceRoute } from "./routes";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useOrganization } from "@/hooks/useOrganization";
@@ -134,7 +136,10 @@ export function useWorkspace() {
     }
   });
   const [privateMode, setPrivateMode] = useState(false);
-  const cloud = !!user && !privateMode;
+  // Opening a public demo must never change the selected customer workspace.
+  const { pathname, state } = useLocation();
+  const { demo: inDemo, page, link } = workspaceRoute(pathname);
+  const cloud = !!user && !privateMode && !inDemo;
   const org =
     user &&
     membership?.user_id === user.id &&
@@ -193,7 +198,9 @@ export function useWorkspace() {
     networkMode: "always",
     retry: 1,
   });
-  const browser = local?.spaces.find((space) => space.id === local.selected);
+  const browser = local?.spaces.find(
+    (space) => space.id === (inDemo ? "demo" : local.selected),
+  );
   const id = cloud ? (org?.id ?? "missing") : browser?.id;
   const demo = id === "demo";
   const rows = cloud
@@ -203,12 +210,18 @@ export function useWorkspace() {
     : (browser?.rows ?? []);
   const [choice, setChoice] = useState<{ id: string; year: number }>();
   const newest = rows.reduce((y, r) => Math.max(y, yearOf(r.date)), 0);
+  const input = page === "/calculator" ? state?.electricity : undefined;
+  const estimate =
+    Number.isFinite(input?.quantity) &&
+    input.quantity > 0 &&
+    input.quantity <= 1e12 &&
+    years().includes(input.year)
+      ? { year: Number(input.year), quantity: Number(input.quantity) }
+      : undefined;
   const year =
     choice?.id === id && choice
       ? choice.year
-      : demo
-        ? demoYear
-        : newest || currentYear();
+      : (estimate?.year ?? (demo ? demoYear : newest || currentYear()));
   const availableYears = [
     ...new Set([...years(), ...rows.map((r) => yearOf(r.date))]),
   ].sort((a, b) => b - a);
@@ -300,6 +313,7 @@ export function useWorkspace() {
       name: recovered.name.slice(0, 69) + " (restored)",
     };
     commit({ ...local, spaces: [...local.spaces, space], selected: space.id });
+    setPrivateMode(true);
     setChoice(undefined);
   }
   function removeLocal() {
@@ -360,6 +374,8 @@ export function useWorkspace() {
   return {
     id,
     year,
+    estimate,
+    link,
     organizations,
     years: availableYears,
     setYear: (year: number) => setChoice({ id, year }),

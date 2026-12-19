@@ -1,3 +1,5 @@
+import { workspaceRoute } from "./routes";
+import { WorkspaceLink } from "./WorkspaceLink";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -48,11 +50,10 @@ import {
 import { useWorkspace, type Workspace } from "./useWorkspace";
 import { VerifyAccount } from "./VerifyAccount";
 import { Team, JoinTeam } from "./Team";
-import "./workspace.css";
 
 const navigation = [
   {
-    path: "/",
+    path: "/dashboard",
     label: "Overview",
     title: "Emissions overview",
     icon: LayoutDashboard,
@@ -207,7 +208,8 @@ export default function Inventory() {
   const w = useWorkspace();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const page = navigation.find((p) => p.path === pathname) ?? navigation[0];
+  const route = workspaceRoute(pathname);
+  const page = navigation.find((p) => p.path === route.page) ?? navigation[0];
   const title = page.title || page.label;
   const [modal, setModal] = useState<Modal>();
   const [item, setItem] = useState<Item>();
@@ -227,7 +229,7 @@ export default function Inventory() {
   };
   const home = () => {
     close();
-    navigate("/");
+    navigate("/dashboard");
   };
   function choose(id: string) {
     try {
@@ -286,7 +288,7 @@ export default function Inventory() {
   const activeYear = !["/settings", "/help"].includes(page.path);
   const nav = (from: number, to: number) =>
     navigation.slice(from, to).map(({ path, label, icon: Icon }) => (
-      <Link
+      <WorkspaceLink
         to={path}
         onClick={() => setMobile(false)}
         aria-current={page.path === path ? "page" : undefined}
@@ -294,7 +296,7 @@ export default function Inventory() {
       >
         <Icon size={19} />
         {label}
-      </Link>
+      </WorkspaceLink>
     ));
   const type = w.demo
     ? "Demo workspace"
@@ -405,11 +407,13 @@ export default function Inventory() {
     <div className="zg zg-shell">
       <SEO
         title={
-          page.path === "/" ? "Carbon Footprint Calculator & Reporting" : title
+          page.path === "/dashboard"
+            ? "Carbon Footprint Calculator & Reporting"
+            : title
         }
-        url={page.path}
+        url={pathname}
         noIndex={
-          page.path !== "/" &&
+          pathname !== "/demo" &&
           page.path !== "/calculator" &&
           page.path !== "/factors"
         }
@@ -460,7 +464,7 @@ export default function Inventory() {
                 <ChevronDown size={15} />
               </label>
             )}
-            {page.path === "/" && w.canExport && (
+            {page.path === "/dashboard" && w.canExport && (
               <button
                 className="zg-btn zg-export"
                 onClick={() => setModal("export")}
@@ -469,29 +473,29 @@ export default function Inventory() {
                 Export report
               </button>
             )}
-            {["/", "/activity"].includes(page.path) && w.canEdit && (
+            {["/dashboard", "/activity"].includes(page.path) && w.canEdit && (
               <button className="zg-btn primary" onClick={() => openActivity()}>
                 <Plus size={18} />
                 Add activity
               </button>
             )}
             {page.path === "/activity" && w.canEdit && (
-              <Link to="/data-import" className="zg-btn zg-export">
+              <WorkspaceLink to="/data-import" className="zg-btn zg-export">
                 <FileUp size={16} />
                 Import CSV
-              </Link>
+              </WorkspaceLink>
             )}
           </div>
         </header>
-        {!w.demo && !s.rows.length && page.path === "/" && (
+        {!w.demo && !s.rows.length && page.path === "/dashboard" && (
           <div className="zg-callout">
             <strong>Your inventory is empty for {fy(w.year)}.</strong>{" "}
-            <Link to="/data-import">Import a CSV</Link> or add one activity at a
-            time.
+            <WorkspaceLink to="/data-import">Import a CSV</WorkspaceLink> or add
+            one activity at a time.
           </div>
         )}
         <div className="zg-stack zg-content" key={w.id + "-" + w.year}>
-          {page.path === "/" && (
+          {page.path === "/dashboard" && (
             <>
               <Overview summary={s} previous={prev} />
               <ActivityList recent rows={s.rows} edit={openActivity} />
@@ -564,20 +568,25 @@ export default function Inventory() {
                 </p>
                 <p>
                   2. Gather your utility bills, fuel receipts and travel logs.
-                  Use the <Link to="/calculator">calculator</Link> or{" "}
-                  <Link to="/data-import">import a CSV</Link> for each
-                  April–March financial year.
+                  Use the{" "}
+                  <WorkspaceLink to="/calculator">calculator</WorkspaceLink> or{" "}
+                  <WorkspaceLink to="/data-import">import a CSV</WorkspaceLink>{" "}
+                  for each April–March financial year.
                 </p>
                 <p>
                   3. Review quantities and units in the{" "}
-                  <Link to="/activity">activity log</Link>. Select a row to see
-                  the exact calculation or edit a draft. Charts use the start
-                  month of each activity.
+                  <WorkspaceLink to="/activity">activity log</WorkspaceLink>.
+                  Select a row to see the exact calculation or edit a draft.
+                  Charts use the start month of each activity.
                 </p>
                 <p>
-                  4. Check the <Link to="/factors">factor library</Link> and{" "}
-                  <Link to="/reports">download your inventory</Link>. A
-                  comparison appears once both years have records in every
+                  4. Check the{" "}
+                  <WorkspaceLink to="/factors">factor library</WorkspaceLink>{" "}
+                  and{" "}
+                  <WorkspaceLink to="/reports">
+                    download your inventory
+                  </WorkspaceLink>
+                  . A comparison appears once both years have records in every
                   month.
                 </p>
               </section>
@@ -594,7 +603,7 @@ export default function Inventory() {
                   Contact the team <ArrowRight size={16} />
                 </a>
                 <p>info@zerograph.in</p>
-                <Link className="zg-link" to="/platform">
+                <Link className="zg-link" to="/">
                   About the platform <ArrowRight size={16} />
                 </Link>
               </section>
@@ -610,7 +619,7 @@ export default function Inventory() {
                 ? "Organization inventory"
                 : "Stored locally"}
           </span>
-          <Link to="/platform">About ZeroGraph</Link>
+          <Link to="/">About ZeroGraph</Link>
         </footer>
       </main>
       <Dialog
@@ -697,7 +706,10 @@ export default function Inventory() {
                 onClick={() => {
                   try {
                     w.removeLocal();
-                    home();
+                    if (w.demo) {
+                      close();
+                      navigate("/demo");
+                    } else home();
                   } catch (err) {
                     toast.error(err.message);
                   }

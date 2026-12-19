@@ -15,7 +15,7 @@ export function PublicHeader() {
         <img src="/mark.svg" alt="" />
         ZeroGraph
       </Link>
-      <Link className="zg-link" to="/">
+      <Link className="zg-link" to="/dashboard">
         <ArrowLeft size={16} />
         Dashboard
       </Link>

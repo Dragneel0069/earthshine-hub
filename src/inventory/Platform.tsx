@@ -1,102 +1,1233 @@
-import { Link } from "react-router-dom";
-import { ArrowRight, Files, Calculator, FileBarChart } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  ArrowDownToLine,
+  ArrowRight,
+  ArrowUpRight,
+  Building2,
+  Calculator,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  ClipboardCheck,
+  Copy,
+  Factory,
+  FileBarChart,
+  FileSpreadsheet,
+  Fingerprint,
+  Hotel,
+  LockKeyhole,
+  Mail,
+  Menu,
+  Monitor,
+  Play,
+  Plus,
+  ShieldCheck,
+  Truck,
+  Users,
+  X,
+  Zap,
+} from "lucide-react";
 import { SEO } from "@/components/shared/SEO";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
+import {
+  calculate,
+  ceaUrl,
+  desnzUrl,
+  factors,
+  fy,
+  precise,
+  scopeNames,
+  summarize,
+  tonnes,
+  years,
+  type Summary,
+} from "./model";
+import { demoYear, sample } from "./sample";
+import { DashboardPreview, exampleCompany } from "./LandingDashboard";
+import factory from "@/assets/sustainable-factory-india.jpg";
+import solar from "@/assets/hero-india-solar.jpg";
+import building from "@/assets/green-building-india.jpg";
+import wind from "@/assets/wind-valley.webp";
+import "./landing.css";
 
-export default function Platform() {
+const pages = {
+  "/pricing": "Pricing and pilot plans",
+  "/security": "Account and workspace security",
+  "/methodology": "Emissions calculation methodology",
+  "/contact": "Request a demo or pilot",
+};
+const menu = [
+  {
+    label: "Product",
+    links: [
+      ["How it works", "/#product"],
+      ["Open dashboard", "/dashboard"],
+      ["Interactive demo", "/demo"],
+      ["Electricity calculator", "/#estimate"],
+      ["Report preview", "/#report"],
+    ],
+  },
+  {
+    label: "Solutions",
+    links: [
+      ["Manufacturing", "/#manufacturing"],
+      ["IT & services", "/#technology"],
+      ["Logistics", "/#logistics"],
+      ["Hospitality", "/#hospitality"],
+      ["Small businesses", "/#small-business"],
+    ],
+  },
+  {
+    label: "Resources",
+    links: [
+      ["Methodology", "/methodology"],
+      ["Security", "/security"],
+      ["Sample report", "/#report"],
+      ["Frequently asked questions", "/#faq"],
+      ["Contact us", "/contact"],
+    ],
+  },
+];
+function Brand() {
   return (
-    <div className="zg zg-platform">
-      <SEO title="Carbon accounting for Indian businesses" url="/platform" />
-      <header className="zg-between">
-        <Link to="/" className="zg-brand">
-          <img src="/mark.svg" alt="" />
-          ZeroGraph
-        </Link>
-        <div className="zg-actions">
-          <Link to="/login" className="zg-link">
-            Sign in
+    <Link to="/" className="lp-logo">
+      <img src="/mark.svg" width="35" height="35" alt="" />
+      ZeroGraph
+    </Link>
+  );
+}
+function Header() {
+  const { user } = useAuth();
+  const [mobile, setMobile] = useState(false);
+  const [open, setOpen] = useState("");
+  const node = useRef<HTMLElement>(null);
+  const location = useLocation();
+  function close() {
+    setOpen("");
+    setMobile(false);
+  }
+  useEffect(() => close(), [location]);
+  useEffect(() => {
+    function outside(e: Event) {
+      if (!node.current?.contains(e.target as Node)) close();
+    }
+    function esc(e: KeyboardEvent) {
+      if (e.key === "Escape") close();
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", esc);
+    };
+  }, []);
+  return (
+    <header className="lp-head" ref={node}>
+      <div className="lp-wrap lp-row">
+        <Brand />
+        <nav id="lp-nav" aria-label="Main" className={mobile ? "is-open" : ""}>
+          {menu.map((m) => (
+            <div key={m.label} className="lp-drop">
+              <button
+                aria-expanded={open === m.label}
+                onClick={() => setOpen(open === m.label ? "" : m.label)}
+              >
+                {m.label}
+                <ChevronDown size={14} />
+              </button>
+              {open === m.label && (
+                <div>
+                  {m.links.map(([label, to]) => (
+                    <Link key={to} to={to}>
+                      {label}
+                      <ArrowUpRight size={14} />
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+          <Link to="/pricing">Pricing</Link>
+          <Link className="lp-mobile-only" to="/contact">
+            Request a demo
           </Link>
-          <Link className="zg-btn primary" to="/">
-            Open dashboard <ArrowRight size={15} />
+          {!user && (
+            <Link className="lp-mobile-only" to="/login">
+              Sign in
+            </Link>
+          )}
+        </nav>
+        <div className="lp-flex">
+          {!user && (
+            <Link className="lp-sign" to="/login">
+              Sign in
+            </Link>
+          )}
+          <Link
+            className="lp-button lp-small"
+            to={user ? "/dashboard" : "/signup"}
+          >
+            {user ? "Dashboard" : "Get started"}
+            <ArrowRight size={16} />
+          </Link>
+          <button
+            aria-label={mobile ? "Close menu" : "Open menu"}
+            className="lp-menu"
+            aria-expanded={mobile}
+            aria-controls="lp-nav"
+            onClick={() => setMobile(!mobile)}
+          >
+            {mobile ? <X /> : <Menu />}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Hero({ summaries }: { summaries: Summary[] }) {
+  return (
+    <section className="lp-hero">
+      <div className="lp-intro">
+        <div className="lp-badge">
+          <span className="lp-flag" aria-hidden />
+          Carbon accounting for Indian businesses
+        </div>
+        <h1>
+          Measure your footprint.
+          <br />
+          <em>Make every emission count.</em>
+        </h1>
+        <p>
+          Calculate Scope 1, 2 and 3 emissions, find opportunities to reduce
+          them and build traceable reports using Indian grid emission factors.
+        </p>
+        <div className="lp-buttons">
+          <Link className="lp-button" to="/calculator">
+            Start calculating free <ArrowRight size={18} />
+          </Link>
+          <Link className="lp-button lp-light" to="/demo">
+            <Play size={16} fill="currentColor" />
+            Explore live demo
           </Link>
         </div>
-      </header>
-      <main>
-        <section className="zg-hero">
-          <h1>
-            From monthly bills
-            <br />
-            to a carbon report.
-          </h1>
+        <div className="lp-notes">
+          <span>
+            <Check />
+            No credit card required
+          </span>
+          <span>
+            <Check />
+            April–March reporting
+          </span>
+        </div>
+      </div>
+      <DashboardPreview summaries={summaries} />
+    </section>
+  );
+}
+const steps = [
+  [
+    FileSpreadsheet,
+    "Import your data",
+    "Bring fuel, electricity, travel and waste records together. Check CSV rows and units before saving.",
+    "Import data",
+    "/data-import",
+  ],
+  [
+    Calculator,
+    "Calculate emissions",
+    "Use a published emission factor or enter a documented rate from a supplier. Keep the source with the calculation.",
+    "See methodology",
+    "/methodology",
+  ],
+  [
+    FileBarChart,
+    "Share your report",
+    "See which months need data, then export a PDF summary and a CSV with the figures behind it.",
+    "Preview report",
+    "/#report",
+  ],
+] as const;
+
+function Process() {
+  return (
+    <section className="lp-wrap lp-section" id="product">
+      <div className="lp-center">
+        <div className="lp-kicker">How it works</div>
+        <h2>From monthly bills to a carbon report.</h2>
+      </div>
+      <div className="lp-trio lp-steps">
+        {steps.map(([Icon, title, copy, label, to], i) => (
+          <article key={title}>
+            <div className="lp-row">
+              <span className="lp-icon">
+                <Icon />
+              </span>
+              <span className="lp-count">0{i + 1}</span>
+            </div>
+            <h3>{title}</h3>
+            <p>{copy}</p>
+            <Link className="lp-link" to={to}>
+              {label}
+              <ArrowRight />
+            </Link>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Estimate() {
+  const [year, setYear] = useState(demoYear);
+  const [quantity, setQuantity] = useState("1000");
+  const navigate = useNavigate();
+  const f = factors(year).find((f) => f.key === "grid")!;
+  const n = Number(quantity);
+  let kg: number | undefined;
+  try {
+    kg = calculate(n, f.rate);
+  } catch {
+    kg = undefined;
+  }
+  return (
+    <section id="estimate" className="lp-tint">
+      <div className="lp-wrap lp-section lp-duo">
+        <div>
+          <div className="lp-kicker">Built for India</div>
+          <h2>What’s the footprint of your electricity bill?</h2>
           <p>
-            Measure emissions across Scope 1, 2 and 3 for your business, with
-            Indian grid factors and April–March reporting.
+            Enter one month’s grid consumption to estimate Scope 2 emissions.
+            Change the financial year to see how India’s grid factor affects
+            your result.
           </p>
-          <div className="zg-actions">
-            <Link className="zg-btn" to="/">
-              Explore dashboard <ArrowRight size={16} />
-            </Link>
-            <Link to="/calculator">Try calculator</Link>
+          <ul className="lp-list">
+            <li>
+              <CalendarDays />
+              April to March financial years
+            </li>
+            <li>
+              <Zap />
+              Central Electricity Authority grid factors
+            </li>
+            <li>
+              <Fingerprint />A source and year for every estimate
+            </li>
+          </ul>
+          <Link className="lp-link" to="/methodology">
+            Explore the methodology <ArrowRight />
+          </Link>
+        </div>
+        <form
+          className="lp-estimate lp-box"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (kg != null)
+              navigate("/calculator", {
+                state: { electricity: { year, quantity: n } },
+              });
+          }}
+        >
+          <h3>
+            <Zap /> Electricity calculator
+          </h3>
+          <div className="lp-form-pair">
+            <label>
+              Monthly consumption
+              <span>
+                <input
+                  aria-label="Monthly electricity consumption"
+                  type="number"
+                  min="0"
+                  max="1000000000000"
+                  step="any"
+                  required
+                  inputMode="decimal"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                />
+                <b>kWh</b>
+              </span>
+            </label>
+            <label>
+              Financial year
+              <select
+                aria-label="Electricity financial year"
+                value={year}
+                onChange={(e) => setYear(Number(e.target.value))}
+              >
+                {years().map((y) => (
+                  <option key={y} value={y}>
+                    {fy(y)}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-        </section>
-        <div className="zg-scope-row">
-          {[
-            [
-              Files,
-              "Gather your data",
-              "Import a spreadsheet of fuel, electricity, waste and travel records. Catch duplicate rows and mismatched units before saving.",
-              "/data-import",
-            ],
-            [
-              Calculator,
-              "Trace the calculation",
-              "See the source, unit and year behind each factor. Use your own documented rate when it fits your operation better.",
-              "/factors",
-            ],
-            [
-              FileBarChart,
-              "Share your footprint",
-              "Download a PDF for your next review and a CSV with every activity. See which months still need data.",
-              "/reports",
-            ],
-          ].map(([Icon, title, text, to]) => (
-            <Link
-              key={String(title)}
-              className="zg-card zg-pad zg-stack"
-              to={String(to)}
-            >
+          <div className="lp-output" aria-live="polite">
+            <span>Estimated grid emissions</span>
+            {kg != null ? (
+              <>
+                <output>
+                  {precise(kg)} <small>kg CO₂</small>
+                </output>
+                <p>
+                  {precise(n)} kWh × {f.rate} kg CO₂/kWh
+                </p>
+              </>
+            ) : (
+              <p role="alert">
+                Enter a positive consumption of up to 1 trillion kWh.
+              </p>
+            )}
+          </div>
+          <p className="lp-smallprint">{f.source}</p>
+          <button className="lp-button" disabled={kg == null}>
+            Calculate my complete footprint <ArrowRight size={17} />
+          </button>
+        </form>
+      </div>
+    </section>
+  );
+}
+
+const scopeInfo = [
+  [
+    Factory,
+    "Fuel burned in your boilers, generators and vehicles, plus refrigerants that escape from equipment you control.",
+    "diesel",
+  ],
+  [
+    Zap,
+    "Electricity you buy to power your factory, office or hotel. Use the kWh recorded on your electricity bill.",
+    "grid",
+  ],
+  [
+    Truck,
+    "Indirect emissions from your value chain, including business travel, outsourced freight, purchased goods and waste.",
+    "freight",
+  ],
+] as const;
+function Scopes() {
+  return (
+    <section className="lp-wrap lp-section" id="scopes">
+      <div className="lp-center">
+        <div className="lp-kicker">Scope 1, 2 &amp; 3</div>
+        <h2>Where do your emissions come from?</h2>
+      </div>
+      <div className="lp-trio lp-scopes">
+        {scopeInfo.map(([Icon, desc, key], i) => (
+          <article key={key}>
+            <span>
               <Icon />
-              <h2>{String(title)}</h2>
-              <p>{String(text)}</p>
-              <ArrowRight size={18} />
+              Scope {i + 1}
+            </span>
+            <h3>{scopeNames[i]}</h3>
+            <p>{desc}</p>
+            <Link className="lp-link" to={"/calculator?factor=" + key}>
+              Try a calculation <ArrowRight />
             </Link>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Report({ summary: s }: { summary: Summary }) {
+  const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
+  async function report(view: boolean) {
+    setBusy(true);
+    try {
+      let href = preview;
+      if (!href) {
+        const { inventoryPdf } = await import("./pdf");
+        href = URL.createObjectURL(
+          inventoryPdf(s, exampleCompany, true).output("blob"),
+        );
+        setPreview(href);
+      }
+      if (view) dialog.current?.showModal();
+      else {
+        const a = document.createElement("a");
+        a.href = href;
+        a.download = "ZeroGraph-sample-report-" + s.year + ".pdf";
+        a.click();
+      }
+    } catch {
+      toast.error("Unable to prepare the sample. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section id="report" className="lp-wrap lp-report lp-duo">
+      <div className="lp-report-art" aria-hidden="true">
+        <div className="lp-paper">
+          <div>
+            <div className="lp-row">
+              <b>ZeroGraph</b>
+              <small>DEMO DATA</small>
+            </div>
+            <h3>Carbon footprint report</h3>
+            <span>
+              {exampleCompany} · {fy(s.year)}
+            </span>
+          </div>
+          <div>
+            <small>GROSS EMISSIONS</small>
+            <strong>{tonnes(s.total)} tCO₂e</strong>
+            <div className="lp-ribbon">
+              {s.byScope.map((value, i) => (
+                <i key={i} style={{ width: (value * 100) / s.total + "%" }} />
+              ))}
+            </div>
+            {s.byScope.map((value, i) => (
+              <div className="lp-row" key={i}>
+                <span>Scope {i + 1}</span>
+                <span>{tonnes(value)} tCO₂e</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div>
+        <div className="lp-kicker">Sample report</div>
+        <h2>Go from a total to the details behind it.</h2>
+        <p>
+          Preview the PDF generated from the {exampleCompany} demo. See how{" "}
+          {s.rows.length} activities across {s.coverage} months add up, which
+          factors were used and what still needs review.
+        </p>
+        <div className="lp-buttons">
+          <button
+            disabled={busy}
+            className="lp-button"
+            onClick={() => report(true)}
+          >
+            Preview sample PDF <ArrowUpRight size={17} />
+          </button>
+          <button
+            disabled={busy}
+            className="lp-link"
+            onClick={() => report(false)}
+          >
+            <ArrowDownToLine />
+            Download PDF
+          </button>
+        </div>
+        <p className="lp-smallprint">
+          Fictional data · Working estimate for internal review
+        </p>
+      </div>
+      <dialog ref={dialog} className="lp-pdf" aria-label="Sample carbon report">
+        <div className="lp-row">
+          <h3>Sample report</h3>
+          <button className="lp-link" onClick={() => report(false)}>
+            Download PDF <ArrowDownToLine />
+          </button>
+          <button
+            aria-label="Close preview"
+            onClick={() => dialog.current?.close()}
+          >
+            <X />
+          </button>
+        </div>
+        {preview && navigator.pdfViewerEnabled !== false && (
+          <object
+            data={preview}
+            type="application/pdf"
+            aria-label="Sample report PDF"
+          >
+            <a href={preview} download="ZeroGraph-sample.pdf">
+              Download the PDF to read it on this device.
+            </a>
+          </object>
+        )}
+        {preview && navigator.pdfViewerEnabled === false && (
+          <div className="lp-pdf-summary">
+            <h3>
+              {exampleCompany} · {fy(s.year)}
+            </h3>
+            <p>
+              Demo data · {s.rows.length} activities over {s.coverage} months
+            </p>
+            <strong>{tonnes(s.total)} tCO₂e</strong>
+            {s.byScope.map((value, i) => (
+              <div className="lp-row" key={i}>
+                <span>Scope {i + 1}</span>
+                <span>{tonnes(value)} tCO₂e</span>
+              </div>
+            ))}
+            <p>
+              Download the PDF to read the full monthly breakdown and emission
+              factors on this device.
+            </p>
+          </div>
+        )}
+      </dialog>
+    </section>
+  );
+}
+
+const industries = [
+  [
+    Factory,
+    "Manufacturing",
+    "Start with a single production site",
+    "Record boiler fuel, grid electricity and incoming freight. Tag each entry by facility to trace the figures back to your bills.",
+    "diesel",
+    factory,
+  ],
+  [
+    Monitor,
+    "IT & services",
+    "Bring office and travel data together",
+    "Capture office electricity, refrigerants and business trips. Compare monthly demand across financial years.",
+    "grid",
+    building,
+  ],
+  [
+    Truck,
+    "Logistics",
+    "Separate fleet fuel from contracted freight",
+    "Record fuel for vehicles you operate and tonne-kilometres for third-party transport. Keep each journey in the right scope.",
+    "freight",
+    solar,
+  ],
+  [
+    Hotel,
+    "Hospitality",
+    "Trace consumption across properties",
+    "Start with power bills, kitchen LPG and air conditioning leaks. Include the property name on every activity.",
+    "lpg",
+    wind,
+  ],
+  [
+    Building2,
+    "Small businesses",
+    "Answer a customer’s footprint request",
+    "Enter an electricity bill, a fuel receipt and any business travel. Check the inventory for gaps before sharing a summary.",
+    "grid",
+    building,
+  ],
+] as const;
+function Solutions() {
+  const { hash } = useLocation();
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    const i = menu[1].links.findIndex(([, url]) => url === "/" + hash);
+    if (i >= 0) setIdx(i);
+  }, [hash]);
+  const [Icon, label, title, copy, key, photo] = industries[idx];
+  return (
+    <section id="solutions" className="lp-section lp-wrap">
+      <div className="lp-center">
+        <div className="lp-kicker">Industry solutions</div>
+        <h2>Start with the records your team has.</h2>
+      </div>
+      <div className="lp-tabs">
+        {industries.map(([Tab, industry], i) => (
+          <button
+            key={industry}
+            aria-pressed={i === idx}
+            onClick={() => setIdx(i)}
+          >
+            <Tab size={16} />
+            {industry}
+          </button>
+        ))}
+      </div>
+      <article className="lp-industry lp-duo">
+        <img loading="lazy" src={photo} alt="" />
+        <div>
+          <span className="lp-icon">
+            <Icon />
+          </span>
+          <h3>{title}</h3>
+          <p>{copy}</p>
+          <Link className="lp-link" to={"/calculator?factor=" + key}>
+            Try the {label.toLowerCase()} calculator <ArrowRight />
+          </Link>
+        </div>
+      </article>
+    </section>
+  );
+}
+
+const securityItems = [
+  [
+    LockKeyhole,
+    "Verified sign-in",
+    "Sign in with Google or use a password and a link sent to your email. Open the link in the same browser on the same device.",
+  ],
+  [
+    Users,
+    "Access by organization",
+    "Administrators invite teammates as viewers or editors. Membership and permissions are checked in the database for each organization.",
+  ],
+  [
+    ClipboardCheck,
+    "Activity history",
+    "The organization ledger records changes to activities and team access. Each activity retains its factor, unit and source.",
+  ],
+] as const;
+function Security({ full = false }: { full?: boolean }) {
+  const Heading = full ? "h1" : "h2";
+  return (
+    <section id="security" className="lp-dark">
+      <div className="lp-wrap lp-section">
+        <div className="lp-kicker">
+          <ShieldCheck size={17} /> Workspace security
+        </div>
+        <Heading>Control who can see and change your data.</Heading>
+        <div className="lp-trio">
+          {securityItems.map(([Icon, title, copy]) => (
+            <article key={title}>
+              <Icon />
+              <h3>{title}</h3>
+              <p>{copy}</p>
+            </article>
           ))}
         </div>
-        <section id="pilot" className="zg-card zg-pad zg-stack">
-          <h2>Plan a reporting pilot</h2>
-          <p>
-            Start with one facility or a business unit. Tell us about your
-            sources, the number of sites and your reporting deadline. We’ll use
-            that to scope your pilot.
-          </p>
-          <div className="zg-actions">
-            <a
-              className="zg-btn primary"
-              href="mailto:info@zerograph.in?subject=Carbon%20reporting%20pilot"
+        {!full && (
+          <Link className="lp-link" to="/security">
+            How workspace access works <ArrowRight />
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}
+function Access() {
+  return (
+    <section className="lp-section lp-wrap lp-duo">
+      <div>
+        <h2>Give each teammate the access they need.</h2>
+        <p>
+          In Settings, create an invitation for a specific email address and
+          share the code privately. Each code works once and expires after 48
+          hours. You can cancel it or remove an active member.
+        </p>
+        <Link className="lp-link" to="/privacy">
+          Privacy policy <ArrowRight />
+        </Link>
+      </div>
+      <div className="lp-stack">
+        {[
+          [
+            "Viewers",
+            "Read the organization’s inventory and report summaries.",
+          ],
+          ["Editors", "Manage drafts and export PDF reports and CSV records."],
+          ["Administrators", "Manage members, change roles and revoke access."],
+          [
+            "On shared devices",
+            "Sign out and remove local browser data and exported files. Revoking access cannot recall downloads or copies.",
+          ],
+        ].map(([title, copy]) => (
+          <article key={title}>
+            <h3>{title}</h3>
+            <p>{copy}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const plans = [
+  {
+    name: "Starter",
+    price: "Free",
+    copy: "Explore the tools on your own.",
+    items: [
+      "Carbon calculator",
+      "Interactive dashboard",
+      "Browser workspaces",
+      "Sample PDF and CSV exports",
+    ],
+    action: "Start calculating free",
+    to: "/calculator",
+  },
+  {
+    name: "Business",
+    price: "₹2,999",
+    copy: "Run a guided team pilot.",
+    items: [
+      "Everything in Starter",
+      "Shared organization workspace",
+      "Team roles and invitations",
+      "Multiple facility labels",
+      "PDF and CSV reporting",
+    ],
+    action: "Request a business pilot",
+    to: "/contact?plan=Business",
+  },
+  {
+    name: "Enterprise",
+    price: "Custom",
+    copy: "Plan a rollout across sites.",
+    items: [
+      "Everything in Business",
+      "Dedicated onboarding plan",
+      "Custom reporting scope",
+      "Delivery and support by agreement",
+    ],
+    action: "Talk to us",
+    to: "/contact?plan=Enterprise",
+  },
+];
+function Pricing({ full = false }: { full?: boolean }) {
+  const Heading = full ? "h1" : "h2";
+  return (
+    <section id="pricing" className="lp-wrap lp-section">
+      <div className="lp-center">
+        <div className="lp-kicker">Pricing</div>
+        <Heading>Start free. Bring your team when you’re ready.</Heading>
+        <p>
+          Paid plans are pilot proposals. We agree on scope and fees before you
+          commit. No online payment is taken.
+        </p>
+      </div>
+      <div className="lp-trio lp-plans">
+        {plans.map((plan, i) => (
+          <article key={plan.name} className="lp-box">
+            <div className="lp-row">
+              <h3>{plan.name}</h3>
+              {i === 1 && <span>Team pilot</span>}
+            </div>
+            <p>{plan.copy}</p>
+            <strong>
+              {plan.price}
+              {i === 1 && <small> / month</small>}
+            </strong>
+            <ul className="lp-list">
+              {plan.items.map((item) => (
+                <li key={item}>
+                  <Check />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <Link
+              className={i === 1 ? "lp-button" : "lp-button lp-light"}
+              to={plan.to}
             >
-              Request a pilot <ArrowRight size={16} />
-            </a>
-            <Link className="zg-link" to="/signup">
-              Create account
+              {plan.action}
+              <ArrowRight size={16} />
             </Link>
-          </div>
-        </section>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+const questions = [
+  [
+    "Do I need an account to try ZeroGraph?",
+    "No. You can explore the fictional demo, calculate emissions and create a workspace in your browser without a credit card. Sign in to work with teammates.",
+  ],
+  [
+    "Can I import my existing spreadsheet?",
+    "Yes. Download the CSV template from Import data, use its six headers and match the units. You can import up to 500 rows per file, with a maximum file size of 1 MB.",
+  ],
+  [
+    "Which emission factors are used?",
+    "Grid electricity uses the Central Electricity Authority’s India database. Other defaults include UK DESNZ conversion factors, labelled as proxies. You can enter a documented custom factor.",
+  ],
+  [
+    "Will this generate a certified compliance filing?",
+    "Reports are working estimates. You can use the summary and activity ledger to prepare for a review. Your reporting boundary, evidence, assumptions and disclosure requirements still need independent checks.",
+  ],
+  [
+    "Where is my data stored?",
+    "Browser workspaces stay on this device. Shared inventories are stored in Supabase with organization access checks. Exported files and browser data remain on your device after sign-out.",
+  ],
+  [
+    "How do I start a paid pilot?",
+    "Send us the number of sites, the activities you track and your reporting deadline. We’ll agree on the work and pricing with you before the pilot begins.",
+  ],
+];
+function FAQ() {
+  return (
+    <section id="faq" className="lp-tint">
+      <div className="lp-wrap lp-section lp-faq">
+        <div>
+          <div className="lp-kicker">FAQ</div>
+          <h2>Common questions</h2>
+          <Link className="lp-link" to="/contact">
+            Ask us a question <ArrowRight />
+          </Link>
+        </div>
+        <div>
+          {questions.map(([q, a]) => (
+            <details key={q}>
+              <summary>
+                {q}
+                <Plus size={19} />
+              </summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+function Methodology() {
+  const [year, setYear] = useState(demoYear);
+  return (
+    <section className="lp-wrap lp-section">
+      <div className="lp-center">
+        <div className="lp-kicker">Methodology</div>
+        <h1>Follow the calculation.</h1>
+        <p>
+          Multiply the activity quantity by its emission factor to get kilograms
+          of emissions. Divide by 1,000 for tonnes. Each record preserves the
+          source and rate used.
+        </p>
+      </div>
+      <div className="lp-duo lp-method">
+        <article>
+          <h3>Grid electricity in India</h3>
+          <p>
+            The location-based grid estimate uses the CEA weighted average
+            including renewables. It covers CO₂ only. Later years use the latest
+            bundled rate as a proxy.
+          </p>
+          <a className="lp-link" target="_blank" rel="noreferrer" href={ceaUrl}>
+            CEA database v22 <ArrowUpRight />
+          </a>
+        </article>
+        <article>
+          <h3>Other activities</h3>
+          <p>
+            UK DESNZ factors are proxies outside the UK. Check local or
+            supplier-specific rates and units when available. Record the source
+            of any custom factor.
+          </p>
+          <a
+            className="lp-link"
+            target="_blank"
+            rel="noreferrer"
+            href={desnzUrl}
+          >
+            DESNZ 2025 factors <ArrowUpRight />
+          </a>
+        </article>
+      </div>
+      <div className="lp-box">
+        <div className="lp-row">
+          <h3>Factor library</h3>
+          <label className="lp-period">
+            {fy(year)} <ChevronDown size={15} />
+            <select
+              aria-label="Factor financial year"
+              value={year}
+              onChange={(e) => setYear(Number(e.target.value))}
+            >
+              {years().map((y) => (
+                <option key={y} value={y}>
+                  {fy(y)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="lp-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Activity</th>
+                <th>Scope</th>
+                <th>Emissions per unit</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              {factors(year).map((row) => (
+                <tr key={row.key}>
+                  <td>{row.label}</td>
+                  <td>{row.scope}</td>
+                  <td>
+                    {row.rate} kg {row.key === "grid" ? "CO₂" : "CO₂e"}/
+                    {row.unit}
+                  </td>
+                  <td>{row.source}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="lp-smallprint">
+          The reporting year runs from April through March. An activity is
+          counted in the month of its start date. Totals include drafts and
+          exclude rejected records.
+        </p>
+      </div>
+    </section>
+  );
+}
+function Contact() {
+  const location = useLocation();
+  const plan = new URLSearchParams(location.search).get("plan");
+  const [topic, setTopic] = useState(
+    plan === "Business"
+      ? "Business pilot"
+      : plan === "Enterprise"
+        ? "Enterprise rollout"
+        : "Product demo",
+  );
+  const [draft, setDraft] = useState("");
+  return (
+    <section className="lp-wrap lp-section lp-duo lp-contact">
+      <div>
+        <div className="lp-kicker">Contact ZeroGraph</div>
+        <h1>Tell us about your reporting needs.</h1>
+        <p>
+          Request a demo or scope a pilot. Include the number of sites,
+          activities you track and your reporting deadline. Please leave
+          sensitive records out of your enquiry.
+        </p>
+        <a className="lp-link" href="mailto:info@zerograph.in">
+          <Mail />
+          info@zerograph.in
+        </a>
+      </div>
+      <form
+        className="lp-box lp-stack"
+        onChange={() => setDraft("")}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const form = new FormData(e.currentTarget);
+          const body = [
+            "Hello ZeroGraph,",
+            "",
+            topic,
+            "",
+            String(form.get("message")).trim(),
+            "",
+            String(form.get("name")).trim(),
+            String(form.get("company")).trim(),
+            String(form.get("email")).trim(),
+          ].join("\n");
+          setDraft(body);
+          window.location.href =
+            "mailto:info@zerograph.in?subject=" +
+            encodeURIComponent("ZeroGraph · " + topic) +
+            "&body=" +
+            encodeURIComponent(body);
+        }}
+      >
+        <label>
+          I'm interested in
+          <select
+            name="topic"
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+          >
+            {[
+              "Product demo",
+              "Business pilot",
+              "Enterprise rollout",
+              "General enquiry",
+            ].map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Your name
+          <input
+            name="name"
+            required
+            maxLength={80}
+            pattern=".*\S.*"
+            autoComplete="name"
+          />
+        </label>
+        <label>
+          Work email
+          <input
+            type="email"
+            name="email"
+            required
+            maxLength={254}
+            autoComplete="email"
+          />
+        </label>
+        <label>
+          Organization
+          <input
+            name="company"
+            required
+            maxLength={120}
+            pattern=".*\S.*"
+            autoComplete="organization"
+          />
+        </label>
+        <label>
+          Message
+          <textarea
+            rows={4}
+            name="message"
+            required
+            maxLength={650}
+            placeholder="We’re preparing our first report for two facilities…"
+          />
+        </label>
+        <button className="lp-button">
+          Prepare email <ArrowUpRight size={16} />
+        </button>
+        <p className="lp-smallprint" role="status">
+          {draft
+            ? "Send the draft in your email app. If it didn’t open, copy your enquiry and email info@zerograph.in."
+            : "Opens your email app. Review the draft and send it to complete your request."}
+        </p>
+        {draft && (
+          <button
+            type="button"
+            className="lp-link"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(draft);
+                toast.success("Enquiry copied");
+              } catch {
+                toast.error("Copy your message from the form.");
+              }
+            }}
+          >
+            <Copy /> Copy enquiry
+          </button>
+        )}
+      </form>
+    </section>
+  );
+}
+function Closing() {
+  return (
+    <section className="lp-wrap lp-end" id="pilot">
+      <div>
+        <h2>Ready to measure your footprint?</h2>
+        <p>Start with one bill or plan a pilot with your team.</p>
+        <div className="lp-buttons">
+          <Link className="lp-button" to="/calculator">
+            Start calculating free <ArrowRight size={17} />
+          </Link>
+          <Link className="lp-button lp-light" to="/contact">
+            Request a demo
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+function Footer() {
+  return (
+    <footer className="lp-wrap lp-footer">
+      <div className="lp-row">
+        <Brand />
+        <div className="lp-flex">
+          <Link to="/methodology">Methodology</Link>
+          <Link to="/security">Security</Link>
+          <Link to="/pricing">Pricing</Link>
+          <Link to="/contact">Contact</Link>
+          <Link to="/login">Sign in</Link>
+        </div>
+      </div>
+      <div className="lp-row">
+        <span>© {new Date().getFullYear()} ZeroGraph</span>
+        <div className="lp-flex">
+          <Link to="/terms">Terms</Link>
+          <Link to="/privacy">Privacy</Link>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function Home() {
+  const summaries = useMemo(() => {
+    const rows = sample();
+    return [summarize(rows, demoYear), summarize(rows, demoYear - 1)];
+  }, []);
+  return (
+    <>
+      <Hero summaries={summaries} />
+      <Process />
+      <Estimate />
+      <Scopes />
+      <Report summary={summaries[0]} />
+      <Solutions />
+      <Security />
+      <Pricing />
+      <FAQ />
+    </>
+  );
+}
+
+export default function Platform() {
+  const { pathname: rawPathname, hash, key } = useLocation();
+  const pathname = rawPathname.toLowerCase().replace(/\/+$/, "") || "/";
+  const title = pages[pathname as keyof typeof pages];
+
+  useEffect(() => {
+    const id = hash.slice(1);
+    const anchor = menu[1].links.some(([, url]) => url === "/" + hash)
+      ? "solutions"
+      : id;
+    if (anchor)
+      document.getElementById(anchor)?.scrollIntoView({ block: "start" });
+    else window.scrollTo(0, 0);
+  }, [pathname, hash, key]);
+  return (
+    <div className="lp">
+      <SEO
+        title={title || "Carbon accounting for Indian businesses"}
+        url={title ? pathname : "/"}
+      />
+      <a href="#main" className="skip-to-content">
+        Skip to content
+      </a>
+      <Header />
+      <main id="main">
+        {pathname === "/pricing" ? (
+          <>
+            <Pricing full />
+            <FAQ />
+          </>
+        ) : pathname === "/security" ? (
+          <>
+            <Security full />
+            <Access />
+          </>
+        ) : pathname === "/methodology" ? (
+          <>
+            <Methodology />
+            <Estimate />
+          </>
+        ) : pathname === "/contact" ? (
+          <Contact />
+        ) : (
+          <Home />
+        )}
+        {pathname !== "/contact" && <Closing />}
       </main>
-      <footer className="zg-between">
-        <span>ZeroGraph · info@zerograph.in</span>
-        <span>
-          <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link>
-        </span>
-      </footer>
+      <Footer />
     </div>
   );
 }

@@ -8,7 +8,7 @@ Start with an Indian manufacturer or service business that has one to three site
 
 ## Five-minute demonstration
 
-1. Open `/platform`, then the interactive dashboard. Identify the data as fictional.
+1. Open `/` and select **Explore live demo**. Identify the data as fictional.
 2. Filter to Scope 2 and open an electricity bill. Show the recorded quantity and CEA factor.
 3. Create a blank browser workspace. Record 1,000 kWh for FY 2025–26 and reconcile the 675 kg result with a calculator.
 4. Show the coverage gap in Reports. Download the CSV and PDF. Explain how a reviewer traces a record back to the customer's bill.

@@ -1,5 +1,6 @@
+import { WorkspaceLink } from "./WorkspaceLink";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   BookOpen,
@@ -139,9 +140,9 @@ export function Reports({ w, summary: s }: { w: Workspace; summary: Summary }) {
               </tfoot>
             </table>
           </div>
-          <Link to="/activity" className="zg-link">
+          <WorkspaceLink to="/activity" className="zg-link">
             Review activities <ArrowRight size={16} />
-          </Link>
+          </WorkspaceLink>
         </section>
         <section className="zg-card zg-pad">
           <h2>Data coverage</h2>
@@ -166,10 +167,10 @@ export function Reports({ w, summary: s }: { w: Workspace; summary: Summary }) {
             source and reporting period before sharing figures. These estimates
             alone do not establish BRSR compliance.
           </p>
-          <Link className="zg-link" to="/factors">
+          <WorkspaceLink className="zg-link" to="/factors">
             <BookOpen size={16} />
             Check methodology
-          </Link>
+          </WorkspaceLink>
         </section>
       </div>
       <div className="zg-card zg-pad">
@@ -268,7 +269,7 @@ export function ImportData({ w }: { w: Workspace }) {
                 try {
                   await w.save(rows);
                   toast.success("Activities imported");
-                  navigate("/activity");
+                  navigate(w.link("/activity"));
                 } catch (err) {
                   setError(err.message);
                 } finally {
@@ -299,9 +300,9 @@ export function ImportData({ w }: { w: Workspace }) {
             ))}
           </tbody>
         </table>
-        <Link to="/factors" className="zg-link">
+        <WorkspaceLink to="/factors" className="zg-link">
           Factor library <ArrowRight size={16} />
-        </Link>
+        </WorkspaceLink>
       </aside>
     </div>
   );
@@ -367,12 +368,12 @@ export function Factors({ w }: { w: Workspace }) {
                   </td>
                   <td>{f.source}</td>
                   <td>
-                    <Link
+                    <WorkspaceLink
                       to={"/calculator?factor=" + f.key}
                       className="zg-link"
                     >
                       Use <ArrowRight size={15} />
-                    </Link>
+                    </WorkspaceLink>
                   </td>
                 </tr>
               ))}

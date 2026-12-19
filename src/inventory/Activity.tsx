@@ -1,5 +1,6 @@
+import { WorkspaceLink } from "./WorkspaceLink";
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   ChevronRight,
@@ -33,15 +34,21 @@ export function ActivityForm({
   initial,
   onDone,
   inline = false,
+  estimate,
 }: {
   w: Workspace;
   item?: Item;
   initial?: string;
   onDone: () => void;
   inline?: boolean;
+  estimate?: { year: number; quantity: number };
 }) {
-  const [date, setDate] = useState(item?.date ?? defaultDate(w.year));
-  const [quantity, setQuantity] = useState(item ? String(item.quantity) : "");
+  const [date, setDate] = useState(
+    item?.date ?? defaultDate(estimate?.year ?? w.year),
+  );
+  const [quantity, setQuantity] = useState(
+    item ? String(item.quantity) : estimate ? String(estimate.quantity) : "",
+  );
   const [site, setSite] = useState(item?.site ?? "");
   const [note, setNote] = useState(item?.note ?? "");
   const [source, setSource] = useState(item ? "saved" : initial || "grid");
@@ -312,14 +319,14 @@ export function ActivityForm({
                 Delete
               </button>
             ) : (
-              <Link
+              <WorkspaceLink
                 to="/data-import"
                 className="zg-link"
                 onClick={inline ? undefined : onDone}
               >
                 <Upload size={16} />
                 Import CSV
-              </Link>
+              </WorkspaceLink>
             )}
             <button className="zg-btn primary" disabled={busy}>
               {item
@@ -349,7 +356,8 @@ export function Calculator({ w }: { w: Workspace }) {
         <ActivityForm
           w={w}
           initial={params.get("factor")}
-          onDone={() => navigate("/activity")}
+          estimate={w.estimate?.year === w.year ? w.estimate : undefined}
+          onDone={() => navigate(w.link("/activity"))}
           inline
         />
       </section>
@@ -366,9 +374,9 @@ export function Calculator({ w }: { w: Workspace }) {
               <p>{t}</p>
             </div>
           ))}
-          <Link to="/factors" className="zg-link">
+          <WorkspaceLink to="/factors" className="zg-link">
             Explore emission factors <ArrowRight size={16} />
-          </Link>
+          </WorkspaceLink>
         </div>
         <div className="zg-card zg-pad">
           <h2>Monthly or annual data?</h2>
@@ -408,9 +416,9 @@ export function ActivityList({
       {recent ? (
         <div className="zg-between">
           <h2>Recent activity</h2>
-          <Link className="zg-link" to="/activity">
+          <WorkspaceLink className="zg-link" to="/activity">
             View all <ArrowRight size={16} />
-          </Link>
+          </WorkspaceLink>
         </div>
       ) : (
         <>

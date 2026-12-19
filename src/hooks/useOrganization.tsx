@@ -29,7 +29,27 @@ const OrganizationContext = createContext<OrganizationContextType | undefined>(
 );
 export function OrganizationProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const [selected, setSelected] = useState<string>();
+  // AccountBoundary remounts this provider on user changes. Only remember
+  // the preferred ID in this tab. Membership always comes from the server.
+  const preference = user ? "zerograph.selectedOrg." + user.id : undefined;
+  const [selected, setSelected] = useState<string>(() => {
+    try {
+      return preference
+        ? sessionStorage.getItem(preference) || undefined
+        : undefined;
+    } catch {
+      return undefined;
+    }
+  });
+  useEffect(() => {
+    if (!preference) return;
+    try {
+      if (selected) sessionStorage.setItem(preference, selected);
+      else sessionStorage.removeItem(preference);
+    } catch {
+      // Storage may be disabled. Keep selection for the current page only.
+    }
+  }, [preference, selected]);
   // Local/demo workspaces keep working offline. Cloud screens require a
   // current membership check before revealing an inventory after reconnect.
   const [offline, setOffline] = useState(!navigator.onLine);

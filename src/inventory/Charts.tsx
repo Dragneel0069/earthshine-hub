@@ -1,5 +1,5 @@
+import { WorkspaceLink } from "./WorkspaceLink";
 import { useState, type CSSProperties } from "react";
-import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -26,7 +26,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-function Spark({ values, index }: { values: number[]; index: number }) {
+export function Spark({ values, index }: { values: number[]; index: number }) {
   const max = Math.max(...values),
     min = Math.min(...values);
   if (!max) return null;
@@ -115,7 +115,7 @@ export function Overview({
         {scopes.map((scope, i) => {
           const Icon = [Factory, Zap, Layers3][i];
           return (
-            <Link
+            <WorkspaceLink
               className={"zg-card zg-scope s" + scope}
               key={scope}
               to={"/activity?scope=" + scope}
@@ -136,7 +136,7 @@ export function Overview({
                 </div>
                 <Spark index={i} values={s.monthly.map((m) => m.values[i])} />
               </div>
-            </Link>
+            </WorkspaceLink>
           );
         })}
       </section>

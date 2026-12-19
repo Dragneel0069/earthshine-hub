@@ -1,6 +1,6 @@
 # ZeroGraph
 
-ZeroGraph turns activity data into a working greenhouse gas inventory for Indian financial years. The home page opens an interactive, fictional demonstration. Prospects can try the product before sharing company data. Use `/platform` for the sales page and [PILOT.md](PILOT.md) for the launch checklist.
+ZeroGraph turns activity data into a working greenhouse gas inventory for Indian financial years. The public home page at `/` includes a live dashboard preview, an electricity estimate and a downloadable sample report. Use `/demo` for the fictional inventory, `/calculator` for a free calculation and `/dashboard` for the selected customer workspace. The legacy `/platform` link still works. See [PILOT.md](PILOT.md) for the launch checklist.
 
 ## Open the single-file edition
 

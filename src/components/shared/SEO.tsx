@@ -13,12 +13,12 @@ interface SEOProps {
 
 const BASE_URL = "https://zerograph.in";
 const DEFAULT_IMAGE = `${BASE_URL}/og-image.png`;
-const SITE_NAME = "Zero Graph";
+const SITE_NAME = "ZeroGraph";
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "Zero Graph",
+  name: "ZeroGraph",
   url: BASE_URL,
   logo: `${BASE_URL}/mark.svg`,
   description:

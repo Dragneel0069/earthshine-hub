@@ -54,7 +54,7 @@ const code = js.code
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; object-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ZeroGraph | Local edition</title>
 <link rel="icon" href="${mark}">
 <style>${style.source}</style></head>

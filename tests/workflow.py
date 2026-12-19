@@ -45,7 +45,7 @@ with sync_playwright() as p:
         "console", lambda m: print(m.type, m.text[:200]) if m.type == "error" else None
     )
     page.set_default_timeout(15000)
-    page.goto(url + "/", wait_until="domcontentloaded", timeout=50000)
+    page.goto(url + "/dashboard", wait_until="domcontentloaded", timeout=50000)
 
     def btn(name, ctx=page):
         return ctx.get_by_role("button", name=name, exact=True)
@@ -97,7 +97,15 @@ with sync_playwright() as p:
         dialog.get_by_label("Quantity").fill("2000")
         btn("Save changes").click()
         expect(page.locator(".zg-figure")).to_contain_text("1.35")
-        print("CRUD and persistence ok")
+        page.goto(url + "/demo")
+        expect(page.locator(".zg-figure")).to_contain_text("1,193.9")
+        link("Reports").click()
+        page.reload()
+        expect(page.locator(".zg-switch")).to_contain_text("Demo workspace")
+        page.goto(url + "/dashboard")
+        expect(page.locator(".zg-switch")).to_contain_text("Coastal Energy")
+        expect(page.locator(".zg-figure")).to_contain_text("1.35")
+        print("CRUD, demo isolation and persistence ok")
         link("Calculator").click()
         page.get_by_label("Activity type").select_option("diesel")
         page.get_by_label("Quantity").fill("100")
@@ -145,6 +153,11 @@ with sync_playwright() as p:
         for route in [
             "/",
             "/platform",
+            "/demo",
+            "/pricing",
+            "/contact",
+            "/methodology",
+            "/security",
             "/activity",
             "/reports",
             "/calculator",
@@ -173,7 +186,7 @@ with sync_playwright() as p:
                     snap("mob" + route[1:])
                 if width == 1440 and route in ["/platform", "/login"]:
                     snap(route[1:])
-        page.goto(url + "/")
+        page.goto(url + "/dashboard")
         btn("Open navigation").click()
         link("Reports").last.click()
         expect(page.get_by_role("heading", name="Emissions reports")).to_be_visible()

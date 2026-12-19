@@ -53,6 +53,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         client.clear();
         setRecovery(false);
       }
+      if (event === "SIGNED_OUT" && priorUser) {
+        try {
+          sessionStorage.removeItem("zerograph.selectedOrg." + priorUser);
+        } catch {
+          // The browser may block session storage.
+        }
+      }
       if (event === "PASSWORD_RECOVERY") setRecovery(true);
       priorUser = id;
       lastSession = next;
@@ -68,7 +75,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     password: string,
     metadata?: { first_name?: string; last_name?: string; company?: string },
   ) => {
-    const redirectUrl = `${window.location.origin}/`;
+    const redirectUrl = `${window.location.origin}/dashboard`;
 
     const { data, error } = await supabase.auth.signUp({
       email,

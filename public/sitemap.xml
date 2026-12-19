@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://zerograph.in/</loc></url>
-  <url><loc>https://zerograph.in/platform</loc></url>
+  <url><loc>https://zerograph.in/demo</loc></url>
+  <url><loc>https://zerograph.in/pricing</loc></url>
+  <url><loc>https://zerograph.in/methodology</loc></url>
+  <url><loc>https://zerograph.in/security</loc></url>
+  <url><loc>https://zerograph.in/contact</loc></url>
   <url><loc>https://zerograph.in/calculator</loc></url>
   <url><loc>https://zerograph.in/factors</loc></url>
-  <url><loc>https://zerograph.in/consultation</loc></url>
   <url><loc>https://zerograph.in/privacy</loc></url>
   <url><loc>https://zerograph.in/terms</loc></url>
 </urlset>

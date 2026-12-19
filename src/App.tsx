@@ -12,14 +12,16 @@ import { lazy, Suspense } from "react";
 import { Navigate, Link } from "react-router-dom";
 import { accountsEnabled } from "./integrations/supabase/client";
 import Password from "./inventory/Password";
-import Inventory from "./inventory/Workspace";
+import "./inventory/workspace.css";
+import { workspaceRoutes, demoPath } from "./inventory/routes";
+const Inventory = lazy(() => import("./inventory/Workspace"));
 import Platform from "./inventory/Platform";
 const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
-const Consultation = lazy(() => import("./pages/Consultation"));
+
 const Calculators = lazy(() => import("./pages/Calculators"));
 const Certifications = lazy(() => import("./pages/Certifications"));
 const Blog = lazy(() => import("./pages/Blog"));
@@ -36,7 +38,7 @@ function LocalOnly() {
           Account access requires a configured Supabase project. Your
           calculator, reports and browser workspaces are available here.
         </p>
-        <Link to="/" className="zg-btn primary">
+        <Link to="/dashboard" className="zg-btn primary">
           Open dashboard
         </Link>
       </section>
@@ -65,36 +67,28 @@ const App = () => (
                   fallback={<div className="zg zg-center">Loading…</div>}
                 >
                   <Routes>
+                    {workspaceRoutes
+                      .flatMap((path) => [path, demoPath(path)])
+                      .map((path) => (
+                        <Route key={path} path={path} element={<Inventory />} />
+                      ))}
                     {[
                       "/",
-                      "/dashboard",
-                      "/activity",
-                      "/calculator",
-                      "/reports",
-                      "/data-import",
-                      "/factors",
-                      "/plan",
-                      "/settings",
-                      "/help",
+                      "/platform",
+                      "/pricing",
+                      "/methodology",
+                      "/security",
+                      "/contact",
                     ].map((path) => (
-                      <Route key={path} path={path} element={<Inventory />} />
+                      <Route key={path} path={path} element={<Platform />} />
                     ))}
-                    <Route path="/platform" element={<Platform />} />
                     <Route
                       path="/about"
-                      element={<Navigate to="/platform" replace />}
-                    />
-                    <Route
-                      path="/pricing"
-                      element={<Navigate to="/platform#pilot" replace />}
+                      element={<Navigate to="/" replace />}
                     />
                     <Route
                       path="/calculators"
                       element={<Navigate to="/calculator" replace />}
-                    />
-                    <Route
-                      path="/methodology"
-                      element={<Navigate to="/factors" replace />}
                     />
                     <Route
                       path="/compliance"
@@ -120,7 +114,10 @@ const App = () => (
                     />
                     <Route path="/privacy" element={<PrivacyPolicy />} />
                     <Route path="/terms" element={<TermsOfService />} />
-                    <Route path="/consultation" element={<Consultation />} />
+                    <Route
+                      path="/consultation"
+                      element={<Navigate to="/contact" replace />}
+                    />
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/blog/:slug" element={<Blog />} />
                     <Route path="/quiz" element={<SustainabilityQuiz />} />
