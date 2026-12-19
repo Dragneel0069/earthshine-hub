@@ -10,7 +10,7 @@ To rebuild the standalone file after installing dependencies, run `npm run porta
 
 ## Run locally
 
-Use Node 24 and npm 11. The tested lockfile is `package-lock.json`. Older Bun lockfiles predate the inventory work. If you have the prebuilt local edition, run `node serve.mjs` in the extracted folder and open `http://127.0.0.1:4317` on that computer.
+Use Node 24 and npm 11. Use `package-lock.json` as the single dependency lockfile. A clean Bun install can import it directly. Committing a second lockfile can break frozen installs on hosts running a different Bun version. If you have the prebuilt local edition, run `node serve.mjs` in the extracted folder and open `http://127.0.0.1:4317` on that computer.
 
 ```sh
 npm ci
