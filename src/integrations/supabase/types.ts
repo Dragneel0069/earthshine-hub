@@ -27,6 +27,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -69,6 +70,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string
           category?: string
@@ -134,6 +136,7 @@ export type Database = {
           total_amount: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -259,6 +262,7 @@ export type Database = {
           verification_date: string | null
           vintage_year: number
         }
+        ComputedFields: never
         Insert: {
           available_credits?: number
           co_benefits?: string[] | null
@@ -355,6 +359,7 @@ export type Database = {
           sub_category: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_data: number
           activity_unit: string
@@ -448,6 +453,7 @@ export type Database = {
           performed_by: string | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           after_state?: Json | null
@@ -507,6 +513,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string | null
@@ -580,6 +587,7 @@ export type Database = {
           updated_at: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           annual_revenue?: number | null
           baseline_year?: number | null
@@ -638,6 +646,7 @@ export type Database = {
           platform_role: Database["public"]["Enums"]["platform_role"] | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string | null
@@ -673,6 +682,7 @@ export type Database = {
           metadata: Json | null
           search_vector: unknown
         }
+        ComputedFields: never
         Insert: {
           chunk_index: number
           content: string
@@ -711,6 +721,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -739,6 +750,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -772,6 +784,7 @@ export type Database = {
           role: string
           sources: Json | null
         }
+        ComputedFields: never
         Insert: {
           content: string
           conversation_id: string
@@ -808,6 +821,7 @@ export type Database = {
           request_count: number | null
           window_start: string | null
         }
+        ComputedFields: never
         Insert: {
           blocked_at?: string | null
           created_at?: string | null
@@ -841,7 +855,7 @@ export type Database = {
           notes: string | null
           org_id: string
           rejection_reason: string | null
-          report_data: Json
+          report_data: NonNullable<Json>
           report_type: Database["public"]["Enums"]["report_type"]
           reporting_period_end: string | null
           reporting_period_start: string | null
@@ -853,6 +867,7 @@ export type Database = {
           updated_at: string | null
           version: number | null
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -865,7 +880,7 @@ export type Database = {
           notes?: string | null
           org_id: string
           rejection_reason?: string | null
-          report_data?: Json
+          report_data?: NonNullable<Json>
           report_type: Database["public"]["Enums"]["report_type"]
           reporting_period_end?: string | null
           reporting_period_start?: string | null
@@ -889,7 +904,7 @@ export type Database = {
           notes?: string | null
           org_id?: string
           rejection_reason?: string | null
-          report_data?: Json
+          report_data?: NonNullable<Json>
           report_type?: Database["public"]["Enums"]["report_type"]
           reporting_period_end?: string | null
           reporting_period_start?: string | null
@@ -937,7 +952,7 @@ export type Database = {
           beneficiary_name: string
           beneficiary_type: string | null
           blockchain_tx_id: string | null
-          catalog_snapshot: Json
+          catalog_snapshot: NonNullable<Json>
           certificate_number: string
           certificate_url: string | null
           created_at: string | null
@@ -952,11 +967,12 @@ export type Database = {
           retirement_reason: string | null
           verification_hash: string | null
         }
+        ComputedFields: never
         Insert: {
           beneficiary_name: string
           beneficiary_type?: string | null
           blockchain_tx_id?: string | null
-          catalog_snapshot: Json
+          catalog_snapshot: NonNullable<Json>
           certificate_number: string
           certificate_url?: string | null
           created_at?: string | null
@@ -975,7 +991,7 @@ export type Database = {
           beneficiary_name?: string
           beneficiary_type?: string | null
           blockchain_tx_id?: string | null
-          catalog_snapshot?: Json
+          catalog_snapshot?: NonNullable<Json>
           certificate_number?: string
           certificate_url?: string | null
           created_at?: string | null
@@ -1018,6 +1034,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           details?: Json | null
@@ -1045,11 +1062,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      workspace_session: { Args: never; Returns: boolean }
-      team_list: { Args: { workspace: string }; Returns: Json }
-      team_join: { Args: { ticket: string }; Returns: string }
-      team_invite: { Args: { workspace: string; recipient: string; access_role: "editor" | "viewer" }; Returns: string }
-      team_change: { Args: { workspace: string; target: string; action: string }; Returns: undefined }
       approve_emission: { Args: { _emission_id: string }; Returns: Json }
       approve_report: { Args: { _report_id: string }; Returns: Json }
       cancel_order: {
@@ -1060,8 +1072,14 @@ export type Database = {
         Args: { _order_id: string; _registry_retirement_id?: string }
         Returns: Json
       }
-      generate_certificate_number: { Args: never; Returns: string }
-      generate_order_number: { Args: never; Returns: string }
+      generate_certificate_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      generate_order_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_org_role: {
         Args: {
           _org_id: string
@@ -1161,6 +1179,21 @@ export type Database = {
         Returns: Json
       }
       submit_report_for_review: { Args: { _report_id: string }; Returns: Json }
+      team_change: {
+        Args: { action: string; target: string; workspace: string }
+        Returns: undefined
+      }
+      team_invite: {
+        Args: {
+          access_role: Database["public"]["Enums"]["org_role"]
+          recipient: string
+          workspace: string
+        }
+        Returns: string
+      }
+      team_join: { Args: { ticket: string }; Returns: string }
+      team_list: { Args: { workspace: string }; Returns: Json }
+      workspace_session: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       order_status:
@@ -1207,12 +1240,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1236,11 +1269,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1261,11 +1294,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1286,11 +1319,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1303,11 +1336,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
