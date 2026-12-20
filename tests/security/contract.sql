@@ -50,3 +50,28 @@ begin
 end $$;
 rollback to test_fixtures;
 \echo PASS grants, organization suspension, pending membership, viewer permissions, session expiry and account suspension
+
+savepoint billing_fixtures;
+do $$
+declare org uuid;
+begin
+  if has_table_privilege('anon','public.business_subscriptions','SELECT')
+     or has_table_privilege('authenticated','public.business_subscriptions','SELECT')
+     or has_table_privilege('authenticated','public.business_subscriptions','INSERT')
+     or has_any_column_privilege('authenticated','public.business_subscriptions','UPDATE')
+     or has_table_privilege('authenticated','public.business_subscriptions','DELETE')
+     then raise exception 'Billing data accessible to a browser'; end if;
+  select id into strict org from public.organizations limit 1;
+  set local role service_role;
+  insert into public.business_subscriptions (org_id, plan_id) values(org,'plan_ExampleOnly');
+  begin
+    insert into public.business_subscriptions (org_id, plan_id) values(org,'plan_ExampleOnly');
+    raise exception 'Overlapping checkout allowed';
+  exception when unique_violation then null;
+  end;
+  update public.business_subscriptions set subscription_id='sub_ExampleOnly',closed_at=now() where org_id=org;
+  insert into public.business_subscriptions (org_id, plan_id) values(org,'plan_ExampleOnly');
+  reset role;
+end $$;
+rollback to billing_fixtures;
+\echo PASS billing privacy, checkout reservation and renewal after closure

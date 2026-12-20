@@ -40,6 +40,7 @@ psql_local=("${stack[@]}" exec -T pg psql -U postgres -v ON_ERROR_STOP=1 -Xq -1 
 # Start at the application's organization schema in this EMPTY database only.
 cat supabase/migrations/20260125{1749,1751,1812,2334}* supabase/migrations/2026012{6011,8132}* | "${psql_local[@]}"
 "${psql_local[@]}" < supabase/migrations/20261219124900_workspace_access.sql
+"${psql_local[@]}" < supabase/migrations/20261219160000_business_billing.sql
 "${stack[@]}" up -d rest
 wait_for_http http://127.0.0.1:58422/
 python tests/security/gateway.py & api_pid=$!
