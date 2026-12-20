@@ -11,7 +11,7 @@ base = (
     if sys.argv[1] == "live"
     else "http://127.0.0.1:" + sys.argv[1]
 )
-contact = "itoyj1004@gmail.com"
+contact = "zerograph.in@gmail.com"
 guides = [
     "understanding-scope-emissions",
     "getting-started-carbon-accounting",
@@ -120,6 +120,7 @@ with sync_playwright() as p:
                 )
             if path in ("/", "/contact"):
                 assert contact in metadata
+                assert "JK Singh" in text
             if path == "/tools/industry":
                 page.get_by_label("Financial year").select_option("2025")
                 expect(page.locator("#subtotal")).to_contain_text("Enter a quantity")

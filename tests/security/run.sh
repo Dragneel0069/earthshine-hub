@@ -43,6 +43,7 @@ cat supabase/migrations/20260125{1749,1751,1812,2334}* supabase/migrations/20260
 "${psql_local[@]}" < supabase/migrations/20261219160000_business_billing.sql
 "${psql_local[@]}" < supabase/migrations/20261220034500_inventory_reports.sql
 "${psql_local[@]}" < supabase/migrations/20261220160000_business_operations.sql
+"${psql_local[@]}" < supabase/migrations/20261220214000_dashboard_owner.sql
 "${stack[@]}" up -d rest
 wait_for_http http://127.0.0.1:58422/
 python tests/security/gateway.py & api_pid=$!

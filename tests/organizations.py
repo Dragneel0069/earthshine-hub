@@ -14,7 +14,7 @@ with sync_playwright() as p:
         "id": "user-a",
         "aud": "authenticated",
         "role": "authenticated",
-        "email": "sample@example.org",
+        "email": "zerograph.in@gmail.com",
         "app_metadata": {},
         "user_metadata": {},
         "created_at": "2026-01-01T00:00:00.000Z",
@@ -138,6 +138,8 @@ with sync_playwright() as p:
                     "user": user,
                 }
             )
+        if u.path == "/rest/v1/rpc/zg_owner_profile":
+            return reply({"name": "JK Singh", "email": user["email"]})
         if u.path == "/rest/v1/rpc/zg_operations":
             cmd = request.post_data_json
             op = cmd["op"]
@@ -220,7 +222,12 @@ with sync_playwright() as p:
         expect(page.locator(".zg-switch")).to_contain_text("River")
         expect(page.locator(".zg-figure")).to_contain_text("2.6")
         assert page.get_by_role("button", name="Add activity").count() == 0
-        page.goto(base + "/owner")
+        page.locator(".zg-person").click()
+        page.get_by_role("link", name="Business operations").click()
+        expect(page.locator(".launch-owner")).to_contain_text(
+            "JK Singh · Owner · zerograph.in@gmail.com"
+        )
+        print("PASS owner link, name and email on the authorized dashboard fixture")
 
         def tab(name):
             btn = page.get_by_role("button", name=name, exact=True)

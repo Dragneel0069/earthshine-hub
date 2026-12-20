@@ -11,6 +11,7 @@ import {
   type Ticket,
   type Fields,
 } from "./operations";
+import { contactEmail, ownerName } from "@/lib/contact";
 import "./launch.css";
 
 type Line = Record<string, string | number | boolean>;
@@ -177,6 +178,9 @@ function OfficeView({ id }: { id: string }) {
     line.toLowerCase().includes(search.toLowerCase().trim());
   return (
     <>
+      <p className="launch-owner">
+        <strong>{ownerName}</strong> · Owner · {contactEmail}
+      </p>
       <div className="zg-between">
         <nav className="launch-tabs" aria-label="Business operations">
           {tabs.map((t) => (
@@ -482,7 +486,10 @@ export default function Owner() {
         ) : !user ? (
           <section className="zg-card zg-pad zg-stack">
             <h2>Private dashboard</h2>
-            <p>Use the owner’s Google login to continue.</p>
+            <p>
+              Sign in with the Google account for {ownerName}, the owner of
+              ZeroGraph.
+            </p>
             <Link to="/login" className="zg-btn primary">
               Sign in
             </Link>

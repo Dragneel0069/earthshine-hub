@@ -51,6 +51,8 @@ def handler(route):
 
     if req.method == "OPTIONS":
         return reply({})
+    if u.path == "/rest/v1/rpc/zg_owner_profile":
+        return reply(False)
     if u.path == "/rest/v1/rpc/zg_workspace":
         return reply({"state": "trial"})
     if u.path == "/auth/v1/token":

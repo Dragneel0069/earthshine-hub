@@ -106,16 +106,34 @@ begin
  values(e.org,'plan_Example','sub_Example','yearly',now()+interval '365 days',1,'active') returning id into id1;
  perform public.zg_receipt(id1,'{"payment_id":"pay_Example","subscription_id":"sub_Example","issued":1780000000,"amount":2999000,"refunded":0}');
  if public.zg_workspace('plan',e.org)->>'state'<>'active' or jsonb_array_length(public.zg_workspace('settings',e.org)->'receipts')<>1 then raise exception 'Missing paid access';end if;
+ if has_function_privilege('anon','public.zg_owner_profile()','execute')
+    or has_function_privilege('authenticated','zg_private.owner_session()','execute')
+    or has_table_privilege('authenticated','zg_private.owner_identity','select')
+    or public.zg_owner_profile() is not null then raise exception 'Owner privacy failed';end if;
  -- Synthetic Google provider claims in the disposable stack. No network requests.
- update auth.users set email='itoyj1004@gmail.com',raw_app_meta_data='{"provider":"google"}' where id=e.uid;
- update auth.identities set provider='google',identity_data=identity_data||'{"email":"itoyj1004@gmail.com","email_verified":true}'::jsonb where user_id=e.uid;
+ update auth.users set email='former-owner@example.test',raw_app_meta_data='{"provider":"google"}' where id=e.uid;
+ update auth.identities set provider='google',identity_data=identity_data||'{"email":"former-owner@example.test","email_verified":true}'::jsonb where user_id=e.uid;
+ update auth.mfa_amr_claims set authentication_method='oauth' where session_id=e.sid;
+ if public.zg_owner_profile() is not null then raise exception 'Other Google account accepted';end if;
+ update auth.mfa_amr_claims set authentication_method='otp' where session_id=e.sid;
+ update auth.users set email='zerograph.in@gmail.com',raw_app_meta_data='{"provider":"google"}' where id=e.uid;
+ update auth.identities set provider='google',identity_data=identity_data||'{"email":"zerograph.in@gmail.com","email_verified":true}'::jsonb where user_id=e.uid;
  if zg_private.owner_session() then raise exception 'OTP cannot open operations';end if;
  update auth.mfa_amr_claims set authentication_method='oauth' where session_id=e.sid;
+ update auth.identities set identity_data=identity_data||'{"email_verified":false}'::jsonb where user_id=e.uid;
+ if public.zg_owner_profile() is not null then raise exception 'Unverified identity accepted';end if;
+ update auth.identities set identity_data=identity_data||'{"email_verified":true}'::jsonb where user_id=e.uid;
+ if public.zg_owner_profile() is distinct from '{"name":"JK Singh","email":"zerograph.in@gmail.com"}'::jsonb then raise exception 'Wrong owner';end if;
+ if not exists(select from zg_private.owner_identity where principal=e.uid and bound is not null) then raise exception 'No binding';end if;
+ update zg_private.owner_identity set principal=gen_random_uuid();
+ if public.zg_owner_profile() is not null then raise exception 'Existing binding ignored';end if;
+ update zg_private.owner_identity set principal=e.uid;
  tab:=public.zg_operations('load');
  if (tab->'stats'->>'leads')::int<>1 or (tab->'stats'->>'mrr')::numeric<>29990.0/12 then raise exception 'Wrong metrics';end if;
  perform public.zg_operations('ticket',jsonb_build_object('id',tab->'tickets'->0->>'id','phase','closed'));
  perform public.zg_operations('review','{"kind":"factor","subject":"Grid","notes":"rechecked","source":"CEA v22","review_on":"2027-12-01"}');
- if jsonb_array_length(public.zg_operations('load')->'actions')<>2 then raise exception 'Missing audit';end if;
+ if jsonb_array_length(public.zg_operations('load')->'actions')<>3 then raise exception 'Missing audit';end if;
 end $$;
 rollback to operations_check;
+\echo PASS owner is JK Singh, anonymous and wrong Google account denied, unverified identity and OTP denied, verified identity bound once, mismatched principal denied
 \echo PASS daily snapshots, reminder, trial expiry, annual payment and MRR, receipt, Google-only owner, ticket, review and audit

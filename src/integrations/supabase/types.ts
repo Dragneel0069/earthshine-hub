@@ -1263,6 +1263,7 @@ export type Database = {
       }
       zg_count: { Args: { kind: string }; Returns: undefined }
       zg_operations: { Args: { op: string; params?: Json }; Returns: Json }
+      zg_owner_profile: { Args: Record<PropertyKey, never>; Returns: Json }
       zg_receipt: {
         Args: { payment: Json; reference_id: string }
         Returns: undefined

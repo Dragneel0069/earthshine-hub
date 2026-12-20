@@ -706,4 +706,4 @@ LIMIT 50;
 ---
 
 *Last Updated: January 2026*
-*Security Contact: itoyj1004@gmail.com*
+*Security Contact: zerograph.in@gmail.com*

@@ -1,4 +1,4 @@
-Contact: mailto:itoyj1004@gmail.com
+Contact: mailto:zerograph.in@gmail.com
 Contact: https://zerograph.in/contact
 Expires: 2027-12-01T00:00:00.000Z
 Canonical: https://zerograph.in/.well-known/security.txt

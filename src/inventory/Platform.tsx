@@ -1,5 +1,5 @@
 import { call, countView } from "./operations";
-import { contactEmail, contactHref } from "@/lib/contact";
+import { contactEmail, contactHref, ownerName } from "@/lib/contact";
 import { lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -1169,6 +1169,9 @@ function Contact() {
             independence for each engagement.
           </p>
         )}
+        <p>
+          <strong>{ownerName}</strong> · Owner, ZeroGraph
+        </p>
         <a className="lp-link" href={contactHref}>
           <Mail />
           {contactEmail}
@@ -1373,7 +1376,9 @@ function Footer() {
         </div>
       </div>
       <div className="lp-row">
-        <span>© {new Date().getFullYear()} ZeroGraph</span>
+        <span>
+          © {new Date().getFullYear()} ZeroGraph · Owned by {ownerName}
+        </span>
         <div className="lp-flex">
           <Link to="/verify">Check a report</Link>
           <Link to="/exchange">Partner inbox</Link>

@@ -2,7 +2,7 @@
 
 ## Owner access and daily checks
 
-Sign in through Google with the designated owner account and open [Business operations](https://zerograph.in/owner). The server checks the current OAuth session and verified Google identity before binding the first owner ID. An organization administrator has separate permissions. If an owner changes, use an independently approved database migration and keep an audit record of the handover.
+JK Singh can sign in through Google with zerograph.in@gmail.com and open [Business operations](https://zerograph.in/owner). The server checks the current OAuth session and verified Google identity before binding the designated owner ID. A public contact change alone cannot confer owner access. An organization administrator has separate permissions. If an owner changes, use an independently approved database migration and keep an audit record of the handover.
 
 - Check **Inbox** daily. Public enquiries contain unverified contact details. Check the sender and destination before sending a reply from the business mailbox. For a signed-in request, use **In-app reply** and save. The customer can read it in Help & support. Record the actual outcome before marking a lead won.
 - Review **Billing** for failed renewals, cancellations, recently checked subscriptions and refunds. Compare receipts to Razorpay settlements. Monthly recurring revenue counts monthly mandates at ₹2,999 and continuing annual mandates at ₹29,990 divided by 12. Cancellations retain access to the paid period. Aggregate page views include repeats. Conversion is won public enquiries divided by all public enquiries.

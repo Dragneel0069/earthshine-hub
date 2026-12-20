@@ -1,4 +1,4 @@
-import { contactEmail, contactHref } from "@/lib/contact";
+import { contactEmail, contactHref, ownerName } from "@/lib/contact";
 import { Link } from "react-router-dom";
 import zeroGraphLogo from "@/assets/zerograph-logo.png";
 
@@ -123,6 +123,7 @@ export function Footer() {
                     </Link>
                   </li>
                 ))}
+                <li>Owner · {ownerName}</li>
                 <li>
                   <a href={contactHref} className="hover:text-foreground transition-colors py-1 inline-block break-all">
                     {contactEmail}

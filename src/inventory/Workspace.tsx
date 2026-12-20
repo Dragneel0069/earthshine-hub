@@ -6,6 +6,8 @@ import {
   CloudSettings,
   Help,
 } from "./Customer";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { contactEmail, contactHref } from "@/lib/contact";
 import { workspaceRoute } from "./routes";
 import { WorkspaceLink } from "./WorkspaceLink";
@@ -216,6 +218,23 @@ function Plan({ s }: { s: Summary }) {
 
 export default function Inventory() {
   const w = useWorkspace();
+  const owner = useQuery({
+    queryKey: ["owner-profile", w.user?.id],
+    enabled: w.cloud && !!w.user && !w.verificationRequired,
+    retry: 1,
+    gcTime: 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("zg_owner_profile");
+      if (error) throw error;
+      return data;
+    },
+  });
+  const ownerLink =
+    w.cloud && owner.isSuccess && owner.data ? (
+      <Link className="zg-link" to="/owner">
+        Business operations
+      </Link>
+    ) : null;
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const route = workspaceRoute(pathname);
@@ -297,11 +316,7 @@ export default function Inventory() {
               <Link className="zg-link" to="/exchange">
                 Open supplier or auditor inbox
               </Link>
-              {w.user?.email === "itoyj1004@gmail.com" && (
-                <Link className="zg-link" to="/owner">
-                  Business operations
-                </Link>
-              )}
+              {ownerLink}
               <h2>Create your organization</h2>
               <NewWorkspace w={w} online done={home} />
               <JoinTeam w={w} done={home} />
@@ -347,11 +362,7 @@ export default function Inventory() {
       : "This browser";
   const account = (
     <>
-      {w.user?.email === "itoyj1004@gmail.com" && (
-        <Link to="/owner" className="zg-link">
-          Business operations
-        </Link>
-      )}
+      {ownerLink}
       {w.user ? (
         <button
           className="zg-btn"

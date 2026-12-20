@@ -341,7 +341,7 @@ def forms():
         draft = urlsplit(page.evaluate("window.mailDrafts.at(-1)"))
         args = parse_qs(draft.query)
         check(
-            draft.path == "itoyj1004@gmail.com"
+            draft.path == "zerograph.in@gmail.com"
             and args.get("subject") == ["ZeroGraph · " + subject]
             and "review & evidence" in args["body"][0],
             subject,
@@ -878,7 +878,7 @@ def explore(paths):
                 click(el)
                 check(
                     urlsplit(page.evaluate("window.mailDrafts.at(-1)")).path
-                    == "itoyj1004@gmail.com",
+                    == "zerograph.in@gmail.com",
                     label,
                     "Draft intercepted · " + href,
                 )
