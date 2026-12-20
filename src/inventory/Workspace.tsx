@@ -529,7 +529,10 @@ export default function Inventory() {
             one activity at a time.
           </div>
         )}
-        <div className="zg-stack zg-content" key={w.id + "-" + w.year}>
+        <div
+          className="zg-stack zg-content"
+          key={page.path === "/calculator" ? w.id : w.id + "-" + w.year}
+        >
           {page.path === "/dashboard" && (
             <>
               <Overview summary={s} previous={prev} />

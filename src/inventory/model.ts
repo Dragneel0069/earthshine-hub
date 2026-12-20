@@ -45,6 +45,8 @@ export const format = (n: number, digits = 1) =>
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
+export const activityCount = (n: number) =>
+  n + (n === 1 ? " activity" : " activities");
 export const precise = (n: number) =>
   n > 0 && n < 0.000001
     ? n.toExponential(3)

@@ -37,6 +37,14 @@ def reporting(owner, editor, register):
     owner.goto(UI + "/reports")
     button(owner, "Approval").click()
     button(owner, "Review frozen inventory").click()
+    with owner.expect_download() as draft:
+        button(owner, "Review PDF").click()
+    assert Path(draft.value.path()).read_bytes().startswith(b"%PDF-")
+    with owner.expect_download() as frozen:
+        button(owner, "Frozen JSON").click()
+    assert "receipt.pdf" in Path(frozen.value.path()).read_text()
+    button(owner, "Close review").click()
+    button(owner, "Review frozen inventory").click()
     with owner.expect_download() as f:
         button(owner, "receipt.pdf").click()
     assert Path(f.value.path()).read_bytes() == b"%PDF-test"
@@ -59,6 +67,12 @@ def reporting(owner, editor, register):
         assert "receipt.pdf" in z.read("inventory.json").decode()
     owner.get_by_role("link", name="Check status and file").click()
     expect(owner.get_by_text("Current issued version")).to_be_visible(timeout=10000)
+
+    owner.get_by_text("Signature details", exact=True).click()
+    with owner.expect_download() as record:
+        button(owner, "Download verification record").click()
+    assert "sha256" in Path(record.value.path()).read_text()
+    print("PASS verification record download")
 
     def verify(binary):
         owner.locator("input[type=file]").set_input_files(
@@ -106,12 +120,76 @@ def reporting(owner, editor, register):
     owner.reload()
     button(owner, "Partners").click()
     expect(button(owner, "Download response document")).to_be_visible()
+    with owner.expect_download() as response:
+        button(owner, "Download response document").click()
+    assert Path(response.value.path()).read_bytes() == b"%PDF-review"
     button(owner, "Withdraw request").click()
     expect(button(owner, "Withdraw request")).to_have_count(0)
     partner.reload()
     expect(partner.get_by_text("No open requests", exact=False)).to_be_visible()
-    partner.close()
+
+    button(owner, "Approval").click()
+    owner.get_by_text("Revoke this report", exact=True).click()
+    owner.get_by_label("Reason for decision").fill("Correction to the test meter")
+    button(owner, "Confirm revocation").click()
+    expect(button(owner, "Confirm revocation")).to_have_count(0)
+    expect(owner.get_by_text("Revoked", exact=False).first).to_be_visible()
+    print("PASS revocation after reviewer withdrawal")
     print("PASS private audit ZIP, invited reviewer, response and withdrawal")
+    editor.reload()
+    button(editor, "Approval").click()
+    button(editor, "Submit for approval").click()
+    expect(button(editor, "Awaiting review")).to_be_visible(timeout=10000)
+    owner.reload()
+    button(owner, "Approval").click()
+    owner.get_by_text("Return for corrections", exact=True).click()
+    owner.get_by_label("Reason for decision").fill("Please confirm activity units")
+    button(owner, "Return version").click()
+    expect(owner.get_by_text("Reason · Please confirm activity units")).to_be_visible(
+        timeout=10000
+    )
+    print("PASS return a new version for corrections")
+    button(owner, "Partners").click()
+    for decision, result in [
+        ("Decline", "Declined"),
+        ("Import into Scope 3", "Imported into Scope 3"),
+    ]:
+        owner.get_by_label("Request type").select_option("supplier")
+        owner.get_by_label("Recipient email").fill(email)
+        owner.get_by_label("External organization").fill("Example Materials")
+        owner.get_by_label("Requested activity").fill("Packaging " + decision)
+        button(owner, "Create request").click()
+        expect(button(owner, "Withdraw request")).to_have_count(1)
+        partner.reload()
+        date = partner.locator('input[name="date"]')
+        date.fill(date.get_attribute("min"))
+        for key, value in [
+            ("site", "Pune"),
+            ("unit", "kg"),
+            ("quantity", "12"),
+            ("source", "Sample supplier declaration 2025"),
+            ("rate", "1.2"),
+            ("note", "Weight from the packing list"),
+        ]:
+            partner.locator(f'[name="{key}"]').fill(value)
+        partner.get_by_label("I am authorized").check()
+        button(partner, "Submit response").click()
+        category = partner.locator('select[name="category"]')
+        assert category.evaluate("e => e.validity.valueMissing")
+        category.select_option("1")
+        partner.locator("input[type=file]").set_input_files(
+            dict(name="packing.pdf", mimeType="application/pdf", buffer=b"%PDF-test")
+        )
+        button(partner, "Submit response").click()
+        expect(partner.get_by_text("Response submitted", exact=False)).to_be_visible()
+        owner.reload()
+        button(owner, "Partners").click()
+        button(owner, decision).click()
+        expect(owner.get_by_text(result, exact=True)).to_be_visible()
+        button(owner, "Withdraw request").click()
+        expect(button(owner, "Withdraw request")).to_have_count(0)
+    print("PASS supplier submission, decline and import into Scope 3")
+    partner.close()
     owner.goto(UI + "/settings")
     print(
         "PASS mobile setup, private upload, disclosure CSV, two-person approval, original PDF and tampered copy"

@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import Papa from "papaparse";
 import { type Workspace } from "../useWorkspace";
-import { summarize, type Summary } from "../model";
+import { activityCount, summarize, type Summary } from "../model";
 import { download } from "../csv";
 import {
   assess,
@@ -151,8 +151,9 @@ export default function Center({ w, s, children }: Props) {
                 </div>
                 <p>
                   Coverage follows each facility and source schedule, initially
-                  monthly. {a.documents} of {pack.rows.length} activities have
-                  supporting files. Proxy share is weighted by emissions.
+                  monthly. Supporting files cover {a.documents} of{" "}
+                  {activityCount(pack.rows.length)}. Proxy share is weighted by
+                  emissions.
                 </p>
               </>
             ) : (

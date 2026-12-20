@@ -16,6 +16,7 @@ import {
   type Item,
   type Summary,
   fy,
+  activityCount,
   precise,
   scopes,
   scopeNames,
@@ -44,7 +45,7 @@ export function Export({ w, summary: s }: { w: Workspace; summary: Summary }) {
         <h2>{w.name}</h2>
         <p>
           {w.demo ? "Demo data · " : ""}
-          {fy(w.year)} · {s.rows.length} activities
+          {fy(w.year)} · {activityCount(s.rows.length)}
         </p>
         <b>{precise(s.total / 1000)} tCO₂e</b>
       </div>
@@ -162,7 +163,7 @@ export function Reports({ w, summary: s }: { w: Workspace; summary: Summary }) {
                 <div
                   key={m.label}
                   className={m.count ? "filled" : ""}
-                  title={m.count + " activities"}
+                  title={activityCount(m.count)}
                 >
                   {m.label}
                 </div>
@@ -239,7 +240,7 @@ export function ImportData({ w }: { w: Workspace }) {
           <>
             <div className="zg-result">
               <h2>
-                {rows.length} activities · {precise(sum(rows) / 1000)} tCO₂e
+                {activityCount(rows.length)} · {precise(sum(rows) / 1000)} tCO₂e
               </h2>
               <p>
                 Review before saving to {w.name}
@@ -284,7 +285,7 @@ export function ImportData({ w }: { w: Workspace }) {
                 }
               }}
             >
-              Import {rows.length} activities
+              Import {activityCount(rows.length)}
             </button>
           </>
         )}

@@ -372,7 +372,10 @@ export function assess(pack: Pack) {
 
 export function disclosures(pack: Pack, a = assess(pack)) {
   const p = pack.profile,
-    [s1, s2, s3] = a.scopes;
+    [s1, s2, s3] = a.scopes.map((value, i) =>
+      pack.rows.some((r) => r.factor.scope === i + 1) ? value : null,
+    );
+  const missing = "No activity records for this scope";
   const market = p.market.trim() === "" ? null : Number(p.market);
   const data: string[][] = [];
   const metric = (
@@ -394,14 +397,14 @@ export function disclosures(pack: Pack, a = assess(pack)) {
     "Scope 1",
     s1,
     "tCO2e",
-    "Gross direct emissions",
+    s1 === null ? missing : "Gross direct emissions",
   );
   metric(
     "BRSR P6 E7 · GRI 305-2",
     "Scope 2 location-based",
     s2,
     "tCO2e",
-    "India grid covers CO2 only",
+    s2 === null ? missing : "India grid covers CO2 only",
   );
   metric(
     "GHG Protocol Scope 2",
@@ -415,7 +418,7 @@ export function disclosures(pack: Pack, a = assess(pack)) {
     "Selected Scope 3",
     s3,
     "tCO2e",
-    "See category screening",
+    s3 === null ? missing : "See category screening",
   );
   const denominators: [string, number, string][] = [
     ["revenue", +p.revenue, "INR"],
@@ -425,16 +428,24 @@ export function disclosures(pack: Pack, a = assess(pack)) {
   ];
   for (const [d, n, u] of denominators) {
     for (const [code, boundary, value] of [
-      ["BRSR P6 E7", "Scopes 1 + 2", s1 + s2],
+      [
+        "BRSR P6 E7",
+        "Scopes 1 + 2",
+        s1 === null || s2 === null ? null : s1 + s2,
+      ],
       ["BRSR P6 L2", "Scope 3", s3],
-      ["GRI 305-4", "All entered scopes", a.total],
+      ["GRI 305-4", "All entered scopes", pack.rows.length ? a.total : null],
     ] as const) {
       metric(
         code,
         boundary + " / " + d,
-        n > 0 ? value / n : null,
+        n > 0 && value !== null ? value / n : null,
         "tCO2e / " + u,
-        n > 0 ? "Denominator " + String(n) : "Denominator missing",
+        value === null
+          ? "Missing activity records"
+          : n > 0
+            ? "Denominator " + String(n)
+            : "Denominator missing",
       );
     }
   }

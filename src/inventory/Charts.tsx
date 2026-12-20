@@ -14,6 +14,7 @@ import {
   change,
   format,
   fy,
+  activityCount,
   precise,
   scopeNames,
   scopes,
@@ -113,7 +114,7 @@ export function Overview({
             </>
           ) : s.rows.length ? (
             <>
-              {s.rows.length} activities · {s.coverage} of 12 months with
+              {activityCount(s.rows.length)} · {s.coverage} of 12 months with
               entries
             </>
           ) : (

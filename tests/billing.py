@@ -128,6 +128,14 @@ with sync_playwright() as p:
             "href", "https://rzp.io/rzp/Fixture"
         )
         assert calls[-1] == {"org": "Orchid", "action": "checkout"}
+        pg.context.route(
+            "https://rzp.io/rzp/Fixture",
+            lambda r: r.fulfill(content_type="text/html", body="<h1>Test checkout</h1>"),
+        )
+        with pg.expect_popup() as checkout:
+            link("Continue to Razorpay").click()
+        expect(checkout.value.locator("h1")).to_have_text("Test checkout")
+        checkout.value.close()
         fake["state"] = "active"
         button("Refresh status").click()
         check("Business is active")

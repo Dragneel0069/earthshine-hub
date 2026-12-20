@@ -47,6 +47,16 @@ const Signup = () => {
     e.preventDefault();
     setErrors({});
 
+    const result = signupSchema.safeParse({ firstName, lastName, company, email, password });
+    if (!result.success) {
+      const fieldErrors: Record<string, string> = {};
+      result.error.issues.forEach((err) => {
+        if (err.path[0]) fieldErrors[err.path[0] as string] = err.message;
+      });
+      setErrors(fieldErrors);
+      return;
+    }
+
     // Security checks
     const securityCheck = validateSubmission();
     if (!securityCheck.valid) {
@@ -63,16 +73,6 @@ const Signup = () => {
     // Honeypot check (bot trap)
     if (honeypot) {
       console.warn('Honeypot triggered');
-      return;
-    }
-
-    const result = signupSchema.safeParse({ firstName, lastName, company, email, password });
-    if (!result.success) {
-      const fieldErrors: Record<string, string> = {};
-      result.error.issues.forEach((err) => {
-        if (err.path[0]) fieldErrors[err.path[0] as string] = err.message;
-      });
-      setErrors(fieldErrors);
       return;
     }
 

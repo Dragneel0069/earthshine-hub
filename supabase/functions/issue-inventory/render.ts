@@ -145,7 +145,11 @@ export function render(
       (d as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable
         .finalY + 9;
   }
-  const data = (v: number[]) => v.map((x) => fmt(x));
+  const data = (v: number[], subset = rows) =>
+    v.map((x, i) =>
+      subset.some((r) => r.factor.scope === i + 1) ? fmt(x) : "-",
+    );
+  const figures = data(a.scopes);
   const amount = (n: number) => fmt(n) + " tCO2e";
   box(0, 0, 210, 135, ink);
   text("ZeroGraph", 16, 20, 19, white, true);
@@ -214,8 +218,14 @@ export function render(
     x += w;
     box(16 + i * 60, 188, 3, 3, colors[i]);
     text("SCOPE " + (i + 1), 22 + i * 60, 191, 8, muted, true);
-    text(fmt(v), 16 + i * 60, 201, 13, ink, true);
-    text(pct(v, a.total) + " of total", 16 + i * 60, 208, 9, muted);
+    text(figures[i], 16 + i * 60, 201, 13, ink, true);
+    text(
+      figures[i] === "-" ? "No records" : pct(v, a.total) + " of total",
+      16 + i * 60,
+      208,
+      9,
+      muted,
+    );
   });
   box(16, 219, 178, 30, mint);
   text("SOURCE-MONTHS", 21, 229, 8, ink, true);
@@ -248,7 +258,10 @@ export function render(
     ["Facility", "Scope 1", "Scope 2", "Scope 3", "Total tCO2e"],
     a.sites.map(([site, v]) => [
       site,
-      ...data(v),
+      ...data(
+        v,
+        rows.filter((r) => (r.site.trim() || "Unassigned") === site),
+      ),
       fmt(v.reduce((n, x) => n + x, 0)),
     ]),
     [60, 29, 29, 29, 31],
@@ -267,7 +280,7 @@ export function render(
         " of recorded emissions. Review evidence coverage before prioritizing action.",
     );
   para(
-    "An empty scope contributes zero to these sums. Absence of records is not evidence of zero emissions. Figures are rounded after aggregation.",
+    "A dash marks a scope with no records. Totals include entered activities only. Figures are rounded after aggregation.",
     9,
   );
   page(
@@ -289,6 +302,7 @@ export function render(
                   [1, 2, 3].map(
                     (s) => sum(r.filter((x) => x.factor.scope === s)) / 1000,
                   ),
+                  r,
                 ),
                 fmt(sum(r) / 1000),
               ]
@@ -393,8 +407,8 @@ export function render(
       a.scopes.map((v, i) => [
         "Scope " + (i + 1),
         fmt(pack.baseline![i]),
-        fmt(v),
-        fmt(v - pack.baseline![i]),
+        figures[i],
+        figures[i] === "-" ? "-" : fmt(v - pack.baseline![i]),
       ]),
     );
   else

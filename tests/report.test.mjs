@@ -79,3 +79,16 @@ test("Scope, quality and disclosure figures reconcile without substituting zero 
     ) < 1e-15,
   );
 });
+test("Missing activity and an entered zero are distinct in disclosure exports", () => {
+  const pack = inventory();
+  pack.rows = [];
+  const blank = disclosures(pack);
+  assert.ok(blank.every((r) => r[2] === ""));
+  const record = current.rows.find((r) => r.factor.scope === 2);
+  pack.rows = [{ ...record, kg: 0, factor: { ...record.factor, rate: 0 } }];
+  const value = (label) => disclosures(pack).find((r) => r[1] === label)[2];
+  assert.equal(value("Scope 1"), "");
+  assert.equal(value("Scope 2 location-based"), "0");
+  assert.equal(value("Scopes 1 + 2 / revenue"), "");
+  assert.equal(value("All entered scopes / revenue"), "0");
+});

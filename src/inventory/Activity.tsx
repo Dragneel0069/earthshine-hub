@@ -19,6 +19,7 @@ import {
   factors,
   fy,
   makeItem,
+  activityCount,
   precise,
   scopes,
   sum,
@@ -48,17 +49,30 @@ export function ActivityForm({
   const [date, setDate] = useState(
     item?.date ?? defaultDate(estimate?.year ?? w.year),
   );
+  // A year change updates the rate without discarding an unfinished entry.
+  const [formYear, setFormYear] = useState(w.year);
+  if (inline && formYear !== w.year) {
+    setFormYear(w.year);
+    setDate(defaultDate(w.year));
+  }
   const [quantity, setQuantity] = useState(
     item ? String(item.quantity) : estimate ? String(estimate.quantity) : "",
   );
   const [site, setSite] = useState(item?.site ?? "");
   const [note, setNote] = useState(item?.note ?? "");
-  const [source, setSource] = useState(item ? "saved" : initial || "grid");
-  const [rate, setRate] = useState("");
-  const [reference, setReference] = useState("");
-  const [label, setLabel] = useState("");
-  const [unit, setUnit] = useState("");
-  const [scope, setScope] = useState<Scope>(1);
+  const recorded = item?.factor.key === "custom" ? item.factor : undefined;
+  const [source, setSource] = useState(
+    item
+      ? "saved"
+      : initial && factors(w.year).some((f) => f.key === initial)
+        ? initial
+        : "grid",
+  );
+  const [rate, setRate] = useState(String(recorded?.rate ?? ""));
+  const [reference, setReference] = useState(recorded?.source ?? "");
+  const [label, setLabel] = useState(recorded?.label ?? "");
+  const [unit, setUnit] = useState(recorded?.unit ?? "");
+  const [scope, setScope] = useState<Scope>(recorded?.scope ?? 1);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -462,7 +476,8 @@ export function ActivityList({
             </label>
           </div>
           <p>
-            {filtered.length} activities · {precise(sum(filtered) / 1000)} tCO₂e
+            {activityCount(filtered.length)} · {precise(sum(filtered) / 1000)}{" "}
+            tCO₂e
           </p>
         </>
       )}
