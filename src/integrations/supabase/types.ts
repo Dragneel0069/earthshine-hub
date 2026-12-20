@@ -1188,6 +1188,8 @@ export type Database = {
         Args: { _emission_id: string; _reason: string }
         Returns: Json
       }
+      report_workspace: { Args: { args: Json; task: string }; Returns: Json }
+      seal_inventory: { Args: { payload: Json }; Returns: Json }
       search_chunks_fulltext: {
         Args: { match_count?: number; search_query: string }
         Returns: {
@@ -1232,6 +1234,7 @@ export type Database = {
       }
       team_join: { Args: { ticket: string }; Returns: string }
       team_list: { Args: { workspace: string }; Returns: Json }
+      verify_inventory: { Args: { report_id: string }; Returns: Json }
       workspace_session: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
