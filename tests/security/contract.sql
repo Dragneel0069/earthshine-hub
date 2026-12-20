@@ -75,3 +75,47 @@ begin
 end $$;
 rollback to billing_fixtures;
 \echo PASS billing privacy, checkout reservation and renewal after closure
+
+savepoint operations_check;
+do $$
+declare e record; tab jsonb; id1 uuid; n int;
+begin
+ if has_function_privilege('anon','public.zg_workspace(text,uuid,jsonb)','execute') or
+    has_function_privilege('authenticated','public.zg_receipt(uuid,jsonb)','execute') or
+    has_table_privilege('authenticated','zg_private.tickets','select') then raise exception 'unexpected privilege'; end if;
+ perform public.zg_contact('Customer','Test','sales@example.test','Reporting pilot','Trial enquiry');
+ perform public.zg_count('pricing');
+ select s.id sid,m.user_id uid,m.org_id org into strict e
+ from auth.sessions s join public.organization_members m on m.user_id=s.user_id
+ join auth.mfa_amr_claims a on a.session_id=s.id and a.authentication_method='otp'
+ where m.is_active and m.org_role='admin' and exists(select from public.emissions_records where org_id=m.org_id and status<>'rejected')
+ order by s.created_at desc limit 1;
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',e.uid,'session_id',e.sid)::text,true);
+ begin perform public.zg_operations('load');raise exception 'Wrong account';exception when insufficient_privilege then null;end;
+ if public.zg_workspace('plan',e.org)->>'state'<>'trial' then raise exception 'Expected free trial';end if;
+ perform public.zg_workspace('schedule',e.org,'{"reminder":true,"schedule":true}');
+ perform zg_private.maintain(); select count(*) into n from zg_private.archives;
+ perform zg_private.maintain();
+ if n=0 or n<>(select count(*) from zg_private.archives) or not exists(select from zg_private.monthly_alerts where org=e.org) then raise exception 'Missing or duplicate daily schedule'; end if;
+ select id into strict id1 from zg_private.archives where org=e.org limit 1;
+ if jsonb_array_length(public.zg_workspace('read',e.org,jsonb_build_object('id',id1))->'rows')<1 then raise exception 'No backup data';end if;
+ update public.organizations set created_at=now()-interval '31 days' where id=e.org;
+ if public.zg_workspace('plan',e.org)->>'state'<>'expired' then raise exception 'Trial still active';end if;
+ begin update public.emissions_records set org_id=e.org where org_id=e.org;raise exception 'Unexpected edit';exception when insufficient_privilege then null;end;
+ insert into public.business_subscriptions(org_id,plan_id,subscription_id,cadence,paid_until,paid_count,provider_state)
+ values(e.org,'plan_Example','sub_Example','yearly',now()+interval '365 days',1,'active') returning id into id1;
+ perform public.zg_receipt(id1,'{"payment_id":"pay_Example","subscription_id":"sub_Example","issued":1780000000,"amount":2999000,"refunded":0}');
+ if public.zg_workspace('plan',e.org)->>'state'<>'active' or jsonb_array_length(public.zg_workspace('settings',e.org)->'receipts')<>1 then raise exception 'Missing paid access';end if;
+ -- Synthetic Google provider claims in the disposable stack. No network requests.
+ update auth.users set email='itoyj1004@gmail.com',raw_app_meta_data='{"provider":"google"}' where id=e.uid;
+ update auth.identities set provider='google',identity_data=identity_data||'{"email":"itoyj1004@gmail.com","email_verified":true}'::jsonb where user_id=e.uid;
+ if zg_private.owner_session() then raise exception 'OTP cannot open operations';end if;
+ update auth.mfa_amr_claims set authentication_method='oauth' where session_id=e.sid;
+ tab:=public.zg_operations('load');
+ if (tab->'stats'->>'leads')::int<>1 or (tab->'stats'->>'mrr')::numeric<>29990.0/12 then raise exception 'Wrong metrics';end if;
+ perform public.zg_operations('ticket',jsonb_build_object('id',tab->'tickets'->0->>'id','phase','closed'));
+ perform public.zg_operations('review','{"kind":"factor","subject":"Grid","notes":"rechecked","source":"CEA v22","review_on":"2027-12-01"}');
+ if jsonb_array_length(public.zg_operations('load')->'actions')<>2 then raise exception 'Missing audit';end if;
+end $$;
+rollback to operations_check;
+\echo PASS daily snapshots, reminder, trial expiry, annual payment and MRR, receipt, Google-only owner, ticket, review and audit

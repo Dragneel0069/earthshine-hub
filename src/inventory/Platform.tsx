@@ -1,3 +1,4 @@
+import { call, countView } from "./operations";
 import { contactEmail, contactHref } from "@/lib/contact";
 import { lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -60,6 +61,7 @@ const pages = {
   "/billing": "Business subscription",
   "/pricing": "Pricing and plans",
   "/security": "Account and workspace security",
+  "/pilots": "Carbon reporting pilot for Indian businesses",
   "/methodology": "Emissions calculation methodology",
   "/contact": "Request a demo or pilot",
 };
@@ -109,6 +111,12 @@ function Brand() {
 }
 function Header() {
   const { user } = useAuth();
+  const pageVisit = useLocation().pathname;
+  useEffect(() => {
+    const section = pageVisit.slice(1) || "home";
+    if (["home", "contact", "pricing", "billing"].includes(section))
+      countView(section);
+  }, [pageVisit]);
   const [mobile, setMobile] = useState(false);
   const [open, setOpen] = useState("");
   const node = useRef<HTMLElement>(null);
@@ -818,7 +826,7 @@ const plans = [
   {
     name: "Business",
     price: "₹2,999",
-    copy: "Track emissions with your team.",
+    copy: "30 days free for your first organization. Then ₹2,999 monthly or ₹29,990 annually. No automatic charge for the trial.",
     items: [
       "Everything in Starter",
       "Shared organization workspace",
@@ -852,8 +860,8 @@ function Pricing({ full = false }: { full?: boolean }) {
         <div className="lp-kicker">Pricing</div>
         <Heading>Start free. Bring your team when you’re ready.</Heading>
         <p>
-          Business pricing is monthly per organization. Check billing for
-          checkout availability or request a custom Enterprise proposal.
+          Choose monthly or annual billing for each organization. Check billing
+          for checkout availability or request a custom Enterprise proposal.
         </p>
       </div>
       <div className="lp-trio lp-plans">
@@ -911,8 +919,8 @@ const questions = [
     "Browser workspaces stay on this device. Shared inventories are stored in Supabase with organization access checks. Exported files and browser data remain on your device after sign-out.",
   ],
   [
-    "How does monthly billing work?",
-    "An organization administrator can review the Business plan and see checkout availability. Each Razorpay authorization covers up to 12 monthly payments of ₹2,999. Cancel renewal in your organization’s billing settings before the next payment. Contact us for Enterprise pricing.",
+    "How does Business billing work?",
+    "An organization administrator can review the Business plan and see checkout availability. Each Razorpay authorization covers up to 12 monthly payments of ₹2,999 or two annual payments of ₹29,990. Cancel renewal in your organization’s billing settings before the next payment. Contact us for Enterprise pricing.",
   ],
 ];
 function FAQ() {
@@ -974,6 +982,13 @@ function Methodology() {
             </a>
           </article>
           <article>
+            <h3>Generating your own power</h3>
+            <p>
+              For power generation, CEA v22 Appendix B gives CO₂ factors
+              including oxidation. Enter the fuel’s gross energy input in GJ on
+              a gross calorific value (GCV) basis. Do not enter electrical
+              output or count the same fuel in litres as well.
+            </p>
             <h3>Other activities</h3>
             <p>
               For each UK DESNZ factor, look up the row ID in the 2025 flat
@@ -1025,7 +1040,8 @@ function Methodology() {
                     <td>{row.label}</td>
                     <td>{row.scope}</td>
                     <td>
-                      {row.rate} kg {row.key === "grid" ? "CO₂" : "CO₂e"}/
+                      {row.rate} kg{" "}
+                      {row.source.startsWith("CEA India v22") ? "CO₂" : "CO₂e"}/
                       {row.unit}
                     </td>
                     <td>
@@ -1033,7 +1049,11 @@ function Methodology() {
                         className="lp-link"
                         target="_blank"
                         rel="noreferrer"
-                        href={row.key === "grid" ? ceaUrl : desnzUrl}
+                        href={
+                          row.source.startsWith("CEA India v22")
+                            ? ceaUrl
+                            : desnzUrl
+                        }
                       >
                         {row.source}
                         {row.source.startsWith("UK DESNZ") ? " · UK proxy" : ""}
@@ -1056,19 +1076,82 @@ function Methodology() {
     </>
   );
 }
+function Pilots() {
+  return (
+    <section className="lp-wrap lp-section">
+      <div className="lp-center">
+        <div className="lp-kicker">Reporting pilot</div>
+        <h1>Start with one month of bills.</h1>
+        <p>
+          Choose a reporting boundary and a person to review the figures. We’ll
+          agree on scope and fees before you share records.
+        </p>
+      </div>
+      <div className="lp-duo lp-method">
+        <article>
+          <h3>One office</h3>
+          <p>
+            Compare purchased electricity with the bill, confirm the financial
+            year and trace each Scope 2 figure to the grid factor.
+          </p>
+          <h3>One factory</h3>
+          <p>
+            Separate purchased electricity from on-site fuel use. Record the
+            units and look for missing invoices or duplicate entries.
+          </p>
+          <h3>Multiple sites</h3>
+          <p>
+            Assign each entry to a facility. Compare monthly coverage, reconcile
+            the consolidated total and flag gaps before review.
+          </p>
+        </article>
+        <article>
+          <h3>What you’ll receive</h3>
+          <p>
+            A draft inventory, an activity file and a list of open questions.
+            Independent verification requires a separate engagement with a
+            qualified provider.
+          </p>
+          <h3>How to assess the pilot</h3>
+          <p>
+            Record preparation time, missing documents and corrections. Compare
+            the totals with your source records and decide whether to expand
+            coverage.
+          </p>
+          <p>
+            Tell us your site count, reporting period and deadline. Keep bills
+            and personal records out of the enquiry. Publishing any results
+            requires separate written permission.
+          </p>
+          <Link className="lp-button" to="/contact?plan=Pilot">
+            Request a pilot <ArrowRight />
+          </Link>
+          <Link className="lp-link" to="/demo/reports">
+            Explore a sample report <ArrowRight />
+          </Link>
+        </article>
+      </div>
+    </section>
+  );
+}
 function Contact() {
   const location = useLocation();
   const plan = new URLSearchParams(location.search).get("plan");
   const [topic, setTopic] = useState(
-    plan === "Business"
-      ? "Business subscription"
-      : plan === "Enterprise"
-        ? "Enterprise rollout"
-        : plan === "Verification"
-          ? "Verification partnership"
-          : "Product demo",
+    plan === "Pilot"
+      ? "Reporting pilot"
+      : plan === "Business"
+        ? "Business subscription"
+        : plan === "Enterprise"
+          ? "Enterprise rollout"
+          : plan === "Verification"
+            ? "Verification partnership"
+            : "Product demo",
   );
   const [draft, setDraft] = useState("");
+  const [receipt, showReceipt] = useState("");
+  const [busy, lock] = useState(false);
+  const [failure, setFailure] = useState("");
   return (
     <section className="lp-wrap lp-section lp-duo lp-contact">
       <div>
@@ -1093,10 +1176,34 @@ function Contact() {
       </div>
       <form
         className="lp-box lp-stack"
-        onChange={() => setDraft("")}
+        onChange={() => {
+          setDraft("");
+          showReceipt("");
+          setFailure("");
+        }}
         onSubmit={(e) => {
           e.preventDefault();
           const form = new FormData(e.currentTarget);
+          if (
+            (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ===
+            "submit"
+          ) {
+            if (busy || receipt) return;
+            lock(true);
+            setFailure("");
+            setDraft("");
+            void call<string>("zg_contact", {
+              customer: form.get("name"),
+              company: form.get("company"),
+              reply_to: form.get("email"),
+              topic,
+              message: form.get("message"),
+            })
+              .then((id) => showReceipt(id))
+              .catch((e) => setFailure(e.message))
+              .finally(() => lock(false));
+            return;
+          }
           const body = [
             "Hello ZeroGraph,",
             "",
@@ -1126,6 +1233,7 @@ function Contact() {
           >
             {[
               "Product demo",
+              "Reporting pilot",
               "Business subscription",
               "Enterprise rollout",
               "Verification partnership",
@@ -1171,11 +1279,39 @@ function Contact() {
             rows={4}
             name="message"
             required
+            minLength={5}
             maxLength={650}
             placeholder="We’re preparing our first report for two facilities…"
           />
         </label>
-        <button className="lp-button">
+        <button
+          className="lp-button"
+          type="submit"
+          value="submit"
+          disabled={busy || !!receipt}
+        >
+          {busy
+            ? "Submitting…"
+            : receipt
+              ? "Enquiry received"
+              : "Submit enquiry"}{" "}
+          <ArrowRight size={16} />
+        </button>
+        {receipt && (
+          <div role="status">
+            Request received · Reference {receipt}. Keep this reference for
+            follow-up.
+          </div>
+        )}
+        {failure && (
+          <p role="alert">{failure} You can still prepare an email below.</p>
+        )}
+        <p className="lp-smallprint">
+          Submit directly to ZeroGraph or use your email app. We store direct
+          enquiries to respond to your request. Signed-in requests use your
+          account email.
+        </p>
+        <button disabled={busy} className="lp-link" value="email">
           Prepare email <ArrowUpRight size={16} />
         </button>
         <p className="lp-smallprint" role="status">
@@ -1229,6 +1365,7 @@ function Footer() {
         <div className="lp-flex">
           <Link to="/methodology">Methodology</Link>
           <Link to="/blog">Guides</Link>
+          <Link to="/pilots">Reporting pilots</Link>
           <Link to="/security">Security</Link>
           <Link to="/pricing">Pricing</Link>
           <Link to="/contact">Contact</Link>
@@ -1309,6 +1446,8 @@ export default function Platform() {
           </>
         ) : pathname === "/methodology" ? (
           <Methodology />
+        ) : pathname === "/pilots" ? (
+          <Pilots />
         ) : pathname === "/contact" ? (
           <Contact />
         ) : (

@@ -1,3 +1,4 @@
+import { workspaceAction, type Plan } from "./operations";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useLocation } from "react-router-dom";
@@ -168,10 +169,39 @@ export function useWorkspace() {
   const writer =
     !!org &&
     (membership?.org_role === "admin" || membership?.org_role === "editor");
+  const access = useQuery({
+    queryKey: ["access-plan", user?.id, org?.id],
+    enabled: cloud && !!org && canView,
+    retry: 1,
+    gcTime: 0,
+    refetchInterval: 120000,
+    queryFn: async () => {
+      const plan = await workspaceAction<Plan>("plan", org.id);
+      // After a renewal, check the provider before showing an expired plan.
+      // A cached, paid period remains usable when the provider is unavailable.
+      if (
+        membership?.org_role === "admin" &&
+        plan.cadence &&
+        (plan.state === "expired" ||
+          !plan.checked ||
+          Date.now() - Date.parse(plan.checked) > 12 * 3600_000)
+      ) {
+        const sync = await supabase.functions.invoke("business-billing", {
+          body: { action: "status", org: org.id },
+        });
+        if (!sync.error && sync.data?.state !== "unavailable")
+          return workspaceAction<Plan>("plan", org.id);
+      }
+      return plan;
+    },
+  });
   const canEdit =
     !cloud ||
     (canView &&
       writer &&
+      !!access.data &&
+      !access.isError &&
+      access.data.state !== "expired" &&
       membership.permissions.includes("can_edit_emissions"));
   const canExport =
     !cloud ||
@@ -410,6 +440,8 @@ export function useWorkspace() {
     restore,
     removeLocal,
     save,
+    access: cloud ? access.data : undefined,
+    accessError: cloud && access.isError,
     canEdit,
     canExport,
     verifyExport,
@@ -419,7 +451,9 @@ export function useWorkspace() {
     needsOrg: cloud && !org,
     loading:
       authLoading ||
-      (cloud && (orgLoading || (!!org && canView && inventory.isLoading))),
+      (cloud &&
+        (orgLoading ||
+          (!!org && canView && (inventory.isLoading || access.isLoading)))),
     problem:
       problem ||
       (cloud && orgError

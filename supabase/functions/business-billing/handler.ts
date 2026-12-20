@@ -38,9 +38,19 @@ function database(url: string, serviceKey: string, request: Requester): Store {
         null
       );
     },
-    async reserve(org, plan) {
+    async receipt(reference_id, payment) {
+      const response = await request(url + "/rest/v1/rpc/zg_receipt", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ reference_id, payment }),
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!response.ok) throw Error("Receipt save failed");
+    },
+    async reserve(org, plan, cadence) {
       return (
-        (await rows("", "POST", { org_id: org, plan_id: plan }))[0] ?? null
+        (await rows("", "POST", { org_id: org, plan_id: plan, cadence }))[0] ??
+        null
       );
     },
     async update(row, patch) {
@@ -116,15 +126,17 @@ export async function handler(
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body))
       return send({ error: "request" }, 400);
-    const { action, org, reference } = body;
+    const { action, org, reference, cadence } = body;
     const api = gateway(env, request);
-    if (action === "availability") return send({ ready: !!api });
+    if (action === "availability") return send({ ready: !!api, version: 2 });
     if (
       !["checkout", "status", "cancel"].includes(action) ||
+      (cadence !== undefined &&
+        (action !== "checkout" || !["monthly", "yearly"].includes(cadence))) ||
       typeof org !== "string" ||
       !uuid.test(org) ||
       Object.keys(body).some(
-        (k) => !["org", "action", "reference"].includes(k),
+        (k) => !["org", "action", "reference", "cadence"].includes(k),
       ) ||
       (action === "cancel" &&
         (typeof reference !== "string" || !uuid.test(reference)))
@@ -167,6 +179,8 @@ export async function handler(
       org,
       action,
       reference,
+      undefined,
+      cadence,
     );
     return send(result);
   } catch {

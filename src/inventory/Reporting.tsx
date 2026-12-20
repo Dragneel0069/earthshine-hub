@@ -1,3 +1,5 @@
+import Papa from "papaparse";
+import { extractBill } from "./recognition";
 import Center from "./reports/Center";
 import { WorkspaceLink } from "./WorkspaceLink";
 import { useState } from "react";
@@ -29,6 +31,7 @@ import type { Workspace } from "./useWorkspace";
 
 export function Export({ w, summary: s }: { w: Workspace; summary: Summary }) {
   const [busy, setBusy] = useState(false);
+  const [language, setLanguage] = useState<import("./regional").Language>("hi");
   const base = "ZeroGraph-" + (w.demo ? "DEMO-" : "") + "FY" + w.year;
   if (!w.canExport)
     return <p>Your account needs permission to generate reports.</p>;
@@ -90,9 +93,43 @@ export function Export({ w, summary: s }: { w: Workspace; summary: Summary }) {
         <FileSpreadsheet size={17} />
         Download activity CSV
       </button>
+      <label className="zg-label">
+        Summary language
+        <select
+          value={language}
+          onChange={(e) => setLanguage(e.target.value as typeof language)}
+        >
+          <option value="hi">हिन्दी · Hindi</option>
+          <option value="ta">தமிழ் · Tamil</option>
+          <option value="bn">বাংলা · Bengali</option>
+        </select>
+      </label>
+      <button
+        className="zg-btn"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            const { regional } = await import("./regional");
+            await w.verifyExport();
+            const doc = await regional(s, w.name, w.demo, language);
+            doc.save(base + "-draft-" + language + ".pdf");
+          } catch {
+            toast.error(
+              "Could not prepare the translated summary. Check your connection and try again.",
+            );
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <FileText size={17} />
+        Download translated draft
+      </button>
       <p>
         Working estimate for internal review. Includes drafts. The CSV preserves
-        original text in all scripts. The PDF uses Latin characters.
+        original text in all scripts. The English PDF uses Latin characters.
+        Translated summaries are one-page image PDFs.
       </p>
     </div>
   );
@@ -190,6 +227,29 @@ export function Reports({ w, summary: s }: { w: Workspace; summary: Summary }) {
 }
 export function ImportData({ w }: { w: Workspace }) {
   const [rows, setRows] = useState<Item[]>([]);
+  const [cells, edit] = useState<string[][]>([]);
+  const [scan, toggle] = useState(false);
+  const [choices, suggest] = useState<ReturnType<typeof extractBill>>([]);
+  const [fileName, nameFile] = useState("");
+  const [progress, message] = useState("");
+  const titles = ["date", "activity", "quantity", "unit", "facility", "note"];
+  function check(values: string[][]) {
+    edit(values);
+    setRows([]);
+    setError("");
+    try {
+      setRows(parseBatch(Papa.unparse(values), w.year, w.rows));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+  function choose(c: ReturnType<typeof extractBill>[number]) {
+    check([
+      titles,
+      ["", c.key, c.quantity, c.unit, "", fileName.slice(0, 160)],
+    ]);
+  }
+
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
@@ -211,11 +271,11 @@ export function ImportData({ w }: { w: Workspace }) {
         </button>
         <label className="zg-drop">
           <FileUp size={26} />
-          Choose a CSV file
+          Choose CSV or Excel (.xlsx)
           <small>Up to 500 rows · 1 MB</small>
           <input
             type="file"
-            accept=".csv,text/csv"
+            accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             disabled={busy}
             onChange={async (e) => {
               const file = e.target.files?.[0];
@@ -225,8 +285,27 @@ export function ImportData({ w }: { w: Workspace }) {
               setError("");
               setBusy(true);
               try {
+                edit([]);
+                suggest([]);
+                toggle(false);
                 if (file.size > 1_000_000) throw Error("File exceeds 1 MB.");
-                setRows(parseBatch(await file.text(), w.year, w.rows));
+                if (/\.xlsx$/i.test(file.name)) {
+                  const { sheet } = await import("./readBill");
+                  check(await sheet(file));
+                } else {
+                  const text = await file.text();
+                  const parsed = Papa.parse<string[]>(text, {
+                    skipEmptyLines: "greedy",
+                    delimiter: ",",
+                  });
+                  if (
+                    !parsed.errors.length &&
+                    parsed.data.length <= 501 &&
+                    parsed.data.every((r) => r.length === 6)
+                  )
+                    edit(parsed.data);
+                  setRows(parseBatch(text, w.year, w.rows));
+                }
               } catch (err) {
                 setError(err.message);
               } finally {
@@ -235,6 +314,145 @@ export function ImportData({ w }: { w: Workspace }) {
             }}
           />
         </label>
+        <p>
+          For Excel, use the first worksheet and paste formulas as values. Edit
+          any row below and recheck the file before saving.
+        </p>
+        <button
+          className="zg-btn"
+          aria-expanded={scan}
+          disabled={busy}
+          onClick={() => {
+            toggle(!scan);
+            suggest([]);
+            setError("");
+            edit([]);
+            setRows([]);
+          }}
+        >
+          {scan ? "Close bill reader" : "Read a bill"}
+        </button>
+        {scan && (
+          <div className="launch-info">
+            <h3>Check details from a bill</h3>
+            <p>
+              PDF, PNG or JPEG up to 8 MB. We read up to four text pages or scan
+              the first page locally in English. Confirm the billed quantity and
+              enter the activity date. Keep the original for Evidence.
+            </p>
+            <label className="zg-label">
+              Bill or invoice
+              <input
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg"
+                disabled={busy}
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  e.target.value = "";
+                  setBusy(true);
+                  message("Reading on this device…");
+                  setError("");
+                  edit([]);
+                  setRows([]);
+                  suggest([]);
+                  nameFile(f.name);
+                  try {
+                    const { readBill } = await import("./readBill");
+                    const found = extractBill(await readBill(f));
+                    suggest(found);
+                    if (!found.length)
+                      setError(
+                        "No supported quantity found. Use the calculator or try a clearer image.",
+                      );
+                  } catch {
+                    setError(
+                      "Could not read this file. Try a clear PDF or photo under 8 MB.",
+                    );
+                  } finally {
+                    message("");
+                    setBusy(false);
+                  }
+                }}
+              />
+            </label>
+            {progress && <p role="status">{progress}</p>}
+            {choices.map((c) => (
+              <div className="launch-info" key={c.key + c.quantity}>
+                <p>{c.context}</p>
+                <button
+                  className="zg-btn"
+                  disabled={busy}
+                  onClick={() => choose(c)}
+                >
+                  Use {c.quantity} {c.unit} · {c.key}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        {!!cells.length &&
+          cells.length <= 501 &&
+          cells.every((r) => r.length === 6) && (
+            <details
+              key={fileName + cells.length}
+              className="launch-info"
+              open={!!error || scan || undefined}
+            >
+              <summary>Review and correct rows</summary>
+              <div className="zg-scroll" style={{ maxHeight: 290 }}>
+                <table className="launch-table">
+                  <thead>
+                    <tr>
+                      <th>Row</th>
+                      {titles.map((t) => (
+                        <th key={t}>{t}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cells.map((r, i) => (
+                      <tr
+                        key={i}
+                        className={
+                          error.startsWith("Row " + (i + 1) + " ")
+                            ? "error"
+                            : ""
+                        }
+                      >
+                        <td>{i + 1}</td>
+                        {r.map((v, j) => (
+                          <td key={j}>
+                            <input
+                              disabled={busy}
+                              aria-label={"Row " + (i + 1) + " " + titles[j]}
+                              value={v}
+                              type={i && j === 0 ? "date" : "text"}
+                              onChange={(e) => {
+                                const next = cells.slice();
+                                next[i] = r.slice();
+                                next[i][j] = e.target.value;
+                                edit(next);
+                                setRows([]);
+                              }}
+                            />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <button
+                type="button"
+                className="zg-btn"
+                disabled={busy}
+                onClick={() => check(cells)}
+              >
+                Check edited rows
+              </button>
+            </details>
+          )}
         {error && <p role="alert">{error}</p>}
         {!!rows.length && (
           <>
@@ -336,6 +554,12 @@ export function Factors({ w }: { w: Workspace }) {
           year's value as a proxy.
         </p>
         <p>
+          <strong>Stationary generation</strong> For power generation, CEA v22
+          Appendix B gives CO₂ factors including oxidation. Enter the fuel’s
+          gross energy input in GJ on a gross calorific value (GCV) basis. Do
+          not enter electrical output or count the same fuel in litres as well.
+        </p>
+        <p>
           Other defaults are{" "}
           <a href={desnzUrl} target="_blank" rel="noreferrer">
             UK DESNZ 2025 conversion factors
@@ -373,7 +597,8 @@ export function Factors({ w }: { w: Workspace }) {
                   </td>
                   <td>
                     {f.rate ?? "Unavailable"} kg{" "}
-                    {f.key === "grid" ? "CO₂" : "CO₂e"}/{f.unit}
+                    {f.source.startsWith("CEA India v22") ? "CO₂" : "CO₂e"}/
+                    {f.unit}
                   </td>
                   <td>{f.source}</td>
                   <td>

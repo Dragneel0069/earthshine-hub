@@ -55,6 +55,19 @@ def test():
                 ),
             )
         try:
+            owner.goto(UI + "/contact?plan=Pilot")
+            for key, val in [
+                ("name", "Fixture contact"),
+                ("company", "Fixture company"),
+                ("email", "demo@example.test"),
+            ]:
+                owner.locator("input[name=" + key + "]").fill(val)
+            owner.locator("textarea").fill("One factory reporting pilot")
+            button(owner, "Submit enquiry").click()
+            expect(
+                owner.get_by_text("Request received · Reference", exact=False)
+            ).to_be_visible()
+            print("PASS visitor submits a pilot enquiry and receives a reference")
             address = register(owner, "Owner")
             owner.get_by_label("Organization name").fill("Coastal Energy")
             button(owner, "Create workspace").click()
@@ -67,6 +80,43 @@ def test():
             owner.goto(UI + "/settings")
             expect(owner.get_by_role("heading", name="Team access")).to_be_visible()
             print("PASS verified signup, organization, draft and admin controls")
+            owner.get_by_label("Monthly reminder inside the workspace").check()
+            owner.get_by_label("Create a monthly inventory draft").check()
+            button(owner, "Save schedule").click()
+            expect(owner.get_by_text("Schedule saved", exact=True)).to_be_visible()
+            button(owner, "Save recovery copy").click()
+            owner.locator("summary").filter(has_text="manual ·").first.click()
+            for label, marker in [
+                ("Recovery JSON", b'"draft"'),
+                ("Archive JSON", b"Pune"),
+                ("Draft PDF", b"%PDF-"),
+                ("Download monthly calendar reminder", b"FREQ=MONTHLY"),
+            ]:
+                with owner.expect_download() as file:
+                    button(owner, label).click()
+                blob = file.value.path().read_bytes()
+                assert marker in blob
+                print("PASS", label, len(blob), "bytes")
+            owner.goto(UI + "/help")
+            owner.get_by_label("Your question").fill(
+                "How do I download this year's report?"
+            )
+            button(owner, "Send request").click()
+            expect(
+                owner.get_by_text("How do I download this year's report?", exact=True)
+            ).to_be_visible()
+            button(owner, "Refresh requests").click()
+            owner.goto(UI + "/owner")
+            expect(
+                owner.get_by_text("Owner access required", exact=True)
+            ).to_be_visible()
+            owner.goto(UI + "/settings")
+            expect(
+                owner.get_by_label("Create a monthly inventory draft")
+            ).to_be_checked()
+            print(
+                "PASS monthly schedule persisted, support history, private dashboard denied for ordinary administrator"
+            )
             owner.context.grant_permissions(["clipboard-read", "clipboard-write"])
             owner.get_by_label("Teammate email").fill("cancel@example.test")
             button(owner, "Create invitation").click()

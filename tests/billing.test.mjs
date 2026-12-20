@@ -15,12 +15,13 @@ function fixture() {
   const calls = [];
   const store = {
     open: async () => (row && !row.closed_at ? { ...row } : null),
-    reserve: async (org_id, plan_id) => {
+    reserve: async (org_id, plan_id, cadence) => {
       if (row && !row.closed_at) return null;
       row = {
         id,
         org_id,
         plan_id,
+        cadence,
         created_at: new Date(now * 1000).toISOString(),
         subscription_id: null,
         cancel_requested_at: null,
@@ -70,8 +71,8 @@ function fixture() {
     get row() {
       return row;
     },
-    run: (action = "status", ref) =>
-      businessBilling(store, api, org, action, ref, now),
+    run: (action = "status", ref, cadence) =>
+      businessBilling(store, api, org, action, ref, now, cadence),
   };
 }
 test("A plan is created only on checkout and is exactly INR 2,999 monthly", async () => {
@@ -158,7 +159,10 @@ test("Only the live connector is usable and no billing secrets are exposed", asy
       }),
       env,
     );
-    assert.deepEqual(await r.json(), { ready: mode === "rzp_live_Example" });
+    assert.deepEqual(await r.json(), {
+      ready: mode === "rzp_live_Example",
+      version: 2,
+    });
   }
 });
 test("Client price, unverified identity and non-admin memberships cannot start billing", async () => {
@@ -196,4 +200,76 @@ test("Client price, unverified identity and non-admin memberships cannot start b
     "https://fixture.invalid/auth/v1/user",
     "https://fixture.invalid/rest/v1/rpc/has_org_role",
   ]);
+});
+
+test("Annual plans persist only provider-confirmed access and cannot override open monthly checkout", async () => {
+  const f = fixture();
+  const r = await f.run("checkout", undefined, "yearly");
+  assert.equal(r.cadence, "yearly");
+  assert.equal(f.plan.period, "yearly");
+  assert.equal(f.plan.item.amount, 2999000);
+  assert.equal(f.sub.total_count, 2);
+  await assert.rejects(f.run("checkout", undefined, "monthly"));
+  Object.assign(f.sub, {
+    status: "active",
+    paid_count: 1,
+    current_end: now + 86400,
+  });
+  await f.run();
+  assert.equal(f.row.provider_state, "active");
+  assert.equal(f.row.paid_until, new Date((now + 86400) * 1000).toISOString());
+  f.sub.status = "halted";
+  await f.run();
+  assert.equal(f.row.paid_until, null);
+});
+
+test("Receipts require the right subscription, captured amount, invoice and currency", async () => {
+  const f = fixture();
+  await f.run("checkout");
+  Object.assign(f.sub, {
+    status: "active",
+    current_end: now + 50000,
+    paid_count: 1,
+  });
+  const invoice = {
+    id: "inv_1234567",
+    subscription_id: f.sub.id,
+    payment_id: "pay_Receipt",
+    currency: "INR",
+  };
+  const payment = {
+    id: invoice.payment_id,
+    invoice_id: invoice.id,
+    currency: "INR",
+    captured: true,
+    amount: 299900,
+    created_at: now,
+    amount_refunded: 500,
+  };
+  const saved = [];
+  f.store.receipt = async (ref, r) => saved.push({ ref, ...r });
+  const api = async (path) =>
+    path.startsWith("/invoices?")
+      ? { items: [invoice] }
+      : path.startsWith("/payments/")
+        ? payment
+        : f.api(path);
+  const run = () => businessBilling(f.store, api, org, "status", null, now);
+  for (const [o, k, v] of [
+    [invoice, "subscription_id", "sub_Another"],
+    [payment, "invoice_id", "inv_Other"],
+    [payment, "amount", 1],
+    [payment, "captured", false],
+    [payment, "currency", "USD"],
+  ]) {
+    const prior = o[k];
+    o[k] = v;
+    await run();
+    o[k] = prior;
+    assert.equal(saved.length, 0);
+  }
+  await run();
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].ref, id);
+  assert.equal(saved[0].refunded, 500);
 });

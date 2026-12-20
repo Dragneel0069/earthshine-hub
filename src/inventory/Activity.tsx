@@ -135,6 +135,12 @@ export function ActivityForm({
           {item.factor.label} · {dateLabel(item.date)} · {precise(item.kg)} kg
           CO₂e. This will change the inventory and future reports.
         </p>
+        {f.key.startsWith("cea-") && (
+          <p>
+            Use the gross energy content of fuel consumed to generate power, in
+            GJ. Do not count that fuel twice.
+          </p>
+        )}
         {error && <p role="alert">{error}</p>}
         <div className="zg-actions">
           <button
@@ -300,15 +306,17 @@ export function ActivityForm({
               : result === null
                 ? "—"
                 : precise(result)}{" "}
-            <small>kg {f.key === "grid" ? "CO₂" : "CO₂e"}</small>
+            <small>
+              kg {f.source.startsWith("CEA India v22") ? "CO₂" : "CO₂e"}
+            </small>
           </h2>
           <p>
             {f.rate == null
               ? "Enter a factor to calculate emissions."
-              : `${quantity || "Quantity"} × ${f.rate} kg ${f.key === "grid" ? "CO₂" : "CO₂e"}/${f.unit || "unit"}`}
+              : `${quantity || "Quantity"} × ${f.rate} kg ${f.source.startsWith("CEA India v22") ? "CO₂" : "CO₂e"}/${f.unit || "unit"}`}
           </p>
           <p>
-            {f.key === "grid" && f.source.startsWith("CEA India v22") ? (
+            {f.key !== "custom" && f.source.startsWith("CEA India v22") ? (
               <a href={ceaUrl} target="_blank" rel="noreferrer">
                 {f.source} ↗
               </a>
@@ -321,6 +329,12 @@ export function ActivityForm({
             )}
           </p>
         </div>
+        {f.key.startsWith("cea-") && (
+          <p>
+            Use the gross energy content of fuel consumed to generate power, in
+            GJ. Do not count that fuel twice.
+          </p>
+        )}
         {error && <p role="alert">{error}</p>}
         {!item && !w.canEdit ? (
           <p>

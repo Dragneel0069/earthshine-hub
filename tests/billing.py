@@ -51,6 +51,8 @@ def handler(route):
 
     if req.method == "OPTIONS":
         return reply({})
+    if u.path == "/rest/v1/rpc/zg_workspace":
+        return reply({"state": "trial"})
     if u.path == "/auth/v1/token":
         return reply(
             {
@@ -71,14 +73,16 @@ def handler(route):
     if u.path == "/functions/v1/business-billing":
         d = req.post_data_json
         if d["action"] == "availability":
-            return reply({"ready": fake["ready"]})
+            return reply({"ready": fake["ready"], "version": 2})
         calls.append(d)
         if d["action"] == "checkout":
             fake["state"] = "checkout"
+            fake["cadence"] = d.get("cadence", "monthly")
         if d["action"] == "cancel":
             fake["state"] = "ending"
         result = {"state": fake["state"], "reference": ref}
         if result["state"] == "checkout":
+            result["cadence"] = fake["cadence"]
             result["url"] = "https://rzp.io/rzp/Fixture"
         if result["state"] in ("active", "ending"):
             result["until"] = int(time.time()) + 86400
@@ -130,12 +134,24 @@ with sync_playwright() as p:
         assert calls[-1] == {"org": "Orchid", "action": "checkout"}
         pg.context.route(
             "https://rzp.io/rzp/Fixture",
-            lambda r: r.fulfill(content_type="text/html", body="<h1>Test checkout</h1>"),
+            lambda r: r.fulfill(
+                content_type="text/html", body="<h1>Test checkout</h1>"
+            ),
         )
         with pg.expect_popup() as checkout:
             link("Continue to Razorpay").click()
         expect(checkout.value.locator("h1")).to_have_text("Test checkout")
         checkout.value.close()
+        fake["state"] = "available"
+        button("Refresh status").click()
+        check("Review your subscription")
+        pg.get_by_label("Billing frequency").select_option("yearly")
+        check("Save ₹5,998")
+        button("Prepare secure checkout").click()
+        expect(link("Continue to Razorpay")).to_be_visible()
+        check("₹29,990 per year")
+        assert calls[-1] == {"org": "Orchid", "action": "checkout", "cadence": "yearly"}
+        print("PASS selected annual business ₹29,990, yearly checkout requested")
         fake["state"] = "active"
         button("Refresh status").click()
         check("Business is active")

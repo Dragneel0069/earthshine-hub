@@ -139,5 +139,25 @@ export function factors(year: number): Factor[] {
       1.3450779,
       "19_506_5164_15_1",
     ),
+    // CEA v22 Appendix B final row includes oxidation. g/MJ equals kg/GJ.
+    ...(
+      [
+        ["coal", "Indian coal", 90.6],
+        ["imported-coal", "Imported coal", 85.2],
+        ["lignite", "Lignite", 100.5],
+        ["gas", "Gas", 49.4],
+        ["oil", "Oil", 71.9],
+        ["diesel", "Diesel", 69.1],
+        ["naphtha", "Naphtha", 66.0],
+      ] as const
+    ).map(([key, label, rate]): Factor => ({
+      key: "cea-" + key,
+      label: label + " · power generation (GCV)",
+      category: "Stationary generation",
+      scope: 1,
+      unit: "GJ",
+      rate,
+      source: "CEA India v22 · Appendix B · GCV · CO₂ only",
+    })),
   ];
 }

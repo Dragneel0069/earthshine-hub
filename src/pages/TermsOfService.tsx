@@ -99,7 +99,7 @@ We reserve the right to investigate and take appropriate action against anyone w
     title: "7. Payment Terms",
     content: `**Subscription Plans** · Certain features require a paid subscription. By subscribing, you agree to pay all applicable fees as described on our pricing page.
 
-**Billing** · Where online checkout is available, ZeroGraph Business is billed at ₹2,999 per organization each month through Razorpay. One authorization covers up to 12 monthly payments. An organization administrator can turn off renewal in Business billing before the next payment. A new authorization is needed after the final payment. All fees are non-refundable except as required by law.
+**Billing** · Where online checkout is available, ZeroGraph Business is billed at ₹2,999 per organization each month or ₹29,990 per year through Razorpay. One authorization covers up to 12 monthly or two annual payments. Your first organization includes a 30-day trial without automatic payment. After expiry, existing inventories and exports remain available to authorized members. Renew to create or edit cloud records. An organization administrator can turn off renewal in Business billing before the next payment. A new authorization is needed after the final payment. All fees are non-refundable except as required by law.
 
 **Price Changes** · We may change our prices at any time. Price changes will take effect at the start of your next billing cycle.
 

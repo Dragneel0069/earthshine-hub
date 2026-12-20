@@ -1,7 +1,9 @@
 // Pure server-side billing flow. Razorpay handles card/UPI details and renewals.
 // No action accepts a price, provider URL, plan ID or payment assertion from a visitor.
 type Json = Record<string, unknown>;
+export type Cadence = "monthly" | "yearly";
 export type Row = {
+  cadence?: Cadence;
   id: string;
   org_id: string;
   plan_id: string;
@@ -11,13 +13,17 @@ export type Row = {
 };
 export type Store = {
   open(org: string): Promise<Row | null>;
-  reserve(org: string, plan: string): Promise<Row | null>;
+  reserve(org: string, plan: string, cadence: Cadence): Promise<Row | null>;
+  receipt?(ref: string, payment: Json): Promise<void>;
   update(row: Row, patch: Json): Promise<boolean>;
 };
 export type Gateway = (path: string, payload?: Json) => Promise<Json>;
 export const cycleLimit = 12;
-const amount = 299900; // INR in paise
-const tag = "zerograph-business-monthly-v1";
+const pricing = (cadence: Cadence) => ({
+  amount: cadence === "yearly" ? 2999000 : 299900, // INR in paise
+  cycles: cadence === "yearly" ? 2 : cycleLimit,
+  tag: "zerograph-business-" + cadence + "-v1",
+});
 const planPattern = /^plan_[a-zA-Z0-9]{6,64}$/;
 const subPattern = /^sub_[a-zA-Z0-9]{6,64}$/;
 const closed = ["expired", "cancelled", "completed"];
@@ -26,13 +32,14 @@ export const uuid = /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 function object(o: unknown): Json {
   return o && typeof o === "object" && !Array.isArray(o) ? (o as Json) : {};
 }
-function validPlan(p: Json) {
+function validPlan(p: Json, cadence: Cadence) {
+  const { amount, tag } = pricing(cadence);
   const item = object(p.item);
   return (
     p.entity === "plan" &&
     typeof p.id === "string" &&
     planPattern.test(p.id) &&
-    p.period === "monthly" &&
+    p.period === cadence &&
     p.interval === 1 &&
     item.currency === "INR" &&
     item.amount === amount &&
@@ -40,26 +47,27 @@ function validPlan(p: Json) {
   );
 }
 
-async function findPlan(api: Gateway) {
+async function findPlan(api: Gateway, cadence: Cadence) {
+  const { amount, tag } = pricing(cadence);
   // Reuse only our own exact-price plan. A plan is a template and creating
   // it moves no money. Creation is lazy, only after an admin requests checkout.
   const plans = await api("/plans?count=100");
   if (!Array.isArray(plans.items)) throw Error("Missing plans");
-  const existing = plans.items.map(object).find(validPlan);
+  const existing = plans.items.map(object).find((p) => validPlan(p, cadence));
   const result =
     existing ??
     (await api("/plans", {
-      period: "monthly",
+      period: cadence,
       interval: 1,
       item: {
         name: "ZeroGraph Business",
         amount,
         currency: "INR",
-        description: "Monthly subscription for one organization",
+        description: cadence + " subscription for one organization",
       },
       notes: { product: tag },
     }));
-  if (!validPlan(result)) throw Error("Invalid billing plan");
+  if (!validPlan(result, cadence)) throw Error("Invalid billing plan");
   return String(result.id);
 }
 
@@ -79,7 +87,7 @@ function validateSubscription(sub: Json, row: Row) {
     (row.subscription_id && sub.id !== row.subscription_id) ||
     sub.plan_id !== row.plan_id ||
     sub.quantity !== 1 ||
-    sub.total_count !== cycleLimit ||
+    sub.total_count !== pricing(row.cadence ?? "monthly").cycles ||
     object(sub.notes).billing_ref !== row.id ||
     sub.offer_id != null
   )
@@ -120,6 +128,47 @@ function describe(sub: Json, row: Row, now: number) {
   return { state: "processing" };
 }
 
+// Only persist invoice references tied to a matching provider subscription and captured payment.
+async function receipts(api: Gateway, store: Store, row: Row) {
+  if (!store.receipt || !row.subscription_id) return;
+  const invoices = await api(
+    "/invoices?subscription_id=" + row.subscription_id + "&count=12",
+  );
+  if (!Array.isArray(invoices.items))
+    throw Error("Receipt history unavailable");
+  for (const value of invoices.items.slice(0, 12)) {
+    const inv = object(value);
+    if (
+      inv.subscription_id !== row.subscription_id ||
+      inv.currency !== "INR" ||
+      typeof inv.payment_id !== "string" ||
+      !/^pay_[a-zA-Z0-9]+$/.test(inv.payment_id) ||
+      typeof inv.id !== "string" ||
+      !/^inv_[a-zA-Z0-9]+$/.test(inv.id)
+    )
+      continue;
+    const pay = await api("/payments/" + inv.payment_id);
+    if (
+      pay.id !== inv.payment_id ||
+      pay.invoice_id !== inv.id ||
+      pay.currency !== "INR" ||
+      pay.captured !== true ||
+      pay.amount !== pricing(row.cadence ?? "monthly").amount ||
+      !Number.isInteger(pay.created_at) ||
+      !Number.isInteger(pay.amount_refunded)
+    )
+      continue;
+    await store.receipt(row.id, {
+      payment_id: pay.id,
+      subscription_id: row.subscription_id,
+      invoice_id: inv.id,
+      amount: pay.amount,
+      refunded: pay.amount_refunded,
+      issued: inv.paid_at || pay.created_at,
+      url: allowedCheckout(inv.short_url) ? inv.short_url : null,
+    });
+  }
+}
 export async function businessBilling(
   store: Store,
   api: Gateway,
@@ -127,6 +176,7 @@ export async function businessBilling(
   action: "status" | "checkout" | "cancel",
   reference: unknown,
   now = Math.floor(Date.now() / 1000),
+  requested: Cadence = "monthly",
 ) {
   const stamp = new Date(now * 1000).toISOString();
   let row = await store.open(org);
@@ -153,9 +203,35 @@ export async function businessBilling(
       api("/plans/" + row.plan_id),
       api(path),
     ]);
-    if (plan.id !== row.plan_id || !validPlan(plan))
+    const cadence = row.cadence ?? "monthly";
+    if (plan.id !== row.plan_id || !validPlan(plan, cadence))
       throw Error("Plan verification failed");
-    const result = describe(sub, row, now);
+    const result = { ...describe(sub, row, now), cadence };
+    const paid = result.state === "active" || result.state === "ending";
+    if (
+      !(await store.update(row, {
+        provider_state: result.state,
+        checked_at: stamp,
+        paid_count: Number.isInteger(sub.paid_count) ? sub.paid_count : 0,
+        paid_until: paid
+          ? new Date(Number(sub.current_end) * 1000).toISOString()
+          : null,
+      }))
+    )
+      throw Error("Refresh subscription status");
+    if (Number(sub.paid_count) > 0) {
+      try {
+        await receipts(api, store, row);
+      } catch {
+        console.warn("Payment receipt refresh pending");
+      }
+    }
+    if (
+      action === "checkout" &&
+      result.state === "checkout" &&
+      cadence !== requested
+    )
+      throw Error("A different plan already has a pending checkout");
     if (action === "cancel") {
       if (
         row.id !== reference ||
@@ -167,9 +243,17 @@ export async function businessBilling(
         cancel_at_cycle_end: true,
       });
       validateSubscription(response, row);
-      if (!(await store.update(row, { cancel_requested_at: stamp })))
+      if (
+        !(await store.update(row, {
+          cancel_requested_at: stamp,
+          provider_state: "ending",
+        }))
+      )
         throw Error("Recheck subscription");
-      return describe(response, { ...row, cancel_requested_at: stamp }, now);
+      return {
+        ...describe(response, { ...row, cancel_requested_at: stamp }, now),
+        cadence,
+      };
     }
     if (result.state !== "ended") return result;
     if (!(await store.update(row, { closed_at: stamp })))
@@ -177,13 +261,13 @@ export async function businessBilling(
     if (action === "status") return result;
   }
   if (action !== "checkout") return { state: "available" };
-  const plan = await findPlan(api);
-  const slot = await store.reserve(org, plan);
+  const plan = await findPlan(api, requested);
+  const slot = await store.reserve(org, plan, requested);
   if (!slot) return { state: "busy" };
   const sub = await api("/subscriptions", {
     plan_id: plan,
     quantity: 1,
-    total_count: cycleLimit,
+    total_count: pricing(requested).cycles,
     customer_notify: true,
     expire_by: now + 86400,
     notes: { billing_ref: slot.id },
@@ -191,5 +275,5 @@ export async function businessBilling(
   validateSubscription(sub, slot);
   if (!(await store.update(slot, { subscription_id: sub.id })))
     throw Error("Unable to save checkout");
-  return describe(sub, slot, now);
+  return { ...describe(sub, slot, now), cadence: requested };
 }

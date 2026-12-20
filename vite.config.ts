@@ -1,10 +1,18 @@
-import { defineConfig } from "vite";
+import { readFileSync } from "node:fs";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 
-// https://vitejs.dev/config/
+// Self-host the OCR engine, worker and recognition data. Bills stay on the device.
+const vision: Record<string, string> = {
+  "worker.js": "node_modules/tesseract.js/dist/worker.min.js",
+  "engine.js": "node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js",
+  "eng.traineddata.gz":
+    "node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz",
+};
+
 export default defineConfig(({ mode }) => ({
   optimizeDeps: { entries: ["index.html"] },
   server: {
@@ -13,6 +21,30 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    {
+      name: "local-invoice-ocr",
+      generateBundle() {
+        for (const [fileName, file] of Object.entries(vision))
+          this.emitFile({
+            type: "asset",
+            fileName: "vision/" + fileName,
+            source: readFileSync(file),
+          });
+      },
+      configureServer(server) {
+        server.middlewares.use("/vision", (req, res, next) => {
+          const file = vision[req.url?.slice(1) || ""];
+          if (typeof file !== "string") return next();
+          res.setHeader(
+            "Content-type",
+            file.endsWith(".js")
+              ? "application/javascript"
+              : "application/octet-stream",
+          );
+          res.end(readFileSync(file));
+        });
+      },
+    } satisfies Plugin,
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
@@ -65,7 +97,7 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MiB
-        globIgnores: ["**/og-image.png"],
+        globIgnores: ["**/og-image.png", "vision/**", "**/pdf.worker*.mjs"],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff2}"],
         navigateFallbackDenylist: [/^\/handoff\//, /\.(?:pdf|csv|zip)$/],
       },

@@ -14,6 +14,7 @@ import { accountsEnabled } from "./integrations/supabase/client";
 import Password from "./inventory/Password";
 import "./inventory/workspace.css";
 import { workspaceRoutes, demoPath } from "./inventory/routes";
+const Owner = lazy(() => import("./inventory/Owner"));
 const Inventory = lazy(() => import("./inventory/Workspace"));
 const Guest = lazy(() => import("./inventory/reports/Guest"));
 import Platform from "./inventory/Platform";
@@ -68,6 +69,7 @@ const App = () => (
                   fallback={<div className="zg zg-center">Loading…</div>}
                 >
                   <Routes>
+                    <Route path="/owner" element={<Owner />} />
                     <Route path="/verify/:id?" element={<Guest />} />
                     <Route path="/exchange" element={<Guest inbox />} />
                     {workspaceRoutes
@@ -81,6 +83,7 @@ const App = () => (
                       "/pricing",
                       "/billing",
                       "/methodology",
+                      "/pilots",
                       "/security",
                       "/contact",
                     ].map((path) => (

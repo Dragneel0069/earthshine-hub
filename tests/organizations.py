@@ -53,6 +53,55 @@ with sync_playwright() as p:
         for o, n in [("Ocean", 5000), ("River", 1000)]
     }
 
+    # UI contract only. Server authorization is exercised in security/contract.sql.
+    actions = []
+    office = dict(
+        stats=dict(
+            users=1,
+            organizations=1,
+            active=1,
+            mrr=2999,
+            ended=0,
+            attention=0,
+            refunds=0,
+            issued=0,
+            published=0,
+            statements=0,
+            leads=0,
+            won=0,
+        ),
+        traffic={"home": 3},
+        accounts=[
+            dict(
+                name="Orchid",
+                members=1,
+                created_at="2026-12-01",
+                plan={"state": "active", "until": "2027-01-01"},
+            )
+        ],
+        subscriptions=[],
+        payments=[],
+        alerts=[],
+        actions=[],
+        audit=[],
+        reviews=[],
+        partners=[],
+        tickets=[
+            dict(
+                id="test-ticket",
+                email="example@example.test",
+                customer="Customer",
+                company="Orchid",
+                topic="Reports",
+                body="Where are the reports?",
+                phase="open",
+                created="2026-12-01",
+                actor="test",
+                reply=None,
+            )
+        ],
+    )
+
     def handler(route):
         request = route.request
         u = url.urlparse(request.url)
@@ -89,6 +138,23 @@ with sync_playwright() as p:
                     "user": user,
                 }
             )
+        if u.path == "/rest/v1/rpc/zg_operations":
+            cmd = request.post_data_json
+            op = cmd["op"]
+            if op != "load":
+                actions.append(op)
+                args = cmd["params"]
+                if op == "ticket":
+                    office["tickets"][0].update(args)
+                if op == "partner":
+                    office["partners"].append(dict(args, enabled=True))
+                if op == "suspend":
+                    office["partners"][0]["enabled"] = False
+                if op == "review":
+                    office["reviews"].append(args)
+            return reply(office)
+        if u.path == "/rest/v1/rpc/zg_workspace":
+            return reply({"state": "trial"})
         if u.path in ("/rest/v1/rpc/workspace_session", "/rest/v1/rpc/has_permission"):
             return reply(True)
         if u.path == "/rest/v1/organization_members":
@@ -154,6 +220,53 @@ with sync_playwright() as p:
         expect(page.locator(".zg-switch")).to_contain_text("River")
         expect(page.locator(".zg-figure")).to_contain_text("2.6")
         assert page.get_by_role("button", name="Add activity").count() == 0
+        page.goto(base + "/owner")
+
+        def tab(name):
+            btn = page.get_by_role("button", name=name, exact=True)
+            btn.click()
+            expect(btn).to_have_attribute("aria-pressed", "true")
+            print("PASS owner UI fixture", name)
+
+        expect(page.locator(".launch-stats")).to_contain_text("2,999")
+        page.get_by_role("button", name="Refresh", exact=True).click()
+        tab("Organizations")
+        page.get_by_label("Search organizations").fill("orchid")
+        expect(page.locator("tbody")).to_contain_text("Orchid")
+        tab("Billing")
+        expect(page.get_by_text("Transactions and refunds")).to_be_visible()
+        tab("Inbox")
+        page.get_by_label("In-app reply").fill("Open the Reports tab.")
+        page.get_by_label("Status").select_option("closed")
+        page.get_by_role("button", name="Save request").click()
+        expect(page.get_by_text("Saved", exact=True).first).to_be_visible()
+        tab("Verification")
+        for name, val in [
+            ("body", "Example only"),
+            ("email", "example@example.test"),
+            ("accreditation", "TEST ONLY"),
+            ("scope", "Test site"),
+            ("valid_until", "2030-12-01"),
+        ]:
+            page.locator("input[name=" + name + "]").fill(val)
+        page.get_by_role("checkbox").check()
+        page.get_by_role("button", name="Enable signatory").click()
+        page.get_by_role("button", name="Suspend signatory").click()
+        expect(page.get_by_text("Suspended", exact=True)).to_be_visible()
+        tab("Reviews")
+        for name, val in [
+            ("subject", "Grid update"),
+            ("source", "CEA v22"),
+            ("notes", "Test review"),
+            ("review_on", "2027-12-01"),
+        ]:
+            page.locator("input[name=" + name + "]").fill(val)
+        page.get_by_role("button", name="Record review").click()
+        expect(page.locator("tbody")).to_contain_text("Grid update")
+        tab("Activity")
+        tab("Overview")
+        assert actions == ["ticket", "partner", "suspend", "review"], actions
+        page.goto(base + "/dashboard")
         page.locator(".zg-person").click()
         page.get_by_role("button", name="Sign out").click()
         expect(page.locator(".zg-switch")).to_contain_text("My inventory")

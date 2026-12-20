@@ -16,6 +16,7 @@ import { accountsEnabled, supabase } from "@/integrations/supabase/client";
 import "./billing.css";
 
 const response = z.object({
+  cadence: z.enum(["monthly", "yearly"]).optional(),
   state: z.enum([
     "available",
     "checkout",
@@ -78,6 +79,7 @@ function Unavailable({
 }
 
 function AdminBilling({ org }: { org: string }) {
+  const [cadence, choose] = useState("monthly");
   const client = useQueryClient();
   const [confirm, setConfirm] = useState(false);
   const queryKey = ["business-billing", org];
@@ -100,12 +102,14 @@ function AdminBilling({ org }: { org: string }) {
         await billing({
           org,
           action,
+          ...(action === "checkout" && cadence === "yearly" ? { cadence } : {}),
           ...(action === "cancel" ? { reference } : {}),
         }),
       );
     },
     onSuccess(data) {
       client.setQueryData(queryKey, data);
+      void client.invalidateQueries({ queryKey: ["access-plan"] });
       setConfirm(false);
     },
   });
@@ -138,9 +142,25 @@ function AdminBilling({ org }: { org: string }) {
             ? "Your subscription ended"
             : "Review your subscription"}
         </h2>
+        <label className="zg-label">
+          Billing frequency
+          <select
+            disabled={busy}
+            value={cadence}
+            onChange={(e) => choose(e.target.value)}
+          >
+            <option value="monthly">Monthly · ₹2,999</option>
+            <option value="yearly">Annual · ₹29,990</option>
+          </select>
+        </label>
+        <p>
+          {cadence === "yearly"
+            ? "Two annual payments at most. Save ₹5,998 per year compared with monthly billing."
+            : "Up to 12 monthly payments."}
+        </p>
         <p>
           Prepare a payment link for this organization. Charges start only when
-          you approve the monthly subscription on Razorpay.
+          you approve the subscription on Razorpay.
         </p>
         <button
           disabled={busy}
@@ -166,8 +186,8 @@ function AdminBilling({ org }: { org: string }) {
           (confirm ? (
             <div className="billing-confirm">
               <p>
-                Stop monthly payments for this organization after the current
-                period? Your paid month runs through {date}.
+                Stop recurring payments for this organization after the current
+                period? Your paid period runs through {date}.
               </p>
               <button
                 className="lp-button"
@@ -204,8 +224,11 @@ function AdminBilling({ org }: { org: string }) {
         <>
           <h2>Complete your payment</h2>
           <p>
-            Approve ₹2,999 per month in the Razorpay tab, then return here to
-            confirm your subscription.
+            Approve{" "}
+            {info.cadence === "yearly"
+              ? "₹29,990 per year"
+              : "₹2,999 per month"}{" "}
+            in the Razorpay tab, then return here to confirm your subscription.
           </p>
           <a
             className="lp-button"
@@ -249,9 +272,11 @@ function Checkout() {
     queryKey: ["checkout-availability"],
     retry: 1,
     staleTime: 30000,
-    queryFn: async () =>
-      accountsEnabled &&
-      (await billing({ action: "availability" }))?.ready === true,
+    queryFn: async () => {
+      if (!accountsEnabled) return false;
+      const info = await billing({ action: "availability" });
+      return info?.ready === true && info.version === 2;
+    },
   });
   useEffect(() => {
     if (user && account.organization) {
@@ -358,12 +383,16 @@ export default function Billing() {
         <div className="billing-grid">
           <div>
             <div className="lp-kicker">
-              <CreditCard size={19} /> Monthly subscription
+              <CreditCard size={19} /> Organization subscription
             </div>
             <h1>ZeroGraph Business</h1>
             <div className="billing-price">
               ₹2,999 <span>per month · one organization</span>
             </div>
+            <p>
+              <b>Annual · ₹29,990</b> per organization. Save ₹5,998 over 12
+              monthly payments.
+            </p>
             <ul className="lp-list">
               <li>
                 <Check />
@@ -379,9 +408,9 @@ export default function Billing() {
               </li>
             </ul>
             <p>
-              Monthly payments renew automatically for up to 12 payments per
-              authorization. Cancel renewal before the next billing date. A new
-              authorization is required after the last payment.
+              Subscriptions renew for up to 12 monthly or two annual payments
+              per authorization. Cancel renewal before the next billing date. A
+              new authorization is required after the last payment.
             </p>
             <div className="lp-flex">
               <Link to="/terms">Payment terms</Link>

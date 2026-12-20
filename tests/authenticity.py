@@ -99,7 +99,7 @@ with sync_playwright() as p:
                     "href", "https://cea.nic.in/api/cdm-report-version/view-pdf/en/82"
                 )
             if path == "/methodology":
-                expect(page.locator(".lp-table tbody tr")).to_have_count(12)
+                expect(page.locator(".lp-table tbody tr")).to_have_count(19)
                 expect(
                     page.locator('.lp-table a[href^="https://www.gov.uk/"]')
                 ).to_have_count(11)

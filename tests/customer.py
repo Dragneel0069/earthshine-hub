@@ -828,7 +828,8 @@ def links():
             visit(path)
             jump(link(el))
     visit("/demo/factors")
-    for i in range(12):
+    expect(link("Use")).to_have_count(19)
+    for i in range(19):
         el = link("Use").nth(i)
         value = el.get_attribute("href").split("factor=")[1]
         jump(el)
@@ -1108,6 +1109,126 @@ def tabs():
     check("1.0125" in txt(".zg-figure"), "Original unchanged", txt(".zg-figure"))
 
 
+def launch():
+    from io import BytesIO
+    import openpyxl, fitz
+
+    visit("/pilots")
+    jump(link("Request a pilot"))
+    check(
+        lab("I'm interested in").input_value() == "Reporting pilot",
+        "Pilot enquiry preset",
+        txt("form"),
+        True,
+    )
+    visit("/owner")
+    expect(page.get_by_text("Private dashboard", exact=True)).to_be_visible()
+    save("Open owner dashboard while signed out", txt("main"), shot=True)
+    visit("/dashboard")
+    jump(page.get_by_role("link", name=re.compile("01 · Read a bill")))
+    year = lab("Financial year")
+    year.select_option("2025")
+    book = openpyxl.Workbook()
+    book.active.append(["date", "activity", "quantity", "unit", "facility", "note"])
+    book.active.append(["2025-04-01", "grid", 1000, "litres", "Kochi", "Test import"])
+    out = BytesIO()
+    book.save(out)
+    css("input[type=file]").first.set_input_files(
+        dict(
+            name="activity.xlsx",
+            mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            buffer=out.getvalue(),
+        )
+    )
+    expect(css("p[role=alert]").first).to_contain_text("kWh", timeout=20000)
+    save("Upload workbook with electricity in litres", txt("p[role=alert]"), shot=True)
+    page.get_by_label("Row 2 unit", exact=True).fill("kWh")
+    click("Check edited rows")
+    click("Import 1 activity")
+    page.wait_for_url("**/activity")
+    expect(page.get_by_role("heading", name="Activity log", exact=True)).to_be_visible()
+    expect(css("tbody")).to_contain_text("Kochi")
+    save("Correct the unit and save the workbook", txt("tbody"), shot=True)
+    with fitz.open() as doc:
+        pdf = doc.new_page(width=500, height=210)
+        pdf.insert_text((44, 58), "Sample electricity bill", fontsize=20)
+        pdf.insert_text((44, 108), "Electricity used   1,250 kWh", fontsize=22)
+        pdf.insert_text((44, 160), "Amount due   INR 10,800", fontsize=14)
+        files = [
+            ("pdf", "application/pdf", doc.tobytes()),
+            ("png", "image/png", pdf.get_pixmap(matrix=fitz.Matrix(3, 3)).tobytes()),
+        ]
+    for i, (ext, mime, blob) in enumerate(files):
+        jump(link("Import data"))
+        year.select_option("2025")
+        click("Read a bill")
+        css("input[type=file]").last.set_input_files(
+            dict(name="Sample." + ext, mimeType=mime, buffer=blob)
+        )
+        use = button("Use 1250 kWh · grid")
+        expect(use).to_be_visible(timeout=60000)
+        save(
+            "Extract 1,250 kWh from " + ext,
+            txt(".launch-info:has(button:text('Use 1250'))"),
+            shot=True,
+        )
+        click(use)
+        expect(button("Import 1 activity")).to_have_count(0)
+        page.get_by_label("Row 2 date", exact=True).fill("2025-0" + str(i + 5) + "-04")
+        page.get_by_label("Row 2 facility", exact=True).fill("Chennai")
+        click("Check edited rows")
+        click("Import 1 activity")
+        page.wait_for_url("**/activity")
+        expect(
+            page.get_by_role("heading", name="Activity log", exact=True)
+        ).to_be_visible()
+        expect(css("tbody")).to_contain_text("Chennai")
+        expect(css("tbody tr")).to_have_count(i + 2)
+        click(button("Grid electricity").first)
+        expect(lab("Note or reference")).to_have_value("Sample." + ext)
+        save(
+            "Check date and facility, reopen " + ext,
+            lab("Note or reference").input_value() + " · " + txt("tbody"),
+            shot=True,
+        )
+        page.keyboard.press("Escape")
+    jump(link("Overview"))
+    expect(css(".zg-figure").first).to_contain_text("2.3625")
+    measure = page.get_by_role("combobox", name="Measure")
+    measure.select_option("monthly")
+    results = css("section:has(> .launch-line:has-text('Facility comparison'))")
+    check(
+        "Chennai" in results.inner_text() and "Kochi" in results.inner_text(),
+        "Compare two facilities per recorded month",
+        results.inner_text(),
+        True,
+    )
+    jump(link("Settings"))
+    download("Download monthly calendar reminder", "ics", b"FREQ=MONTHLY")
+
+
+def translations():
+    import fitz
+
+    visit("/demo/reports")
+    for code in ["hi", "bn", "ta"]:
+        page.get_by_role("combobox", name="Summary language").select_option(code)
+        path = download("Download translated draft", "pdf", b"%PDF-")
+        with fitz.open(path) as doc:
+            assert len(doc) == 1 and doc[0].get_images()
+            pix = doc[0].get_pixmap()
+            pix.save(folder / ("draft-" + code + ".png"))
+            save(
+                "Render " + code + " summary",
+                str(pix.width)
+                + " × "
+                + str(pix.height)
+                + " · "
+                + doc.metadata["title"],
+                shot=True,
+            )
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=shutil.which("chromium"))
     for suite in names:
@@ -1123,7 +1244,7 @@ with sync_playwright() as p:
         )
         page = context.new_page()
         page.add_init_script(
-            """window.mailDrafts=[];navigation.addEventListener("navigate",e=>{if(e.destination.url.startsWith("mailto:")){e.preventDefault();window.mailDrafts.push(e.destination.url)}})"""
+            """Object.defineProperty(navigator,"doNotTrack",{value:"1"});window.mailDrafts=[];navigation.addEventListener("navigate",e=>{if(e.destination.url.startsWith("mailto:")){e.preventDefault();window.mailDrafts.push(e.destination.url)}})"""
         )
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_default_timeout(15000)

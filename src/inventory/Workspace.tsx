@@ -1,3 +1,11 @@
+import {
+  Access,
+  Start,
+  Sites,
+  Calendar,
+  CloudSettings,
+  Help,
+} from "./Customer";
 import { contactEmail, contactHref } from "@/lib/contact";
 import { workspaceRoute } from "./routes";
 import { WorkspaceLink } from "./WorkspaceLink";
@@ -289,6 +297,11 @@ export default function Inventory() {
               <Link className="zg-link" to="/exchange">
                 Open supplier or auditor inbox
               </Link>
+              {w.user?.email === "itoyj1004@gmail.com" && (
+                <Link className="zg-link" to="/owner">
+                  Business operations
+                </Link>
+              )}
               <h2>Create your organization</h2>
               <NewWorkspace w={w} online done={home} />
               <JoinTeam w={w} done={home} />
@@ -334,6 +347,11 @@ export default function Inventory() {
       : "This browser";
   const account = (
     <>
+      {w.user?.email === "itoyj1004@gmail.com" && (
+        <Link to="/owner" className="zg-link">
+          Business operations
+        </Link>
+      )}
       {w.user ? (
         <button
           className="zg-btn"
@@ -516,6 +534,7 @@ export default function Inventory() {
             )}
           </div>
         </header>
+        <Access w={w} />
         {w.demo && (
           <div className="zg-demo-note">
             Fictional sample data · Changes stay in this browser.{" "}
@@ -535,7 +554,9 @@ export default function Inventory() {
         >
           {page.path === "/dashboard" && (
             <>
+              <Start w={w} s={s} />
               <Overview summary={s} previous={prev} />
+              <Sites s={s} prev={prev} />
               <ActivityList recent rows={s.rows} edit={openActivity} />
             </>
           )}
@@ -566,6 +587,7 @@ export default function Inventory() {
                 >
                   Create browser workspace
                 </button>
+                {!w.cloud && <Calendar />}
                 {!w.cloud && <LocalBackup w={w} done={home} />}
                 {!w.cloud && (
                   <button
@@ -591,12 +613,14 @@ export default function Inventory() {
                 {account}
                 {w.user && <JoinTeam w={w} done={home} />}
               </section>
+              {w.role === "admin" && <CloudSettings w={w} />}
               {w.role === "admin" && <Team w={w} />}
             </div>
           )}
           {page.path === "/help" && (
             <div className="zg-columns">
               <section className="zg-card zg-pad zg-stack">
+                <Help w={w} />
                 <h2>From your first bill to a report</h2>
                 <p>
                   1.{" "}
