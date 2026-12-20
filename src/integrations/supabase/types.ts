@@ -105,31 +105,46 @@ export type Database = {
       }
       business_subscriptions: {
         Row: {
+          cadence: string
           cancel_requested_at: string | null
+          checked_at: string | null
           closed_at: string | null
           created_at: string
           id: string
           org_id: string
+          paid_count: number
+          paid_until: string | null
           plan_id: string
+          provider_state: string
           subscription_id: string | null
         }
         ComputedFields: never
         Insert: {
+          cadence?: string
           cancel_requested_at?: string | null
+          checked_at?: string | null
           closed_at?: string | null
           created_at?: string
           id?: string
           org_id: string
+          paid_count?: number
+          paid_until?: string | null
           plan_id: string
+          provider_state?: string
           subscription_id?: string | null
         }
         Update: {
+          cadence?: string
           cancel_requested_at?: string | null
+          checked_at?: string | null
           closed_at?: string | null
           created_at?: string
           id?: string
           org_id?: string
+          paid_count?: number
+          paid_until?: string | null
           plan_id?: string
+          provider_state?: string
           subscription_id?: string | null
         }
         Relationships: [
@@ -1236,6 +1251,26 @@ export type Database = {
       team_list: { Args: { workspace: string }; Returns: Json }
       verify_inventory: { Args: { report_id: string }; Returns: Json }
       workspace_session: { Args: Record<PropertyKey, never>; Returns: boolean }
+      zg_contact: {
+        Args: {
+          company: string
+          customer: string
+          message: string
+          reply_to: string
+          topic: string
+        }
+        Returns: string
+      }
+      zg_count: { Args: { kind: string }; Returns: undefined }
+      zg_operations: { Args: { op: string; params?: Json }; Returns: Json }
+      zg_receipt: {
+        Args: { payment: Json; reference_id: string }
+        Returns: undefined
+      }
+      zg_workspace: {
+        Args: { o?: string; op: string; params?: Json }
+        Returns: Json
+      }
     }
     Enums: {
       order_status:
