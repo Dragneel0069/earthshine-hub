@@ -33,8 +33,14 @@ class Gateway(BaseHTTPRequestHandler):
                 for k, v in self.headers.items()
                 if k.lower() not in ["connection", "host", "accept-encoding", "origin"]
             }
-            if headers.get("Authorization") == "Bearer sb_publishable_localfixture":
-                del headers["Authorization"]
+            # Chromium typically sends lowercase header names. The local public
+            # key belongs to the gateway and is not a PostgREST session JWT.
+            for name in list(headers):
+                if (
+                    name.lower() == "authorization"
+                    and headers[name] == "Bearer sb_publishable_localfixture"
+                ):
+                    del headers[name]
             c.request(
                 self.command,
                 "/" if port == 58423 else self.path[8:],

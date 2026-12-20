@@ -63,7 +63,12 @@ def test():
             ]:
                 owner.locator("input[name=" + key + "]").fill(val)
             owner.locator("textarea").fill("One factory reporting pilot")
-            button(owner, "Submit enquiry").click()
+            with owner.expect_response(
+                lambda res: res.request.method == "POST"
+                and res.url.endswith("/rpc/zg_contact")
+            ) as result:
+                button(owner, "Submit enquiry").click()
+            assert result.value.ok, (result.value.status, result.value.text()[:220])
             expect(
                 owner.get_by_text("Request received · Reference", exact=False)
             ).to_be_visible()
