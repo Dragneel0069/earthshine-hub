@@ -263,7 +263,7 @@ export function ActivityForm({
               value={site}
               maxLength={80}
               onChange={(e) => setSite(e.target.value)}
-              placeholder="Optional"
+              placeholder="Required for issued reports"
             />
           </label>
           <label className="zg-label">

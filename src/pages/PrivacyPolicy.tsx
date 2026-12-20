@@ -189,6 +189,10 @@ You may request earlier deletion of your data, subject to legal retention requir
 
 Administrators can see the email addresses of members and invitees. Invitation codes are valid for 48 hours and are tied to the invited email. Administrators can change access and revoke membership. Role changes and activity edits are recorded in an organization audit log. Removing a draft from the inventory does not remove the audit entry.
 
+Reporting workspaces store uploaded evidence, report versions, approver and preparer emails, and partner responses. Editing an activity or replacing a file does not delete historical submissions. Remove unrelated personal information before uploading. Administrators can grant an external reviewer access to a specific issued report and its linked evidence for up to 30 days. Suppliers can submit information to the requesting organization. Access can be withdrawn. Previously downloaded copies remain with the recipient.
+
+Anyone who has the report ID can check its issue date, financial year, version, status, technical fingerprints, signature and whether a qualifying statement is on file. The registry omits the company name, email addresses, documents and totals. When you select a PDF on the verification page, the file check runs in your browser.
+
 Keep sign-in links and invitation codes private. Sign out on shared devices. Browser workspaces, backups, and downloaded reports remain on the device after sign-out. Removing a member prevents further access through the service but cannot recall previously downloaded files.`,
   },
   {

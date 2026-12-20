@@ -15,6 +15,7 @@ import Password from "./inventory/Password";
 import "./inventory/workspace.css";
 import { workspaceRoutes, demoPath } from "./inventory/routes";
 const Inventory = lazy(() => import("./inventory/Workspace"));
+const Guest = lazy(() => import("./inventory/reports/Guest"));
 import Platform from "./inventory/Platform";
 const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
@@ -67,6 +68,8 @@ const App = () => (
                   fallback={<div className="zg zg-center">Loading…</div>}
                 >
                   <Routes>
+                    <Route path="/verify/:id?" element={<Guest />} />
+                    <Route path="/exchange" element={<Guest inbox />} />
                     {workspaceRoutes
                       .flatMap((path) => [path, demoPath(path)])
                       .map((path) => (

@@ -10,7 +10,7 @@ To rebuild the standalone file after installing dependencies, run `npm run porta
 
 ## Run locally
 
-Use Node 24 and npm 11. Use `package-lock.json` as the single dependency lockfile. A clean Bun install can import it directly. Committing a second lockfile can break frozen installs on hosts running a different Bun version. If you have the prebuilt local edition, run `node serve.mjs` in the extracted folder and open `http://127.0.0.1:4317` on that computer.
+Use Node 24 and npm 11. Use `package-lock.json` for npm. Keep the hosted Bun lockfile in sync when dependencies change. If you have the prebuilt local edition, run `node serve.mjs` in the extracted folder and open `http://127.0.0.1:4317` on that computer.
 
 ```sh
 npm ci
@@ -54,6 +54,10 @@ Sign in using Google or a password followed by the emailed sign-in link. Open th
 
 Viewers can inspect the rows that make up a summary. Export controls cannot prevent copying readable data. New members can be editors or viewers. Only the organization creator receives administrator access. The database preserves organization and author identity, recomputes totals from quantities and rates, records changes in the ledger, and limits application writes to drafts. Emission factors and underlying activity evidence still need review.
 
+## Reporting and external review
+
+See [REPORTING.md](REPORTING.md) for the evidence workflow, approval, signing, supplier requests, auditor packages, disclosure scope, verifier onboarding and integration contract. The sample is at /#report, the public registry is at /verify, and invited recipients use /exchange.
+
 ## Business subscriptions
 
 The Business card opens `/billing`. An organization administrator can also open it from Settings. The browser never sets a price or confirms payment. The `business-billing` Edge Function verifies the current Auth session and admin role, then uses the Lovable Razorpay connector for checkout and fresh subscription reads. Razorpay manages the monthly mandate. Each authorization covers up to 12 monthly payments of ₹2,999 for one organization. A new authorization is needed after those payments. Cancellation is scheduled for the end of the current billing period.
@@ -84,12 +88,12 @@ Use **Import data** for batches up to 500 rows and 1 MB. Replace the examples in
 
 Quantity times a recorded factor returns kilograms. Summaries add unrounded row values and divide by 1,000 for tonnes. FY 2025–26 spans 1 April 2025 to 31 March 2026 inclusive. Dates use the Indian civil calendar, and a period-spanning record is counted at its start. Split records at financial-year and month boundaries before importing when period allocation matters.
 
-The working inventory includes drafts, pending review, approved and locked rows. A record in a month indicates activity, not complete coverage. Prior-year comparisons require entries in all 12 months of both years and a positive baseline. No offsets are deducted. Existing Supabase rows retain their stored kg and factor metadata. Check historical rows with missing references before relying on them.
+The working inventory includes drafts, pending review, approved and locked rows. A record in a month indicates activity, not complete coverage. Dashboard percentage comparisons require a positive baseline and matching facility and source schedules populated for all 12 months. No offsets are deducted. Existing Supabase rows retain their stored kg and factor metadata. Check historical rows with missing references before relying on them.
 
 - [CEA CO₂ Baseline Database v22, Annexure I](https://cea.nic.in/api/cdm-report-version/view-pdf/en/82) supplies location-based Indian grid CO₂ including renewable generation. A tonne per MWh equals a kilogram per kWh. Years beyond FY 2025–26 use the latest bundled value as a labelled proxy. This series omits non-CO₂ gases.
 - [UK Government 2025 conversion factors](https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2025) supply the other defaults. The flat-file row IDs are visible in the library. LPG, landfill and paper use tonne rates divided by 1,000. Travel and freight use the stated passenger, vehicle or tonne distance. UK rates are proxies outside the UK. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 - Use a custom factor for substantiated site or supplier figures. Record the source, unit and vintage. The platform does not independently validate user-entered factors.
-- These are gross working estimates. Assurance, BRSR filing, market-based Scope 2 calculations, a complete Scope 3 inventory and carbon credit transactions require separate review. The PDF uses embedded Latin fonts. Use CSV for source text in all scripts.
+- These are gross working estimates. Assurance, BRSR filing, market-based Scope 2 calculations, a complete Scope 3 inventory and carbon credit transactions require separate review. PDF text uses Latin characters. Use UTF-8 CSV or JSON for source text in all scripts.
 
 ## Verification and code map
 
@@ -106,4 +110,4 @@ python tests/landing.py 4173
 
 The organization and billing tests intercept outgoing requests and use synthetic users. They require a build with Supabase enabled. Dummy settings such as a syntactically valid HTTPS URL under `.invalid` and a placeholder public key suffice for this intercepted test. They do not verify real merchant charges or live row-level security.
 
-The previous dashboard, compliance generator, and marketing prototypes remain in source for reference. Main routes now lead to the inventory. The prior industry calculator is at `/tools/industry`. The old marketplace, knowledge, supplier, integrations and CBAM paths redirect to the platform overview. Browser clients cannot write payment records, approve reports or write directly to the ledger. Earlier implementation summaries describe the previous version.
+The previous dashboard, compliance generator, and marketing prototypes remain in source for reference. Main routes now lead to the inventory. The prior industry calculator is at `/tools/industry`. The old marketplace, knowledge, supplier, integrations and CBAM paths redirect to the platform overview. Browser clients cannot write payment records, register issued PDFs or write directly to the ledger. Earlier implementation summaries describe the previous version.

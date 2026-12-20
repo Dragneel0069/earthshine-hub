@@ -442,7 +442,13 @@ function Scopes() {
   );
 }
 
-function Report({ summary: s }: { summary: Summary }) {
+function Report({
+  summary: s,
+  previous,
+}: {
+  summary: Summary;
+  previous: Summary;
+}) {
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -457,9 +463,9 @@ function Report({ summary: s }: { summary: Summary }) {
     try {
       let href = preview;
       if (!href) {
-        const { inventoryPdf } = await import("./pdf");
+        const { documentPdf, samplePack } = await import("./reports/document");
         href = URL.createObjectURL(
-          inventoryPdf(s, exampleCompany, true).output("blob"),
+          documentPdf(samplePack(s, previous), true).output("blob"),
         );
         setPreview(href);
       }
@@ -513,7 +519,8 @@ function Report({ summary: s }: { summary: Summary }) {
         <p>
           Preview the PDF generated from the {exampleCompany} demo. See how{" "}
           {s.rows.length} activities across {s.coverage} months add up, which
-          factors were used and what still needs review.
+          factors were used and where evidence is missing. Issued reports
+          include a QR code for checking the original PDF.
         </p>
         <div className="lp-buttons">
           <button
@@ -534,6 +541,10 @@ function Report({ summary: s }: { summary: Summary }) {
         </div>
         <p className="lp-smallprint">
           Fictional data · Working estimate for internal review
+          <br />
+          <Link className="lp-link" to="/verify">
+            Check an issued report <ArrowRight />
+          </Link>
         </p>
       </div>
       <dialog ref={dialog} className="lp-pdf" aria-label="Sample carbon report">
@@ -735,8 +746,18 @@ function Access() {
             "Viewers",
             "Read the organization’s inventory and report summaries.",
           ],
-          ["Editors", "Manage drafts and export PDF reports and CSV records."],
-          ["Administrators", "Manage members, change roles and revoke access."],
+          [
+            "Editors",
+            "Manage activities, attach evidence and submit a frozen inventory for review.",
+          ],
+          [
+            "Administrators",
+            "Manage team and partner access, review submissions by other users and issue or revoke reports.",
+          ],
+          [
+            "External reviewers",
+            "Open one issued version and its linked documents through a time-limited invitation.",
+          ],
           [
             "On shared devices",
             "Sign out and remove local browser data and exported files. Revoking access cannot recall downloads or copies.",
@@ -774,8 +795,9 @@ const plans = [
       "Everything in Starter",
       "Shared organization workspace",
       "Team roles and invitations",
-      "Multiple facility labels",
-      "PDF and CSV reporting",
+      "Facility and evidence checks",
+      "Two-person review and signed PDFs",
+      "Supplier requests and audit exports",
     ],
     action: "View Business plan",
     to: "/billing",
@@ -787,7 +809,7 @@ const plans = [
     items: [
       "Everything in Business",
       "Dedicated onboarding plan",
-      "Custom reporting scope",
+      "Reporting and data integration planning",
       "Delivery and support by agreement",
     ],
     action: "Talk to us",
@@ -854,7 +876,7 @@ const questions = [
   ],
   [
     "Will this generate a certified compliance filing?",
-    "Reports are working estimates. You can use the summary and activity ledger to prepare for a review. Your reporting boundary, evidence, assumptions and disclosure requirements still need independent checks.",
+    "No. Teams can attach evidence, document estimates and issue a version after a separate administrator approves it. The QR check confirms file integrity and version status. Independent assurance requires a separate engagement. BRSR and GRI exports cover selected emissions indicators.",
   ],
   [
     "Where is my data stored?",
@@ -993,7 +1015,9 @@ function Contact() {
       ? "Business subscription"
       : plan === "Enterprise"
         ? "Enterprise rollout"
-        : "Product demo",
+        : plan === "Verification"
+          ? "Verification partnership"
+          : "Product demo",
   );
   const [draft, setDraft] = useState("");
   return (
@@ -1006,6 +1030,13 @@ function Contact() {
           activities you track and your reporting deadline. Please leave
           sensitive records out of your enquiry.
         </p>
+        {topic === "Verification partnership" && (
+          <p>
+            Include your verification body, accreditation directory link, sector
+            coverage and engagement regions. We check credentials and
+            independence before listing a provider.
+          </p>
+        )}
         <a className="lp-link" href="mailto:info@zerograph.in">
           <Mail />
           info@zerograph.in
@@ -1047,6 +1078,7 @@ function Contact() {
               "Product demo",
               "Business subscription",
               "Enterprise rollout",
+              "Verification partnership",
               "General enquiry",
             ].map((t) => (
               <option key={t}>{t}</option>
@@ -1155,6 +1187,8 @@ function Footer() {
       <div className="lp-row">
         <span>© {new Date().getFullYear()} ZeroGraph</span>
         <div className="lp-flex">
+          <Link to="/verify">Check a report</Link>
+          <Link to="/exchange">Partner inbox</Link>
           <Link to="/terms">Terms</Link>
           <Link to="/privacy">Privacy</Link>
         </div>
@@ -1174,7 +1208,7 @@ function Home() {
       <Process />
       <Estimate />
       <Scopes />
-      <Report summary={summaries[0]} />
+      <Report summary={summaries[0]} previous={summaries[1]} />
       <Solutions />
       <Security />
       <Pricing />

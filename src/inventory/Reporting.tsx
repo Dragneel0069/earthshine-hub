@@ -1,3 +1,4 @@
+import Center from "./reports/Center";
 import { WorkspaceLink } from "./WorkspaceLink";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -100,84 +101,86 @@ export function Reports({ w, summary: s }: { w: Workspace; summary: Summary }) {
     (r) => r.status === "approved" || r.status === "locked",
   ).length;
   return (
-    <div className="zg-columns">
-      <div className="zg-stack">
-        <section className="zg-card zg-pad">
-          <h2>Carbon footprint report</h2>
-          <p>
-            1 Apr {s.year} – 31 Mar {s.year + 1} · Gross emissions before
-            offsets
-          </p>
-          <div className="zg-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Boundary</th>
-                  <th>Activities</th>
-                  <th>tCO₂e</th>
-                </tr>
-              </thead>
-              <tbody>
-                {scopes.map((scope, i) => (
-                  <tr key={i}>
-                    <td>
-                      <b>Scope {scope}</b>
-                      <small>{scopeNames[i]}</small>
-                    </td>
-                    <td>
-                      {s.rows.filter((r) => r.factor.scope === scope).length}
-                    </td>
-                    <td>{precise(s.byScope[i] / 1000)}</td>
+    <Center key={w.id + "-" + w.year} w={w} s={s}>
+      <div className="zg-columns">
+        <div className="zg-stack">
+          <section className="zg-card zg-pad">
+            <h2>Carbon footprint report</h2>
+            <p>
+              1 Apr {s.year} – 31 Mar {s.year + 1} · Gross emissions before
+              offsets
+            </p>
+            <div className="zg-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Boundary</th>
+                    <th>Activities</th>
+                    <th>tCO₂e</th>
                   </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th>Total</th>
-                  <th>{s.rows.length}</th>
-                  <th>{precise(s.total / 1000)}</th>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-          <WorkspaceLink to="/activity" className="zg-link">
-            Review activities <ArrowRight size={16} />
-          </WorkspaceLink>
-        </section>
-        <section className="zg-card zg-pad">
-          <h2>Data coverage</h2>
-          <p>
-            {s.coverage} of 12 months have entries. {approved} of{" "}
-            {s.rows.length} records are approved or locked. Rejected records are
-            excluded.
-          </p>
-          <div className="zg-months">
-            {s.monthly.map((m) => (
-              <div
-                key={m.label}
-                className={m.count ? "filled" : ""}
-                title={m.count + " activities"}
-              >
-                {m.label}
-              </div>
-            ))}
-          </div>
-          <p>
-            Missing records can understate your footprint. Check each facility,
-            source and reporting period before sharing figures. These estimates
-            alone do not establish BRSR compliance.
-          </p>
-          <WorkspaceLink className="zg-link" to="/factors">
-            <BookOpen size={16} />
-            Check methodology
-          </WorkspaceLink>
-        </section>
+                </thead>
+                <tbody>
+                  {scopes.map((scope, i) => (
+                    <tr key={i}>
+                      <td>
+                        <b>Scope {scope}</b>
+                        <small>{scopeNames[i]}</small>
+                      </td>
+                      <td>
+                        {s.rows.filter((r) => r.factor.scope === scope).length}
+                      </td>
+                      <td>{precise(s.byScope[i] / 1000)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th>Total</th>
+                    <th>{s.rows.length}</th>
+                    <th>{precise(s.total / 1000)}</th>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <WorkspaceLink to="/activity" className="zg-link">
+              Review activities <ArrowRight size={16} />
+            </WorkspaceLink>
+          </section>
+          <section className="zg-card zg-pad">
+            <h2>Data coverage</h2>
+            <p>
+              {s.coverage} of 12 months have entries. {approved} of{" "}
+              {s.rows.length} records are approved or locked. Rejected records
+              are excluded.
+            </p>
+            <div className="zg-months">
+              {s.monthly.map((m) => (
+                <div
+                  key={m.label}
+                  className={m.count ? "filled" : ""}
+                  title={m.count + " activities"}
+                >
+                  {m.label}
+                </div>
+              ))}
+            </div>
+            <p>
+              Missing records can understate your footprint. Check each
+              facility, source and reporting period before sharing figures.
+              These estimates alone do not establish BRSR compliance.
+            </p>
+            <WorkspaceLink className="zg-link" to="/factors">
+              <BookOpen size={16} />
+              Check methodology
+            </WorkspaceLink>
+          </section>
+        </div>
+        <div className="zg-card zg-pad">
+          <h2>Export summary</h2>
+          <Export w={w} summary={s} />
+        </div>
       </div>
-      <div className="zg-card zg-pad">
-        <h2>Export report</h2>
-        <Export w={w} summary={s} />
-      </div>
-    </div>
+    </Center>
   );
 }
 export function ImportData({ w }: { w: Workspace }) {

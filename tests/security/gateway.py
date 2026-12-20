@@ -17,6 +17,8 @@ class Gateway(BaseHTTPRequestHandler):
             return self.send_error(403)
         if self.path.startswith("/auth/v1/"):
             port = 58999
+        elif self.path == "/functions/v1/issue-inventory":
+            port = 58423
         elif self.path.startswith("/rest/v1/"):
             port = 58422
         else:
@@ -35,7 +37,7 @@ class Gateway(BaseHTTPRequestHandler):
                 del headers["Authorization"]
             c.request(
                 self.command,
-                self.path[8:],
+                "/" if port == 58423 else self.path[8:],
                 self.rfile.read(int(self.headers.get("Content-Length", "0"))),
                 headers,
             )
@@ -63,7 +65,10 @@ class Gateway(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Expose-Headers", "content-range")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # The browser navigated away before reading this response.
 
     do_POST = do_GET = do_PATCH = do_DELETE = do_PUT = do_OPTIONS = forward
 

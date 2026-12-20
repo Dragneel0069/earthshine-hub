@@ -32,10 +32,10 @@ export const categories = [
   "Investments",
 ];
 export type Proof = {
-  id: string;
+  id?: string;
   kind: "primary" | "secondary" | "estimate";
-  name: string;
-  hash: string;
+  name?: string;
+  hash?: string;
   note: string;
   category?: number;
   partner?: string;

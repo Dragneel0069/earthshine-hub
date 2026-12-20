@@ -51,7 +51,10 @@ export function inventoryPdf(s: Summary, name: string, demo: boolean) {
   text("GROSS EMISSIONS", 18, 82, 9, green, true);
   text(precise(s.total / 1000) + " tCO2e", 18, 96, 21, dark, true);
   text(
-    s.rows.length + " activities across " + s.coverage + " of 12 months",
+    s.rows.length +
+      " activities across " +
+      s.coverage +
+      " of 12 months. Check facility and source gaps in Reports.",
     18,
     105,
     10,

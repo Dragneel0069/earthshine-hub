@@ -6,7 +6,7 @@ for cmd in docker curl node npm python; do command -v "$cmd" >/dev/null; done
 python -c 'import playwright.sync_api'
 python - <<'PY'
 import socket
-for port in (58420,58421,58422,58425,58999):
+for port in (58420,58421,58422,58423,58425,58999):
     with socket.socket() as listener:
         listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         listener.bind(("127.0.0.1",port))

@@ -1,6 +1,6 @@
 """Local browser and mail workflow against the throwaway Compose test stack."""
 
-import shutil, secrets
+import shutil, secrets, os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 from accounts import UI, mail
@@ -61,6 +61,7 @@ def test():
             expect(owner.locator(".zg-switch")).to_contain_text("Coastal Energy")
             button(owner, "Add activity").click()
             owner.get_by_label("Quantity").fill("1000")
+            owner.get_by_label("Facility", exact=True).fill("Pune")
             button(owner.get_by_role("dialog"), "Add activity").click()
             expect(owner.locator(".zg-figure")).to_be_visible()
             owner.goto(UI + "/settings")
@@ -86,6 +87,12 @@ def test():
             with editor.expect_download() as dl:
                 button(editor, "Download activity CSV").click()
             assert "Grid electricity" in Path(dl.value.path()).read_text()
+            if os.getenv("DENO_BIN"):
+                from report_browser import reporting
+                from reports import issuer
+
+                with issuer():
+                    reporting(owner, editor, register)
             editor.goto(UI + "/settings")
             expect(editor.get_by_text("Organization role · editor")).to_be_visible()
             assert editor.get_by_label("Teammate email").count() == 0
@@ -148,6 +155,15 @@ def test():
                     pg.locator("h1,h2,[role=alert]").all_text_contents()[:8],
                 )
             print("Runtime errors", errors[:2])
+            print(
+                "Controls",
+                owner.locator(".rp button,[data-sonner-toast]").all_text_contents()[
+                    :15
+                ],
+                editor.locator(".rp button,[data-sonner-toast]").all_text_contents()[
+                    :15
+                ],
+            )
             raise
         finally:
             browser.close()

@@ -279,6 +279,9 @@ export default function Inventory() {
             </>
           ) : (
             <>
+              <Link className="zg-link" to="/exchange">
+                Open supplier or auditor inbox
+              </Link>
               <h2>Create your organization</h2>
               <NewWorkspace w={w} online done={home} />
               <JoinTeam w={w} done={home} />

@@ -1,8 +1,7 @@
 """Check the full workflow against the temporary local services only."""
 
 from accounts import signup, request, rpc, record, create
-from uuid import uuid4
-import os, subprocess, json, base64, time, hashlib, hmac
+import os, subprocess, json, base64, time, hashlib, hmac, signal
 from contextlib import contextmanager
 
 
@@ -34,13 +33,16 @@ def issuer():
             "--allow-env",
             "--allow-read",
             "--allow-net",
-            "--no-lock","--node-modules-dir=none",
+            "--no-lock",
+            "--node-modules-dir=none",
             "tests/security/issuer.ts",
         ],
         env=env,
+        start_new_session=True,
     )
     try:
         for _ in range(150):
+            assert proc.poll() is None, "Test signer terminated"
             try:
                 request("/", body={}, port=58423, status=(401,))
                 break
@@ -48,7 +50,8 @@ def issuer():
                 time.sleep(0.2)
         yield
     finally:
-        proc.terminate()
+        if proc.poll() is None:
+            os.killpg(proc.pid, signal.SIGTERM)
         proc.wait()
 
 
@@ -276,5 +279,6 @@ def run():
     )
 
 
-with issuer():
-    run()
+if __name__ == "__main__":
+    with issuer():
+        run()

@@ -104,7 +104,8 @@ export function Overview({
             </>
           ) : s.rows.length ? (
             <>
-              {s.rows.length} activities · {s.coverage} of 12 months recorded
+              {s.rows.length} activities · {s.coverage} of 12 months with
+              entries
             </>
           ) : (
             "Add your first activity to get started"
