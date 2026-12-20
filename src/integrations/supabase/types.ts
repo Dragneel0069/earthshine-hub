@@ -103,6 +103,45 @@ export type Database = {
         }
         Relationships: []
       }
+      business_subscriptions: {
+        Row: {
+          cancel_requested_at: string | null
+          closed_at: string | null
+          created_at: string
+          id: string
+          org_id: string
+          plan_id: string
+          subscription_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cancel_requested_at?: string | null
+          closed_at?: string | null
+          created_at?: string
+          id?: string
+          org_id: string
+          plan_id: string
+          subscription_id?: string | null
+        }
+        Update: {
+          cancel_requested_at?: string | null
+          closed_at?: string | null
+          created_at?: string
+          id?: string
+          org_id?: string
+          plan_id?: string
+          subscription_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_subscriptions_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       credit_orders: {
         Row: {
           approved_at: string | null
