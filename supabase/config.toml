@@ -10,3 +10,7 @@ verify_jwt = false
 # and writes verify the session with Auth and the organization admin RPC.
 [functions.business-billing]
 verify_jwt = false
+
+# The authenticated prepare RPC checks the current session and role.
+[functions.issue-inventory]
+verify_jwt = false

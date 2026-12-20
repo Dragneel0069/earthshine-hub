@@ -3,7 +3,7 @@ create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
 create role authenticator login noinherit password :'password';
-grant anon,authenticated to authenticator;
+grant anon,authenticated,service_role to authenticator;
 create role supabase_auth_admin login password :'password';
 create schema auth authorization supabase_auth_admin;
 alter role supabase_auth_admin set search_path=auth;
