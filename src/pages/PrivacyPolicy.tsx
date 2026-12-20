@@ -1,3 +1,4 @@
+import { contactEmail } from "@/lib/contact";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -105,7 +106,7 @@ Withdraw consent at any time where processing is based on consent.
 **Right to Lodge a Complaint**
 File a complaint with a supervisory authority if you believe your rights have been violated.
 
-To exercise any of these rights, contact us at info@zerograph.in.`,
+To exercise any of these rights, contact us at ${contactEmail}.`,
   },
   {
     id: "data-retention",
@@ -135,7 +136,7 @@ Keep sign-in links and invitation codes private. Sign out on shared devices. Bro
     id: "contact",
     icon: Mail,
     title: "Contact Us",
-    content: `For privacy questions and requests, contact info@zerograph.in. Include the account email address, the relevant organization and the action you are requesting.`,
+    content: `For privacy questions and requests, contact ${contactEmail}. Include the account email address, the relevant organization and the action you are requesting.`,
   },
 ];
 

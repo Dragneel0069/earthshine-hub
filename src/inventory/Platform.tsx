@@ -1,3 +1,4 @@
+import { contactEmail, contactHref } from "@/lib/contact";
 import { lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -1085,9 +1086,9 @@ function Contact() {
             independence for each engagement.
           </p>
         )}
-        <a className="lp-link" href="mailto:info@zerograph.in">
+        <a className="lp-link" href={contactHref}>
           <Mail />
-          info@zerograph.in
+          {contactEmail}
         </a>
       </div>
       <form
@@ -1109,7 +1110,8 @@ function Contact() {
           ].join("\n");
           setDraft(body);
           window.location.href =
-            "mailto:info@zerograph.in?subject=" +
+            contactHref +
+            "?subject=" +
             encodeURIComponent("ZeroGraph · " + topic) +
             "&body=" +
             encodeURIComponent(body);
@@ -1178,7 +1180,7 @@ function Contact() {
         </button>
         <p className="lp-smallprint" role="status">
           {draft
-            ? "Send the draft in your email app. If it didn’t open, copy your enquiry and email info@zerograph.in."
+            ? `Send the draft in your email app. If it didn’t open, copy your enquiry and email ${contactEmail}.`
             : "Opens your email app. Review the draft and send it to complete your request."}
         </p>
         {draft && (

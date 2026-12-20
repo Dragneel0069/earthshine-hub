@@ -1,3 +1,4 @@
+import { contactEmail } from "@/lib/contact";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Card, CardContent } from "@/components/ui/card";
 import { 
@@ -152,7 +153,7 @@ We reserve the right to investigate and take appropriate action against anyone w
     id: "contact",
     icon: Mail,
     title: "12. Contact Information",
-    content: `For questions about these terms, billing, account closure or privacy, contact info@zerograph.in. Include the account email address and organization name when relevant. Keep passwords and payment details out of your message.`
+    content: `For questions about these terms, billing, account closure or privacy, contact ${contactEmail}. Include the account email address and organization name when relevant. Keep passwords and payment details out of your message.`
   }
 ];
 

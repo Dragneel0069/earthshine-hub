@@ -1,3 +1,4 @@
+import { contactEmail, contactHref } from "@/lib/contact";
 import { Link } from "react-router-dom";
 import zeroGraphLogo from "@/assets/zerograph-logo.png";
 
@@ -123,8 +124,8 @@ export function Footer() {
                   </li>
                 ))}
                 <li>
-                  <a href="mailto:info@zerograph.in" className="hover:text-foreground transition-colors py-1 inline-block break-all">
-                    info@zerograph.in
+                  <a href={contactHref} className="hover:text-foreground transition-colors py-1 inline-block break-all">
+                    {contactEmail}
                   </a>
                 </li>
               </ul>

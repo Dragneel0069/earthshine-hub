@@ -1,3 +1,4 @@
+import { contactEmail, contactHref } from "@/lib/contact";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { 
@@ -307,9 +308,9 @@ export function Navbar() {
         {/* Contact info and CTA */}
         <div className="hidden lg:flex items-center gap-4">
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
-            <a href="mailto:info@zerograph.in" className="flex items-center gap-1 hover:text-foreground transition-colors">
+            <a href={contactHref} className="flex items-center gap-1 hover:text-foreground transition-colors">
               <Mail className="h-4 w-4" />
-              <span className="hidden xl:inline">info@zerograph.in</span>
+              <span className="hidden xl:inline">{contactEmail}</span>
             </a>
             <a href="tel:+911800XXXXXXX" className="flex items-center gap-1 hover:text-foreground transition-colors">
               <Phone className="h-4 w-4" />

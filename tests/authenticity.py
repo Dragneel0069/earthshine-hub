@@ -11,6 +11,7 @@ base = (
     if sys.argv[1] == "live"
     else "http://127.0.0.1:" + sys.argv[1]
 )
+contact = "itoyj1004@gmail.com"
 guides = [
     "understanding-scope-emissions",
     "getting-started-carbon-accounting",
@@ -51,7 +52,7 @@ unsupported = re.compile(
     r"we list only|offset now|trees to offset|verified Indian carbon|GHG Protocol aligned|"
     r"phase 3 of the backend|tracking upgrade|data protection officer|marketing cookies|"
     r"guaranteed savings|trusted by|\d+\+ companies|within 90 days|"
-    r"(support|privacy|legal|security)@zerograph\.in",
+    r"(info|support|privacy|legal|security)@zerograph\.in",
     re.I,
 )
 with sync_playwright() as p:
@@ -111,8 +112,14 @@ with sync_playwright() as p:
             if path == "/certifications":
                 expect(page.locator('a[href*="nabcb.qci.org.in"]')).to_have_count(1)
                 expect(page.locator('main a[href="/verify"]').first).to_be_visible()
-            if path in ("/terms", "/privacy"):
-                assert "info@zerograph.in" in text and "**" not in text
+            if path in ("/terms", "/privacy", "/help", "/contact"):
+                assert contact in text and "**" not in text
+            if path in ("/help", "/contact"):
+                expect(page.locator('a[href^="mailto:"]')).to_have_attribute(
+                    "href", re.compile(r"^mailto:" + re.escape(contact) + r"(?:\?|$)")
+                )
+            if path in ("/", "/contact"):
+                assert contact in metadata
             if path == "/tools/industry":
                 page.get_by_label("Financial year").select_option("2025")
                 expect(page.locator("#subtotal")).to_contain_text("Enter a quantity")

@@ -1,3 +1,4 @@
+import { contactEmail, contactHref } from "@/lib/contact";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -103,8 +104,8 @@ const Consultation = () => {
       "Organization: " + company, "Team size: " + companySize, "Topic: " + service,
       "Contact: " + firstName + " " + lastName, email, phone, message
     ].join("\n");
-    window.location.href = "mailto:info@zerograph.in?subject=ZeroGraph%20pilot&body=" + encodeURIComponent(draft);
-    toast({title:"Send the draft in your mail app",description:"If it did not open, email info@zerograph.in. Your details are still here."});
+    window.location.href = `${contactHref}?subject=ZeroGraph%20pilot&body=` + encodeURIComponent(draft);
+    toast({title:"Send the draft in your mail app",description:`If it did not open, email ${contactEmail}. Your details are still here.`});
     setIsSubmitting(false);
   };
 
@@ -321,7 +322,7 @@ const Consultation = () => {
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
                       <Mail className="h-5 w-5" />
-                      <span>info@zerograph.in</span>
+                      <span>{contactEmail}</span>
                     </div>
                     <div className="flex items-center gap-3">
                       <MapPin className="h-5 w-5" />

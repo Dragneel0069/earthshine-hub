@@ -1,3 +1,4 @@
+import { contactEmail, contactHref } from "@/lib/contact";
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -87,11 +88,11 @@ export class GlobalErrorBoundary extends Component<Props, State> {
                 <p className="text-sm text-muted-foreground">
                   If this problem persists, please contact us at{' '}
                   <a 
-                    href="mailto:info@zerograph.in"
+                    href={contactHref}
                     className="text-primary hover:underline inline-flex items-center gap-1"
                   >
                     <Mail className="h-3 w-3" />
-                    info@zerograph.in
+                    {contactEmail}
                   </a>
                 </p>
               </div>

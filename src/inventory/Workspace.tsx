@@ -1,3 +1,4 @@
+import { contactEmail, contactHref } from "@/lib/contact";
 import { workspaceRoute } from "./routes";
 import { WorkspaceLink } from "./WorkspaceLink";
 import { useEffect, useState } from "react";
@@ -637,11 +638,11 @@ export default function Inventory() {
                 </p>
                 <a
                   className="zg-btn primary"
-                  href="mailto:info@zerograph.in?subject=ZeroGraph%20pilot"
+                  href={`${contactHref}?subject=ZeroGraph%20pilot`}
                 >
                   Contact the team <ArrowRight size={16} />
                 </a>
-                <p>info@zerograph.in</p>
+                <p>{contactEmail}</p>
                 <Link className="zg-link" to="/">
                   About the platform <ArrowRight size={16} />
                 </Link>

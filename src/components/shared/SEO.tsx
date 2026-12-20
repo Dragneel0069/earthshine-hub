@@ -1,3 +1,4 @@
+import { contactEmail } from "@/lib/contact";
 import { Helmet } from "react-helmet-async";
 
 interface SEOProps {
@@ -24,7 +25,7 @@ const organizationJsonLd = {
   description:
     "Carbon accounting and emissions reporting for Indian businesses.",
   areaServed: "IN",
-  email: "info@zerograph.in",
+  email: contactEmail,
 };
 
 const websiteJsonLd = {
