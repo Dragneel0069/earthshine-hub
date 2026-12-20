@@ -115,13 +115,13 @@ with sync_playwright() as p:
                 assert "info@zerograph.in" in text and "**" not in text
             if path == "/tools/industry":
                 page.get_by_label("Financial year").select_option("2025")
-                expect(page.locator("aside")).to_contain_text("Enter a quantity")
+                expect(page.locator("#subtotal")).to_contain_text("Enter a quantity")
                 grid = page.get_by_label("Grid electricity")
                 grid.fill("1000")
                 page.get_by_label("Diesel (mineral)").fill("100")
-                expect(page.locator("aside h2")).to_contain_text("941.155 kg CO₂e")
+                expect(page.locator("#subtotal h2")).to_contain_text("941.155 kg CO₂e")
                 grid.fill("-1")
-                expect(page.locator("aside h2")).to_have_count(0)
+                expect(page.locator("#subtotal h2")).to_have_count(0)
                 page.get_by_role("button", name="Clear inputs").click()
                 expect(grid).to_have_value("")
             if path == "/quiz":
