@@ -18,8 +18,8 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["favicon.png"],
       manifest: {
-        name: "Zero Graph - Carbon Emissions Tracking",
-        short_name: "Zero Graph",
+        name: "ZeroGraph - Carbon Emissions Tracking",
+        short_name: "ZeroGraph",
         description: "Calculate and report emissions across Scopes 1, 2 and 3",
         theme_color: "#059669",
         background_color: "#0a0a0a",

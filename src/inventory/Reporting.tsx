@@ -108,7 +108,7 @@ export function Reports({ w, summary: s }: { w: Workspace; summary: Summary }) {
             <h2>Carbon footprint report</h2>
             <p>
               1 Apr {s.year} – 31 Mar {s.year + 1} · Gross emissions before
-              offsets
+              offsets. A dash means no records were entered.
             </p>
             <div className="zg-scroll">
               <table>
@@ -129,7 +129,11 @@ export function Reports({ w, summary: s }: { w: Workspace; summary: Summary }) {
                       <td>
                         {s.rows.filter((r) => r.factor.scope === scope).length}
                       </td>
-                      <td>{precise(s.byScope[i] / 1000)}</td>
+                      <td>
+                        {s.rows.some((row) => row.factor.scope === scope)
+                          ? precise(s.byScope[i] / 1000)
+                          : "—"}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -137,7 +141,7 @@ export function Reports({ w, summary: s }: { w: Workspace; summary: Summary }) {
                   <tr>
                     <th>Total</th>
                     <th>{s.rows.length}</th>
-                    <th>{precise(s.total / 1000)}</th>
+                    <th>{s.rows.length ? precise(s.total / 1000) : "—"}</th>
                   </tr>
                 </tfoot>
               </table>
@@ -349,7 +353,7 @@ export function Factors({ w }: { w: Workspace }) {
               <tr>
                 <th>Activity</th>
                 <th>Scope</th>
-                <th>kg CO₂e / unit</th>
+                <th>Emissions per unit</th>
                 <th>Reference</th>
                 <th />
               </tr>
@@ -367,7 +371,8 @@ export function Factors({ w }: { w: Workspace }) {
                     </span>
                   </td>
                   <td>
-                    {f.rate ?? "Unavailable"} / {f.unit}
+                    {f.rate ?? "Unavailable"} kg{" "}
+                    {f.key === "grid" ? "CO₂" : "CO₂e"}/{f.unit}
                   </td>
                   <td>{f.source}</td>
                   <td>

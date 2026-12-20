@@ -32,15 +32,31 @@ const registry = z.object({
 });
 type Registry = z.infer<typeof registry>;
 
+// A demo can be opened explicitly without making its rows the starting
+// inventory. Keep edits in older demo-only browser stores accessible at /demo.
+function selectLocal(registry: Registry): Registry {
+  if (registry.selected !== "demo") return registry;
+  const existing = registry.spaces.find((space) => space.id === "browser");
+  if (existing) return { ...registry, selected: existing.id };
+  const blank: Local = { id: "browser", name: "My inventory", rows: [] };
+  return {
+    ...registry,
+    selected: blank.id,
+    spaces: [...registry.spaces, blank],
+  };
+}
+
 function read(): Registry {
   const raw = localStorage.getItem(storeKey);
-  return raw
-    ? registry.parse(JSON.parse(raw))
-    : {
-        selected: "demo",
-        spaces: [{ id: "demo", name: "Verdant Labs", rows: sample() }],
-        revision: 0,
-      };
+  return selectLocal(
+    raw
+      ? registry.parse(JSON.parse(raw))
+      : {
+          selected: "demo",
+          spaces: [{ id: "demo", name: "Verdant Labs", rows: sample() }],
+          revision: 0,
+        },
+  );
 }
 
 function fromDb(row: Tables<"emissions_records">): Item {
@@ -320,11 +336,13 @@ export function useWorkspace() {
     if (cloud) throw Error("Select a browser workspace first.");
     if (demo) update({ ...browser, rows: sample() });
     else
-      commit({
-        ...local,
-        selected: "demo",
-        spaces: local.spaces.filter((s) => s.id !== id),
-      });
+      commit(
+        selectLocal({
+          ...local,
+          selected: "demo",
+          spaces: local.spaces.filter((s) => s.id !== id),
+        }),
+      );
     setChoice(undefined);
   }
   async function save(batch: Item[], existing?: Item, remove = false) {

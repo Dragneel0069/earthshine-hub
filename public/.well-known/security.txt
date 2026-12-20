@@ -1,13 +1,4 @@
-# Zero Graph Security Policy
-# https://securitytxt.org/
-
-Contact: mailto:security@zerograph.in
+Contact: mailto:info@zerograph.in
+Contact: https://zerograph.in/contact
 Expires: 2027-01-01T00:00:00.000Z
-Preferred-Languages: en, hi
 Canonical: https://zerograph.in/.well-known/security.txt
-Policy: https://zerograph.in/security-policy
-
-# If you discover a security vulnerability, please report it responsibly.
-# We appreciate your help in keeping our platform secure.
-
-# Acknowledgments: https://zerograph.in/security-acknowledgments

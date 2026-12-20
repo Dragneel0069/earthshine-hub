@@ -91,8 +91,17 @@ export function Overview({
             </TooltipContent>
           </Tooltip>
         </div>
-        <div className="zg-figure" title={precise(s.total) + " kg CO₂e"}>
-          {tonnes(s.total)} <span>tCO₂e</span>
+        <div
+          className="zg-figure"
+          title={s.rows.length ? precise(s.total) + " kg CO₂e" : undefined}
+        >
+          {s.rows.length ? (
+            <>
+              {tonnes(s.total)} <span>tCO₂e</span>
+            </>
+          ) : (
+            "—"
+          )}
         </div>
         <div className="zg-inline zg-vs">
           {diff !== null ? (
@@ -115,6 +124,7 @@ export function Overview({
       <section className="zg-scope-row" aria-label="Emissions by scope">
         {scopes.map((scope, i) => {
           const Icon = [Factory, Zap, Layers3][i];
+          const included = s.rows.some((row) => row.factor.scope === scope);
           return (
             <WorkspaceLink
               className={"zg-card zg-scope s" + scope}
@@ -130,8 +140,18 @@ export function Overview({
               </div>
               <div className="zg-scope-body">
                 <div>
-                  <strong title={precise(s.byScope[i]) + " kg CO₂e"}>
-                    {tonnes(s.byScope[i])} <small>tCO₂e</small>
+                  <strong
+                    title={
+                      included ? precise(s.byScope[i]) + " kg CO₂e" : undefined
+                    }
+                  >
+                    {included ? (
+                      <>
+                        {tonnes(s.byScope[i])} <small>tCO₂e</small>
+                      </>
+                    ) : (
+                      <small>No entries</small>
+                    )}
                   </strong>
                   <p>{scopeNames[i]}</p>
                 </div>
@@ -141,10 +161,12 @@ export function Overview({
           );
         })}
       </section>
-      <div className="zg-charts">
-        <Trend summary={s} />
-        <Sources summary={s} />
-      </div>
+      {s.rows.length > 0 && (
+        <div className="zg-charts">
+          <Trend summary={s} />
+          <Sources summary={s} />
+        </div>
+      )}
     </>
   );
 }

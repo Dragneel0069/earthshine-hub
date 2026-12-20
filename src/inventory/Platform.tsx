@@ -33,6 +33,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import {
   calculate,
+  currentYear,
   ceaUrl,
   desnzUrl,
   factors,
@@ -69,6 +70,7 @@ const menu = [
       ["Open dashboard", "/dashboard"],
       ["Interactive demo", "/demo"],
       ["Electricity calculator", "/#estimate"],
+      ["Industrial activities", "/tools/industry"],
       ["Report preview", "/#report"],
     ],
   },
@@ -86,6 +88,9 @@ const menu = [
     label: "Resources",
     links: [
       ["Methodology", "/methodology"],
+      ["Report verification", "/certifications"],
+      ["Reporting guides", "/blog"],
+      ["Inventory checklist", "/quiz"],
       ["Security", "/security"],
       ["Sample report", "/#report"],
       ["Frequently asked questions", "/#faq"],
@@ -192,7 +197,7 @@ function Header() {
   );
 }
 
-function Hero({ summaries }: { summaries: Summary[] }) {
+function Hero(props: React.ComponentProps<typeof DashboardPreview>) {
   return (
     <section className="lp-hero">
       <div className="lp-intro">
@@ -203,11 +208,11 @@ function Hero({ summaries }: { summaries: Summary[] }) {
         <h1>
           Measure your footprint.
           <br />
-          <em>Make every emission count.</em>
+          <em>Trace every calculation.</em>
         </h1>
         <p>
-          Calculate Scope 1, 2 and 3 emissions, find opportunities to reduce
-          them and build traceable reports using Indian grid emission factors.
+          Turn bills, fuel receipts and travel records into Scope 1, 2 and 3
+          estimates. See the source, unit and formula behind each result.
         </p>
         <div className="lp-buttons">
           <Link className="lp-button" to="/calculator">
@@ -215,7 +220,7 @@ function Hero({ summaries }: { summaries: Summary[] }) {
           </Link>
           <Link className="lp-button lp-light" to="/demo">
             <Play size={16} fill="currentColor" />
-            Explore live demo
+            Explore sample data
           </Link>
         </div>
         <div className="lp-notes">
@@ -229,7 +234,7 @@ function Hero({ summaries }: { summaries: Summary[] }) {
           </span>
         </div>
       </div>
-      <DashboardPreview summaries={summaries} />
+      <DashboardPreview {...props} />
     </section>
   );
 }
@@ -286,15 +291,20 @@ function Process() {
   );
 }
 
-function Estimate() {
-  const [year, setYear] = useState(demoYear);
-  const [quantity, setQuantity] = useState("1000");
+function Estimate({
+  year,
+  setYear,
+}: {
+  year: number;
+  setYear: (y: number) => void;
+}) {
+  const [quantity, setQuantity] = useState("");
   const navigate = useNavigate();
   const f = factors(year).find((f) => f.key === "grid")!;
   const n = Number(quantity);
   let kg: number | undefined;
   try {
-    kg = calculate(n, f.rate);
+    if (quantity) kg = calculate(n, f.rate);
   } catch {
     kg = undefined;
   }
@@ -307,7 +317,7 @@ function Estimate() {
           <p>
             Enter one month’s grid consumption to estimate Scope 2 emissions.
             Change the financial year to see how India’s grid factor affects
-            your result.
+            your result. The estimate covers CO₂ only.
           </p>
           <ul className="lp-list">
             <li>
@@ -345,6 +355,7 @@ function Estimate() {
               <span>
                 <input
                   aria-label="Monthly electricity consumption"
+                  placeholder="Enter kWh"
                   type="number"
                   min="0"
                   max="1000000000000"
@@ -383,15 +394,29 @@ function Estimate() {
                   {precise(n)} kWh × {f.rate} kg CO₂/kWh
                 </p>
               </>
+            ) : !quantity ? (
+              <p>
+                Enter kWh from your bill to see the estimate. The rate for this
+                calculation is {f.rate} kg CO₂/kWh.
+              </p>
             ) : (
               <p role="alert">
                 Enter a positive consumption of up to 1 trillion kWh.
               </p>
             )}
           </div>
-          <p className="lp-smallprint">{f.source}</p>
+          <p className="lp-smallprint">
+            <a
+              className="lp-link"
+              href={ceaUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {f.source} <ArrowUpRight size={14} />
+            </a>
+          </p>
           <button className="lp-button" disabled={kg == null}>
-            Calculate my complete footprint <ArrowRight size={17} />
+            Continue in calculator <ArrowRight size={17} />
           </button>
         </form>
       </div>
@@ -489,25 +514,22 @@ function Report({
           <div>
             <div className="lp-row">
               <b>ZeroGraph</b>
-              <small>DEMO DATA</small>
+              <small>REPORT GUIDE</small>
             </div>
             <h3>Carbon footprint report</h3>
-            <span>
-              {exampleCompany} · {fy(s.year)}
-            </span>
+            <span>What to review before sharing</span>
           </div>
           <div>
-            <small>GROSS EMISSIONS</small>
-            <strong>{tonnes(s.total)} tCO₂e</strong>
-            <div className="lp-ribbon">
-              {s.byScope.map((value, i) => (
-                <i key={i} style={{ width: (value * 100) / s.total + "%" }} />
-              ))}
-            </div>
-            {s.byScope.map((value, i) => (
-              <div className="lp-row" key={i}>
-                <span>Scope {i + 1}</span>
-                <span>{tonnes(value)} tCO₂e</span>
+            <small>INVENTORY CHECKLIST</small>
+            {[
+              "Reporting period and facilities",
+              "Scope totals and exclusions",
+              "Emission factors and units",
+              "Evidence and missing records",
+            ].map((label) => (
+              <div className="lp-flex" key={label}>
+                <ClipboardCheck size={17} />
+                {label}
               </div>
             ))}
           </div>
@@ -515,12 +537,15 @@ function Report({
       </div>
       <div>
         <div className="lp-kicker">Sample report</div>
-        <h2>Go from a total to the details behind it.</h2>
+        <h2>What does a report show?</h2>
         <p>
-          Preview the PDF generated from the {exampleCompany} demo. See how{" "}
-          {s.rows.length} activities across {s.coverage} months add up, which
-          factors were used and where evidence is missing. Issued reports
-          include a QR code for checking the original PDF.
+          Open a sample to see the activity records, emission factors and
+          evidence gaps behind each total. The sample uses a fictional business.
+        </p>
+        <p>
+          For an issued report, scan the QR code to check its status. Select the
+          original PDF to check the file. Independent assurance requires a
+          separate review of the inventory.
         </p>
         <div className="lp-buttons">
           <button
@@ -540,8 +565,6 @@ function Report({
           </button>
         </div>
         <p className="lp-smallprint">
-          Fictional data · Working estimate for internal review
-          <br />
           <Link className="lp-link" to="/verify">
             Check an issued report <ArrowRight />
           </Link>
@@ -549,7 +572,7 @@ function Report({
       </div>
       <dialog ref={dialog} className="lp-pdf" aria-label="Sample carbon report">
         <div className="lp-row">
-          <h3>Sample report</h3>
+          <h3>Sample report · Fictional data</h3>
           <button className="lp-link" onClick={() => report(false)}>
             Download PDF <ArrowDownToLine />
           </button>
@@ -646,7 +669,7 @@ function Solutions() {
     const i = menu[1].links.findIndex(([, url]) => url === "/" + hash);
     if (i >= 0) setIdx(i);
   }, [hash]);
-  const [Icon, label, title, copy, key, photo] = industries[idx];
+  const [Icon, , title, copy, key, photo] = industries[idx];
   return (
     <section id="solutions" className="lp-section lp-wrap">
       <div className="lp-center">
@@ -674,7 +697,11 @@ function Solutions() {
           <h3>{title}</h3>
           <p>{copy}</p>
           <Link className="lp-link" to={"/calculator?factor=" + key}>
-            Try the {label.toLowerCase()} calculator <ArrowRight />
+            Calculate{" "}
+            {factors(demoYear)
+              .find((f) => f.key === key)
+              ?.label.toLowerCase()}{" "}
+            <ArrowRight />
           </Link>
         </div>
       </article>
@@ -782,7 +809,7 @@ const plans = [
       "Carbon calculator",
       "Interactive dashboard",
       "Browser workspaces",
-      "Sample PDF and CSV exports",
+      "Draft PDF and CSV exports",
     ],
     action: "Start calculating free",
     to: "/calculator",
@@ -805,12 +832,12 @@ const plans = [
   {
     name: "Enterprise",
     price: "Custom",
-    copy: "Plan a rollout across sites.",
+    copy: "Discuss your rollout requirements.",
     items: [
-      "Everything in Business",
-      "Dedicated onboarding plan",
-      "Reporting and data integration planning",
-      "Delivery and support by agreement",
+      "Sites and team access",
+      "Reporting and data sources",
+      "Onboarding and support needs",
+      "Scope and fees by agreement",
     ],
     action: "Talk to us",
     to: "/contact?plan=Enterprise",
@@ -824,8 +851,8 @@ function Pricing({ full = false }: { full?: boolean }) {
         <div className="lp-kicker">Pricing</div>
         <Heading>Start free. Bring your team when you’re ready.</Heading>
         <p>
-          Business is priced per organization and billed monthly. Contact us for
-          a custom Enterprise proposal.
+          Business pricing is monthly per organization. Check billing for
+          checkout availability or request a custom Enterprise proposal.
         </p>
       </div>
       <div className="lp-trio lp-plans">
@@ -876,7 +903,7 @@ const questions = [
   ],
   [
     "Will this generate a certified compliance filing?",
-    "No. Teams can attach evidence, document estimates and issue a version after a separate administrator approves it. The QR check confirms file integrity and version status. Independent assurance requires a separate engagement. BRSR and GRI exports cover selected emissions indicators.",
+    "No. Teams can attach evidence, document estimates and issue a version after a separate administrator approves it. The QR code opens the status page. Selecting the PDF also checks file integrity. Independent assurance requires a separate engagement. BRSR and GRI exports cover selected emissions indicators.",
   ],
   [
     "Where is my data stored?",
@@ -914,97 +941,118 @@ function FAQ() {
   );
 }
 function Methodology() {
-  const [year, setYear] = useState(demoYear);
+  const [year, setYear] = useState(currentYear());
   return (
-    <section className="lp-wrap lp-section">
-      <div className="lp-center">
-        <div className="lp-kicker">Methodology</div>
-        <h1>Follow the calculation.</h1>
-        <p>
-          Multiply the activity quantity by its emission factor to get kilograms
-          of emissions. Divide by 1,000 for tonnes. Each record preserves the
-          source and rate used.
-        </p>
-      </div>
-      <div className="lp-duo lp-method">
-        <article>
-          <h3>Grid electricity in India</h3>
+    <>
+      <section className="lp-wrap lp-section">
+        <div className="lp-center">
+          <div className="lp-kicker">Methodology</div>
+          <h1>Follow the calculation.</h1>
           <p>
-            The location-based grid estimate uses the CEA weighted average
-            including renewables. It covers CO₂ only. Later years use the latest
-            bundled rate as a proxy.
+            Multiply the activity quantity by its emission factor to get
+            kilograms of emissions. Divide by 1,000 for tonnes. Each record
+            preserves the source and rate used.
           </p>
-          <a className="lp-link" target="_blank" rel="noreferrer" href={ceaUrl}>
-            CEA database v22 <ArrowUpRight />
-          </a>
-        </article>
-        <article>
-          <h3>Other activities</h3>
-          <p>
-            UK DESNZ factors are proxies outside the UK. Check local or
-            supplier-specific rates and units when available. Record the source
-            of any custom factor.
-          </p>
-          <a
-            className="lp-link"
-            target="_blank"
-            rel="noreferrer"
-            href={desnzUrl}
-          >
-            DESNZ 2025 factors <ArrowUpRight />
-          </a>
-        </article>
-      </div>
-      <div className="lp-box">
-        <div className="lp-row">
-          <h3>Factor library</h3>
-          <label className="lp-period">
-            {fy(year)} <ChevronDown size={15} />
-            <select
-              aria-label="Factor financial year"
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
+        </div>
+        <div className="lp-duo lp-method">
+          <article>
+            <h3>Grid electricity in India</h3>
+            <p>
+              The location-based grid estimate uses the CEA weighted average
+              including renewables. See Annexure I, page 22, column 6. One tonne
+              of CO₂ per MWh equals one kg of CO₂ per kWh. For years after FY
+              2025–26, the calculator labels the reused rate as a proxy.
+            </p>
+            <a
+              className="lp-link"
+              target="_blank"
+              rel="noreferrer"
+              href={ceaUrl}
             >
-              {years().map((y) => (
-                <option key={y} value={y}>
-                  {fy(y)}
-                </option>
-              ))}
-            </select>
-          </label>
+              CEA database v22 <ArrowUpRight />
+            </a>
+          </article>
+          <article>
+            <h3>Other activities</h3>
+            <p>
+              For each UK DESNZ factor, look up the row ID in the 2025 flat
+              file. We divide rates per tonne by 1,000 for inputs in kg. Treat
+              these as proxies outside the UK and check for local or supplier
+              data.
+            </p>
+            <a
+              className="lp-link"
+              target="_blank"
+              rel="noreferrer"
+              href={desnzUrl}
+            >
+              DESNZ 2025 factors <ArrowUpRight />
+            </a>
+          </article>
         </div>
-        <div className="lp-table">
-          <table>
-            <thead>
-              <tr>
-                <th>Activity</th>
-                <th>Scope</th>
-                <th>Emissions per unit</th>
-                <th>Source</th>
-              </tr>
-            </thead>
-            <tbody>
-              {factors(year).map((row) => (
-                <tr key={row.key}>
-                  <td>{row.label}</td>
-                  <td>{row.scope}</td>
-                  <td>
-                    {row.rate} kg {row.key === "grid" ? "CO₂" : "CO₂e"}/
-                    {row.unit}
-                  </td>
-                  <td>{row.source}</td>
+        <div className="lp-box">
+          <div className="lp-row">
+            <h3>Factor library</h3>
+            <label className="lp-period">
+              {fy(year)} <ChevronDown size={15} />
+              <select
+                aria-label="Factor financial year"
+                value={year}
+                onChange={(e) => setYear(Number(e.target.value))}
+              >
+                {years().map((y) => (
+                  <option key={y} value={y}>
+                    {fy(y)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="lp-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Activity</th>
+                  <th>Scope</th>
+                  <th>Emissions per unit</th>
+                  <th>Source</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {factors(year).map((row) => (
+                  <tr key={row.key}>
+                    <td>{row.label}</td>
+                    <td>{row.scope}</td>
+                    <td>
+                      {row.rate} kg {row.key === "grid" ? "CO₂" : "CO₂e"}/
+                      {row.unit}
+                    </td>
+                    <td>
+                      <a
+                        className="lp-link"
+                        target="_blank"
+                        rel="noreferrer"
+                        href={row.key === "grid" ? ceaUrl : desnzUrl}
+                      >
+                        {row.source}
+                        {row.source.startsWith("UK DESNZ") ? " · UK proxy" : ""}
+                        <ArrowUpRight size={14} />
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="lp-smallprint">
+            The reporting year runs from April through March. An activity is
+            counted in the month of its start date. Totals include drafts and
+            exclude rejected records.
+          </p>
         </div>
-        <p className="lp-smallprint">
-          The reporting year runs from April through March. An activity is
-          counted in the month of its start date. Totals include drafts and
-          exclude rejected records.
-        </p>
-      </div>
-    </section>
+      </section>
+      <Estimate year={year} setYear={setYear} />
+    </>
   );
 }
 function Contact() {
@@ -1033,8 +1081,8 @@ function Contact() {
         {topic === "Verification partnership" && (
           <p>
             Include your verification body, accreditation directory link, sector
-            coverage and engagement regions. We check credentials and
-            independence before listing a provider.
+            coverage and engagement regions. Describe how you assess
+            independence for each engagement.
           </p>
         )}
         <a className="lp-link" href="mailto:info@zerograph.in">
@@ -1178,6 +1226,7 @@ function Footer() {
         <Brand />
         <div className="lp-flex">
           <Link to="/methodology">Methodology</Link>
+          <Link to="/blog">Guides</Link>
           <Link to="/security">Security</Link>
           <Link to="/pricing">Pricing</Link>
           <Link to="/contact">Contact</Link>
@@ -1198,15 +1247,16 @@ function Footer() {
 }
 
 function Home() {
+  const [year, setYear] = useState(demoYear);
   const summaries = useMemo(() => {
     const rows = sample();
     return [summarize(rows, demoYear), summarize(rows, demoYear - 1)];
   }, []);
   return (
     <>
-      <Hero summaries={summaries} />
+      <Hero summaries={summaries} year={year} onYear={setYear} />
       <Process />
-      <Estimate />
+      <Estimate year={year} setYear={setYear} />
       <Scopes />
       <Report summary={summaries[0]} previous={summaries[1]} />
       <Solutions />
@@ -1256,16 +1306,49 @@ export default function Platform() {
             <Access />
           </>
         ) : pathname === "/methodology" ? (
-          <>
-            <Methodology />
-            <Estimate />
-          </>
+          <Methodology />
         ) : pathname === "/contact" ? (
           <Contact />
         ) : (
           <Home />
         )}
         {pathname !== "/contact" && pathname !== "/billing" && <Closing />}
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+// Keep public learning and assurance pages on the same navigation and metadata.
+export function ResourcePage({
+  title,
+  description,
+  children,
+  noIndex = false,
+}: {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+  noIndex?: boolean;
+}) {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return (
+    <div className="lp">
+      <SEO
+        title={title}
+        description={description}
+        url={pathname}
+        noIndex={noIndex}
+      />
+      <a href="#main" className="skip-to-content">
+        Skip to content
+      </a>
+      <Header />
+      <main className="lp-wrap lp-section lp-resource" id="main">
+        {children}
       </main>
       <Footer />
     </div>

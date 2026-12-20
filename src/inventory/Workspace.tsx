@@ -192,12 +192,13 @@ function Plan({ s }: { s: Summary }) {
           </p>
         </div>
         <p>
-          Potential annual saving of {precise(saving / 1000)} tCO₂e for the
-          activity recorded.
+          Modelled saving of {precise(saving / 1000)} tCO₂e for the recorded
+          activities. Actual reductions depend on future activity and emission
+          factors.
         </p>
         <p>
-          Your largest source is {s.categories[0].label.toLowerCase()}. A 10%
-          cut there would save {tonnes(s.categories[0].kg / 10)} tCO₂e.
+          Your largest recorded source is {s.categories[0].label.toLowerCase()}.
+          Adjust its slider to see how a change affects the total.
         </p>
       </aside>
     </div>
@@ -251,6 +252,11 @@ export default function Inventory() {
     navigate("/dashboard");
   };
   function choose(id: string) {
+    if (id === "demo") {
+      close();
+      navigate("/demo");
+      return;
+    }
     try {
       w.select(id);
       home();
@@ -509,6 +515,12 @@ export default function Inventory() {
             )}
           </div>
         </header>
+        {w.demo && (
+          <div className="zg-demo-note">
+            Fictional sample data · Changes stay in this browser.{" "}
+            <Link to="/dashboard">Return to my inventory</Link>
+          </div>
+        )}
         {!w.demo && !s.rows.length && page.path === "/dashboard" && (
           <div className="zg-callout">
             <strong>Your inventory is empty for {fy(w.year)}.</strong>{" "}

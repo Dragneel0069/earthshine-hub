@@ -55,8 +55,8 @@ export class GlobalErrorBoundary extends Component<Props, State> {
               </h1>
               
               <p className="text-muted-foreground mb-6">
-                We apologize for the inconvenience. An unexpected error has occurred. 
-                Our team has been notified and is working to fix the issue.
+                Reload the page to try again. If you were saving a record, check
+                the activity log before entering it again.
               </p>
 
               {import.meta.env.DEV && this.state.error && (
@@ -87,11 +87,11 @@ export class GlobalErrorBoundary extends Component<Props, State> {
                 <p className="text-sm text-muted-foreground">
                   If this problem persists, please contact us at{' '}
                   <a 
-                    href="mailto:support@zerograph.in" 
+                    href="mailto:info@zerograph.in"
                     className="text-primary hover:underline inline-flex items-center gap-1"
                   >
                     <Mail className="h-3 w-3" />
-                    support@zerograph.in
+                    info@zerograph.in
                   </a>
                 </p>
               </div>

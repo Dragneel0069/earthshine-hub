@@ -4,6 +4,8 @@ import {
   ArrowUpRight,
   CalendarDays,
   ChartNoAxesCombined,
+  BookOpen,
+  ArrowLeft,
   ChevronDown,
   Cloud,
   Factory,
@@ -11,7 +13,16 @@ import {
   Zap,
 } from "lucide-react";
 import { Spark } from "./Charts";
-import { format, fy, scopes, tonnes, type Summary } from "./model";
+import {
+  ceaUrl,
+  factors,
+  format,
+  fy,
+  scopes,
+  tonnes,
+  years,
+  type Summary,
+} from "./model";
 
 export const exampleCompany = "Verdant Labs";
 const metrics = [
@@ -121,9 +132,119 @@ function Trend({ summary, metric }: { summary: Summary; metric: number }) {
   );
 }
 
-export function DashboardPreview({ summaries }: { summaries: Summary[] }) {
+// Only chart published years. The calculator can also use a prior year as a proxy.
+const series = years()
+  .reverse()
+  .flatMap((year) => {
+    const grid = factors(year).find((f) => f.key === "grid");
+    return grid?.rate != null && !grid.source.includes("(proxy)")
+      ? [{ year, rate: grid.rate }]
+      : [];
+  });
+
+function GridHistory({
+  onDemo,
+  onYear,
+  year,
+}: {
+  onDemo: () => void;
+  onYear: (year: number) => void;
+  year: number;
+}) {
+  const point =
+    series.find((p) => p.year === year) ?? series[series.length - 1];
+  return (
+    <div className="lp-window" id="overview">
+      <section
+        className="lp-screen lp-reference"
+        aria-label="India grid electricity factors"
+      >
+        <div className="lp-row">
+          <div className="lp-flex">
+            <ChartNoAxesCombined aria-hidden size={22} />
+            <h2>India’s grid electricity factor</h2>
+          </div>
+          <a className="lp-link" href={ceaUrl} target="_blank" rel="noreferrer">
+            CEA database v22 · Annexure I <ArrowUpRight size={16} />
+          </a>
+        </div>
+        <div className="lp-grid-history">
+          <div>
+            <h3>
+              Weighted average by financial year <small>kg CO₂/kWh</small>
+            </h3>
+            <div
+              className="lp-years"
+              role="group"
+              aria-label="Select a published financial year"
+            >
+              {series.map(({ year, rate }) => (
+                <button
+                  key={year}
+                  aria-pressed={point.year === year}
+                  onClick={() => onYear(year)}
+                  aria-label={fy(year) + ", " + format(rate, 3) + " kg CO₂/kWh"}
+                >
+                  <span style={{ height: rate * 100 + "%" }}>
+                    <b>{format(rate, 3)}</b>
+                  </span>
+                  <small>{fy(year).slice(5)}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="lp-grid-detail" aria-live="polite">
+            <div className="lp-flex">
+              <Zap size={16} />
+              Scope 2 · {fy(point.year)}
+            </div>
+            <strong>
+              {format(point.rate, 3)} <small>kg CO₂/kWh</small>
+            </strong>
+            <p>
+              Multiply the kWh on your bill by this rate to estimate CO₂ from
+              purchased grid power.
+            </p>
+            <Link className="lp-link" to="/#estimate">
+              Try your bill <ArrowUpRight size={15} />
+            </Link>
+          </div>
+        </div>
+        <div className="lp-row lp-caption">
+          <span>
+            <BookOpen size={15} />
+            Central Electricity Authority, India · Includes renewables · CO₂
+            only
+          </span>
+          <button className="lp-link" onClick={onDemo}>
+            Preview fictional dashboard <ArrowUpRight size={15} />
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export function DashboardPreview({
+  summaries,
+  year,
+  onYear,
+}: {
+  summaries: Summary[];
+  year: number;
+  onYear: (year: number) => void;
+}) {
   const [period, setPeriod] = useState(0);
   const [metric, setMetric] = useState(0);
+  const [showDemo, setShowDemo] = useState(false);
+  if (!showDemo)
+    return (
+      <GridHistory
+        year={year}
+        onYear={onYear}
+        onDemo={() => setShowDemo(true)}
+      />
+    );
   const s = summaries[period];
   const values = [s.total, ...s.byScope];
   const shares = s.byScope.map((v) => (100 * v) / s.total);
@@ -134,7 +255,7 @@ export function DashboardPreview({ summaries }: { summaries: Summary[] }) {
           <div className="lp-flex">
             <ChartNoAxesCombined aria-hidden size={22} />
             <h2>Emissions overview</h2>
-            <span className="lp-demo">Demo data</span>
+            <span className="lp-demo">Fictional data</span>
           </div>
           <label className="lp-period">
             <CalendarDays size={15} />
@@ -206,6 +327,9 @@ export function DashboardPreview({ summaries }: { summaries: Summary[] }) {
           </div>
         </div>
         <div className="lp-row lp-caption">
+          <button className="lp-link" onClick={() => setShowDemo(false)}>
+            <ArrowLeft size={15} /> Back to CEA data
+          </button>
           <span>{exampleCompany} · Fictional inventory</span>
           <Link to="/demo">
             Open full demo <ArrowUpRight size={15} />

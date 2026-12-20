@@ -10,7 +10,7 @@ const sections = [
     id: "introduction",
     icon: Shield,
     title: "Introduction",
-    content: `Zero Graph ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our carbon tracking and sustainability platform.
+    content: `ZeroGraph ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our carbon tracking and sustainability platform.
 
 Browser workspaces and demo edits are saved in local storage on this browser profile. They are separate from your account and remain on the device after you sign out. Delete a browser workspace from Settings or clear site data to remove it. Signed-in organization records are stored in Supabase.
 
@@ -20,83 +20,36 @@ By accessing or using our services, you agree to this Privacy Policy. If you do 
     id: "data-collection",
     icon: Database,
     title: "Information We Collect",
-    content: `We collect information in several ways:
+    content: `**Account and billing information**
+• Name, email address and company details you provide
+• Organization membership, invitations and permissions
+• Billing references and subscription status. When checkout is available, Razorpay collects payment credentials on its hosted checkout. ZeroGraph does not store card or UPI credentials.
 
-**Personal Information You Provide:**
-• Account registration details (name, email, phone number)
-• Company information (company name, GST number, industry type, location)
-• Organization billing references and subscription status. Razorpay collects payment credentials on its hosted checkout. ZeroGraph does not store card or UPI credentials.
-• Communications with our support team
+**Inventory and reporting information**
+• Facility and activity details, dates, quantities, units and emission factors
+• Notes, supporting files, supplier responses and report versions
+• Review decisions and the history of changes to organization records
 
-**Emissions & Sustainability Data:**
-• Carbon emissions data across Scope 1, 2, and 3
-• Energy consumption records
-• Transportation and logistics data
-• Supply chain emissions information
-
-**Automatically Collected Information:**
-• Device information (browser type, operating system)
-• IP address and approximate location
-• Usage data (pages visited, features used, time spent)
-• Cookies and similar tracking technologies
-
-**Third-Party Sources:**
-• Verification data from carbon credit registries
-• Public company information for B2B services`,
+**Communications and technical information**
+The contact form prepares a draft in your email app. When you send it, the recipient receives your message and the contact details you include. Hosting and authentication services may process network and device information, such as an IP address, when you connect.`,
   },
   {
     id: "data-use",
     icon: UserCheck,
     title: "How We Use Your Information",
-    content: `We use collected information for the following purposes:
+    content: `ZeroGraph uses account information to sign you in, manage invitations, apply organization permissions and display subscription status. Your chosen workspace determines where inventory entries are stored.
 
-**Service Delivery:**
-• Providing carbon tracking and reporting services
-• Generating PDF summaries and CSV exports
-• Managing invitations, organization membership and activity history
+Activity records are used to calculate emissions, create reports and generate the files you export. Evidence and review information help the organization document its decisions and check report versions.
 
-**Platform Improvement:**
-• Analyzing usage patterns to improve user experience
-• Developing new features and services
-• Conducting research on sustainability trends
-
-**Communications:**
-• Sending account notifications and updates
-• Providing customer support
-• Marketing communications (with your consent)
-• Regulatory and compliance notifications
-
-**Legal & Security:**
-• Complying with legal obligations
-• Preventing fraud and unauthorized access
-• Enforcing our terms of service`,
+We may also use information to respond to enquiries, provide account notifications, prevent unauthorized access, enforce the terms of service and comply with applicable law.`,
   },
   {
     id: "cookies",
     icon: Cookie,
-    title: "Cookies & Tracking Technologies",
-    content: `We use cookies and similar technologies to enhance your experience:
+    title: "Cookies & Browser Storage",
+    content: `Your browser can store sign-in session information, workspace selections and local activity records. The web app may cache files that help it load. Third-party sign-in and payment services may use their own cookies or storage when you open them.
 
-**Essential Cookies:**
-Required for basic platform functionality, authentication, and security. These cannot be disabled.
-
-**Analytics Cookies:**
-Help us understand how visitors interact with our platform. We use this data to improve our services.
-
-**Preference Cookies:**
-Remember your settings and preferences for a personalized experience.
-
-**Marketing Cookies:**
-Used to deliver relevant advertisements and measure campaign effectiveness. These are only used with your explicit consent.
-
-**Managing Cookies:**
-You can control cookies through your browser settings. Note that disabling certain cookies may affect platform functionality.
-
-Most browsers allow you to:
-• View cookies stored on your device
-• Delete individual or all cookies
-• Block third-party cookies
-• Block all cookies from specific sites`,
+You can manage cookies and site data in browser settings. Clearing site data can sign you out and permanently remove browser-only records. Download a backup of your local workspace first. Clearing site data does not erase organization records stored online.`,
   },
   {
     id: "data-sharing",
@@ -104,82 +57,65 @@ Most browsers allow you to:
     title: "Information Sharing & Disclosure",
     content: `We may share your information in the following circumstances:
 
-**Service Providers:**
-We work with trusted third-party providers for:
-• Cloud hosting and data storage
-• Subscription payment processing through Razorpay
-• Email and communication services
-• Analytics and monitoring
+**Service Providers**
+Supabase provides authentication and organization storage. Google processes sign-in requests when you choose that option. Razorpay processes payments when you use its checkout. Hosting and email providers may process the information needed to deliver the service.
 
-All service providers are contractually bound to protect your data.
+**Organization access**
+Organization members can see records according to their permissions. See Data Security below for details of invited reviewers and public report checks.
 
-**Carbon Credit Registries:**
-When you purchase carbon credits, we share necessary information with verification bodies like Verra, Gold Standard, and other registries.
-
-**Regulatory Authorities:**
+**Regulatory Authorities**
 We may disclose information to comply with:
 • Legal obligations and court orders
 • Government or regulatory requests
 • Environmental reporting requirements
 
-**Business Transfers:**
+**Business Transfers**
 In the event of a merger, acquisition, or sale, your information may be transferred as part of business assets.
 
-**With Your Consent:**
+**With Your Consent**
 We may share information for other purposes with your explicit consent.`,
   },
   {
     id: "gdpr",
     icon: Lock,
-    title: "GDPR & Your Rights",
-    content: `If you are located in the European Economic Area (EEA), you have specific rights under the GDPR:
+    title: "Your Privacy Rights",
+    content: `Your rights depend on applicable law. Where the EU General Data Protection Regulation (GDPR) applies, these rights may include the following.
 
-**Right to Access:**
+**Right to Access**
 Request a copy of the personal data we hold about you.
 
-**Right to Rectification:**
+**Right to Rectification**
 Request correction of inaccurate or incomplete data.
 
-**Right to Erasure:**
+**Right to Erasure**
 Request deletion of your personal data under certain circumstances.
 
-**Right to Restriction:**
+**Right to Restriction**
 Request limitation of how we process your data.
 
-**Right to Data Portability:**
+**Right to Data Portability**
 Receive your data in a structured, machine-readable format.
 
-**Right to Object:**
+**Right to Object**
 Object to processing based on legitimate interests or for marketing purposes.
 
-**Right to Withdraw Consent:**
+**Right to Withdraw Consent**
 Withdraw consent at any time where processing is based on consent.
 
-**Right to Lodge a Complaint:**
+**Right to Lodge a Complaint**
 File a complaint with a supervisory authority if you believe your rights have been violated.
 
-To exercise any of these rights, contact us at privacy@zerograph.in.`,
+To exercise any of these rights, contact us at info@zerograph.in.`,
   },
   {
     id: "data-retention",
     icon: Clock,
     title: "Data Retention",
-    content: `We retain your information for as long as necessary to:
+    content: `You control browser-only workspaces and downloaded copies. Deleting a browser workspace in Settings removes it from that browser. Keep backups and downloaded files secure and delete copies you no longer need.
 
-**Active Accounts:**
-• Account data: Retained while your account is active
-• Emissions data: Retained for the duration of your subscription plus 7 years for compliance
-• Transaction records: Retained for 7 years as required by law
+Organization records are stored separately. Activity history, previous reports and supporting evidence may remain after a member leaves or an entry changes. Closing an account and removing an organization’s records are separate actions.
 
-**After Account Deletion:**
-• Personal data: Deleted within 30 days of account closure
-• Anonymized analytics: May be retained indefinitely
-• Legal records: Retained as required by applicable laws
-
-**Backup Systems:**
-Data in backup systems is deleted within 90 days of primary deletion.
-
-You may request earlier deletion of your data, subject to legal retention requirements.`,
+You may request access to or deletion of your data, subject to applicable retention requirements. Identify the account and the records involved. Please do not send passwords, invitation codes or sensitive files by email.`,
   },
   {
     id: "security",
@@ -199,39 +135,23 @@ Keep sign-in links and invitation codes private. Sign out on shared devices. Bro
     id: "contact",
     icon: Mail,
     title: "Contact Us",
-    content: `If you have questions about this Privacy Policy or our data practices, please contact us:
-
-**Data Protection Officer:**
-Email: privacy@zerograph.in
-
-**General Inquiries:**
-Email: info@zerograph.in
-Phone: +91 1800-XXX-XXXX
-
-**Mailing Address:**
-Zero Graph Private Limited
-[Address Line 1]
-[City, State, PIN Code]
-India
-
-**Response Time:**
-We aim to respond to all privacy-related inquiries within 48 hours and resolve requests within 30 days as required by applicable laws.`,
+    content: `For privacy questions and requests, contact info@zerograph.in. Include the account email address, the relevant organization and the action you are requesting.`,
   },
 ];
 
 export default function PrivacyPolicy() {
-  const lastUpdated = "January 1, 2026";
+  const lastUpdated = "20 December 2026";
 
   return (
     <div className="min-h-screen bg-background">
-      <SEO title="Privacy Policy" url="/privacy" description="Learn how Zero Graph collects, uses, and protects your data. Our privacy policy covers GDPR compliance and Indian data protection laws." />
+      <SEO title="Privacy Policy" url="/privacy" description="See how ZeroGraph handles browser workspaces, organization records, report checks, payment information and privacy requests." />
       <PublicHeader />
-      
+
       {/* Hero Section */}
       <section className="relative py-16 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
         <div className="container relative">
-          <div 
+          <div
             className="text-center max-w-3xl mx-auto"
           >
             <Badge variant="outline" className="mb-4 border-primary/30 text-primary">
@@ -241,10 +161,10 @@ export default function PrivacyPolicy() {
               Privacy Policy
             </h1>
             <p className="text-xl text-muted-foreground mb-4">
-              Your privacy is important to us. This policy explains how we collect, use, and protect your data.
+              Learn what stays in your browser, who can access organization records and how to make a privacy request.
             </p>
             <p className="text-sm text-muted-foreground">
-              Last updated: {lastUpdated}
+              Updated {lastUpdated}
             </p>
           </div>
         </div>
@@ -342,17 +262,17 @@ export default function PrivacyPolicy() {
 
       {/* Footer CTA */}
       <section className="py-16 container">
-        <div 
+        <div
           className="max-w-3xl mx-auto text-center"
         >
           <p className="text-muted-foreground mb-4">
             Have questions about our privacy practices?
           </p>
-          <Link 
-            to="/consultation" 
+          <Link
+            to="/contact"
             className="text-primary hover:underline font-medium"
           >
-            Contact our Data Protection Officer →
+            Contact ZeroGraph →
           </Link>
         </div>
       </section>

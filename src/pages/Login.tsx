@@ -94,7 +94,7 @@ const Login = () => {
       <SEO 
         title="Login"
         url="/login"
-        description="Sign in to your Zero Graph account to access your organization's emissions dashboard and reports."
+        description="Sign in to your ZeroGraph account to access your organization's emissions dashboard and reports."
       />
       <PublicHeader />
       <main className="container flex items-center justify-center py-16 lg:py-24">

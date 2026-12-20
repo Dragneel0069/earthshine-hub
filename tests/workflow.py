@@ -64,6 +64,10 @@ with sync_playwright() as p:
 
     try:
         page.wait_for_selector("h1", timeout=26000)
+        expect(page.locator(".zg-switch")).to_contain_text("My inventory")
+        expect(page.locator(".zg-figure")).to_have_text("—")
+        page.goto(url + "/demo", wait_until="domcontentloaded")
+        expect(page.locator(".zg-demo-note")).to_contain_text("Fictional sample data")
         expect(page.locator(".zg-figure")).to_contain_text("1,193.9")
         print("render ok")
         page.get_by_label("Chart interval").select_option("q")

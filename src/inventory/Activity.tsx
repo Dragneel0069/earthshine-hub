@@ -12,6 +12,8 @@ import {
 import { toast } from "sonner";
 import {
   calculate,
+  ceaUrl,
+  desnzUrl,
   dateLabel,
   defaultDate,
   factors,
@@ -284,16 +286,25 @@ export function ActivityForm({
               : result === null
                 ? "—"
                 : precise(result)}{" "}
-            <small>kg CO₂e</small>
+            <small>kg {f.key === "grid" ? "CO₂" : "CO₂e"}</small>
           </h2>
           <p>
             {f.rate == null
               ? "Enter a factor to calculate emissions."
-              : `${quantity || "Quantity"} × ${f.rate} kg CO₂e/${f.unit || "unit"}`}
+              : `${quantity || "Quantity"} × ${f.rate} kg ${f.key === "grid" ? "CO₂" : "CO₂e"}/${f.unit || "unit"}`}
           </p>
           <p>
-            {f.source}
-            {f.source.startsWith("UK DESNZ") ? " · UK proxy" : ""}
+            {f.key === "grid" && f.source.startsWith("CEA India v22") ? (
+              <a href={ceaUrl} target="_blank" rel="noreferrer">
+                {f.source} ↗
+              </a>
+            ) : f.key !== "custom" && f.source.startsWith("UK DESNZ 2025") ? (
+              <a href={desnzUrl} target="_blank" rel="noreferrer">
+                {f.source} · UK proxy ↗
+              </a>
+            ) : (
+              f.source
+            )}
           </p>
         </div>
         {error && <p role="alert">{error}</p>}

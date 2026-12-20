@@ -14,10 +14,10 @@ import { useFormSecurity, HoneypotField } from "@/hooks/useFormSecurity";
 import { useRateLimiter } from "@/hooks/useRateLimiter";
 
 const benefits = [
-  "Track emissions across all operations",
+  "Record activities by facility",
   "Export emissions reports in PDF and CSV",
-  "Trace every emission factor",
-  "Model reductions by source",
+  "Review factor sources and units",
+  "Explore reduction scenarios",
 ];
 
 const Signup = () => {
@@ -120,7 +120,7 @@ const Signup = () => {
           {/* Left side - Benefits */}
           <div className="hidden lg:block">
             <h1 className="text-3xl font-bold font-display mb-4">
-              Start your sustainability journey
+              Build your carbon inventory
             </h1>
             <p className="text-muted-foreground text-lg mb-8">
               Bring your activity data and emission factors together in a shared company inventory.

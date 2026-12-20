@@ -139,19 +139,28 @@ export default function Center({ w, s, children }: Props) {
                     : "Browser draft"}
               </span>
             </div>
-            <div className="rp-stats">
-              {stats.map(([label, v]) => (
-                <div key={label}>
-                  <strong>{v}</strong>
-                  <span>{label}</span>
+            {pack.rows.length ? (
+              <>
+                <div className="rp-stats">
+                  {stats.map(([label, v]) => (
+                    <div key={label}>
+                      <strong>{v}</strong>
+                      <span>{label}</span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <p>
-              Coverage follows each facility and source schedule, initially
-              monthly. {a.documents} of {pack.rows.length} activities have
-              supporting files. Proxy share is weighted by emissions.
-            </p>
+                <p>
+                  Coverage follows each facility and source schedule, initially
+                  monthly. {a.documents} of {pack.rows.length} activities have
+                  supporting files. Proxy share is weighted by emissions.
+                </p>
+              </>
+            ) : (
+              <p>
+                There are no activity records for this year. Add records to
+                assess coverage and evidence.
+              </p>
+            )}
             {a.errors.length > 0 && (
               <details>
                 <summary>Review open checks</summary>

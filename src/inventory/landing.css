@@ -861,31 +861,18 @@
   font-weight: 570;
   letter-spacing: 0.06em;
 }
-.lp-paper strong {
+.lp-paper > div + div small {
   display: block;
-  font-size: 24px;
-  letter-spacing: -0.04em;
+  margin-bottom: 10px;
+  color: var(--muted);
 }
-.lp-ribbon {
-  display: flex;
-  gap: 2px;
-  border-radius: 5px;
-  overflow: hidden;
-  height: 9px;
-  margin: 12px 0 18px;
-}
-.lp-ribbon i:first-child {
-  background: #0aab78;
-}
-.lp-ribbon i:nth-child(2) {
-  background: #397fea;
-}
-.lp-ribbon i:last-child {
-  background: #9162df;
-}
-.lp-paper > div + div .lp-row {
+.lp-paper > div + div .lp-flex {
   border-top: 1px solid var(--line);
-  padding-block: 6px;
+  padding-block: 9px;
+  gap: 9px;
+}
+.lp-paper svg {
+  color: var(--green);
 }
 .lp-report .lp-buttons {
   gap: 22px;
@@ -1747,5 +1734,298 @@
   }
   .lp-button:hover {
     transform: none;
+  }
+}
+
+/* Published electricity factors */
+.lp-reference > .lp-row,
+.lp-caption {
+  flex-wrap: wrap;
+}
+.lp-reference .lp-flex,
+.lp-caption > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lp-reference svg,
+.lp-grid-detail {
+  color: var(--green);
+}
+.lp-reference .lp-link,
+.lp-caption .lp-link,
+.lp-table .lp-link,
+.lp-estimate .lp-link {
+  font-size: 13px;
+  margin: 0;
+  text-align: left;
+}
+.lp-grid-history {
+  display: grid;
+  grid-template-columns: 1.75fr 1fr;
+  gap: 24px;
+  margin-top: 18px;
+  padding-top: 19px;
+  border-top: 1px solid var(--line);
+}
+.lp-grid-history > div:first-child {
+  padding: 6px 0;
+}
+.lp-grid-history h3 small {
+  color: var(--muted);
+  margin-left: 6px;
+  font-weight: 480;
+  letter-spacing: 0;
+}
+.lp-years {
+  height: 163px;
+  margin: 5px 0 24px;
+  display: flex;
+  background: repeating-linear-gradient(
+    to top,
+    #e8efeb,
+    #e8efeb 1px,
+    transparent 1px,
+    transparent 25%
+  );
+  border-bottom: 1px solid #cddbd4;
+}
+.lp-years button {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: 1;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.lp-years button span {
+  position: relative;
+  width: min(61%, 54px);
+  background: linear-gradient(#87d4bb, #c3ecdc);
+  border-radius: 6px 6px 0 0;
+}
+.lp-years button b,
+.lp-years button small {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.lp-years button b {
+  bottom: calc(100% + 5px);
+  font-weight: 570;
+}
+.lp-years button small {
+  top: calc(100% + 6px);
+}
+.lp-years button:is([aria-pressed="true"], :hover) span {
+  background: linear-gradient(#00a979, #007953);
+}
+.lp-years button:is([aria-pressed="true"], :hover) :is(small, b) {
+  color: #006345;
+  font-weight: 720;
+}
+.lp-grid-detail {
+  padding: 23px;
+  background: var(--mint);
+  border: 1px solid #cfe6da;
+  border-radius: 14px;
+  font-weight: 585;
+}
+.lp-grid-detail strong {
+  display: block;
+  color: var(--ink);
+  font-size: 36px;
+  letter-spacing: -0.05em;
+  line-height: 1.22;
+  margin-top: 12px;
+}
+.lp-grid-detail small {
+  font-size: 16px;
+  font-weight: 545;
+  letter-spacing: -0.02em;
+}
+.lp-grid-detail p {
+  font-size: 14px;
+  font-weight: 430;
+  margin: 7px 0 12px;
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  .lp-grid-history {
+    gap: 16px;
+    grid-template-columns: 1.5fr 1fr;
+  }
+  .lp-grid-detail {
+    padding: 16px;
+  }
+  .lp-years button b,
+  .lp-years button small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 730px) {
+  .lp-grid-history {
+    grid-template-columns: 100%;
+  }
+  .lp-reference > .lp-row {
+    gap: 8px;
+  }
+  .lp-years {
+    height: 137px;
+  }
+  .lp-grid-detail strong {
+    font-size: 29px;
+  }
+}
+@media (max-width: 470px) {
+  .lp-years button b,
+  .lp-years button small {
+    font-size: clamp(9px, 2.7vw, 11px);
+  }
+  .lp-reference .lp-caption {
+    font-size: 12px;
+  }
+  .lp-reference .lp-caption > span {
+    align-items: flex-start;
+  }
+  .lp-reference .lp-caption > span svg {
+    margin-top: 2px;
+  }
+}
+
+/* Public guides, review checklist and site calculator */
+.lp-resource .lp-center .lp-button,
+.lp-article .lp-button {
+  margin-top: 26px;
+}
+.lp-article {
+  max-width: 735px;
+  margin-inline: auto;
+}
+.lp-article > .lp-link {
+  margin: 0 0 38px;
+}
+.lp-article section,
+.lp-guide-note {
+  margin-top: 40px;
+}
+.lp-resource :is(.lp-box, .lp-article) h2 {
+  font-size: clamp(24px, 2.4vw, 31px);
+  letter-spacing: -0.035em;
+}
+.lp-article section .lp-link {
+  margin-top: 14px;
+}
+.lp-guide-note {
+  background: var(--mint);
+  box-shadow: none;
+}
+.lp-resource form[role="search"] {
+  max-width: 425px;
+  margin: 24px auto 0;
+}
+.lp-guide-grid,
+.lp-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.lp-guide-grid .lp-box {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.lp-guide-grid .lp-box p {
+  margin-bottom: 24px;
+}
+.lp-guide-grid .lp-link {
+  margin-top: auto;
+}
+.lp-review label {
+  display: flex;
+  gap: 15px;
+  padding-block: 22px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.lp-review label span span {
+  display: block;
+  color: var(--muted);
+  margin-top: 6px;
+  font-size: 15px;
+}
+.lp-review input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 3px;
+  accent-color: var(--green);
+}
+.lp-tools {
+  gap: 6%;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: start;
+}
+.lp-tools form fieldset {
+  margin-top: 30px;
+  min-width: 0;
+}
+.lp-tools legend {
+  font-size: 23px;
+  font-weight: 645;
+  letter-spacing: -0.035em;
+  margin-bottom: 12px;
+}
+.lp-tools fieldset > div {
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+.lp-tools form label {
+  font-size: 15px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 155px;
+  gap: 8px;
+}
+.lp-tools form input[type="number"] {
+  padding-right: 12px;
+}
+.lp-tools form :is(.lp-link, p) {
+  font-size: 13px;
+  margin: 5px 0 0;
+}
+.lp-tools output {
+  display: block;
+  color: var(--ink);
+  font-weight: 620;
+  margin-top: 8px;
+}
+.lp-tools form [role="alert"] {
+  color: #aa372f;
+}
+.lp-tools aside {
+  position: sticky;
+  top: 24px;
+  background: var(--mint);
+  overflow-wrap: anywhere;
+}
+.lp-tools aside p {
+  font-size: 15px;
+}
+@media (max-width: 760px) {
+  .lp-guide-grid,
+  .lp-tools {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .lp-tools form label {
+    grid-template-columns: 100%;
+    gap: 0;
+  }
+  .lp-tools aside {
+    position: static;
   }
 }

@@ -36,7 +36,7 @@ const websiteJsonLd = {
 export function SEO({
   title,
   description = "Calculate Scope 1, 2 and 3 emissions, review emission factors and export carbon footprint reports for India's financial year.",
-  keywords = "zerograph, zero graph, carbon accounting India, carbon footprint calculator, emission factors, emissions tracking, sustainability platform, GHG protocol, net zero India, ESG reporting, carbon offset",
+  keywords = "zerograph, zero graph, carbon accounting India, carbon footprint calculator, emission factors, emissions tracking, carbon inventory, CEA grid factors, emissions reporting",
   image = DEFAULT_IMAGE,
   url,
   type = "website",

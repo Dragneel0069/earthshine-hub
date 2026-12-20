@@ -1,4 +1,4 @@
-# Zero Graph Robots.txt
+# ZeroGraph Robots.txt
 # https://zerograph.in/robots.txt
 
 # Allow all crawlers

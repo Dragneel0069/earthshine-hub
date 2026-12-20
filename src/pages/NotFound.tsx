@@ -15,7 +15,7 @@ const NotFound = () => {
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
       <SEO 
         title="Page Not Found"
-        description="The page you're looking for doesn't exist. Return to Zero Graph's homepage to explore our carbon tracking solutions."
+        description="The page you're looking for doesn't exist. Return to ZeroGraph's homepage to explore our carbon tracking solutions."
         noIndex={true}
       />
       
@@ -67,18 +67,18 @@ const NotFound = () => {
         
         {/* Helpful links */}
         <div className="mt-12 pt-8 border-t border-border">
-          <p className="text-sm text-muted-foreground mb-4">Or explore these popular pages:</p>
+          <p className="text-sm text-muted-foreground mb-4">Explore ZeroGraph</p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link to="/calculators" className="text-sm text-primary hover:underline">
               Carbon Calculator
             </Link>
             <span className="text-border">•</span>
-            <Link to="/marketplace" className="text-sm text-primary hover:underline">
-              Carbon Credits
+            <Link to="/verify" className="text-sm text-primary hover:underline">
+              Check a report
             </Link>
             <span className="text-border">•</span>
-            <Link to="/about" className="text-sm text-primary hover:underline">
-              About Us
+            <Link to="/methodology" className="text-sm text-primary hover:underline">
+              Methodology
             </Link>
             <span className="text-border">•</span>
             <Link to="/consultation" className="text-sm text-primary hover:underline">

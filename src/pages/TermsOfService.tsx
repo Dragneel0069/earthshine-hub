@@ -21,9 +21,9 @@ const sections = [
     id: "acceptance",
     icon: FileText,
     title: "1. Acceptance of Terms",
-    content: `By accessing or using Zero Graph's services, website, or any associated applications (collectively, the "Services"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, you may not access or use the Services.
+    content: `By accessing or using ZeroGraph's services, website, or any associated applications (collectively, the "Services"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, you may not access or use the Services.
 
-These Terms constitute a legally binding agreement between you and Zero Graph Private Limited ("Zero Graph," "we," "us," or "our"). We may update these Terms from time to time, and your continued use of the Services constitutes acceptance of any modifications.`
+These Terms constitute a legally binding agreement between you and the operator of ZeroGraph ("ZeroGraph," "we," "us," or "our"). We may update these Terms from time to time, and your continued use of the Services constitutes acceptance of any modifications.`
   },
   {
     id: "services",
@@ -31,11 +31,11 @@ These Terms constitute a legally binding agreement between you and Zero Graph Pr
     title: "2. Description of Services",
     content: `ZeroGraph provides carbon inventory and reporting tools for businesses operating in India. The current release includes these features.
 
-• **Carbon Footprint Calculators**: Tools to measure Scope 1, 2, and 3 emissions
-• **Emissions Dashboard**: Real-time analytics and visualization of carbon data
+• Calculators for Scope 1, 2 and 3 estimates
+• An inventory dashboard based on recorded activities
 • **Organization workspaces** for administrators, editors and viewers
 • **Reporting** with PDF estimates and CSV activity exports
-• **Knowledge Resources**: Educational content and sustainability guidance
+• Reporting guides and links to emission factor sources
 
 We reserve the right to modify, suspend, or discontinue any aspect of our Services at any time without prior notice.`
   },
@@ -43,16 +43,16 @@ We reserve the right to modify, suspend, or discontinue any aspect of our Servic
     id: "accounts",
     icon: Users,
     title: "3. User Accounts",
-    content: `**Account Registration**: To access certain features, you must create an account by providing accurate and complete information. You are responsible for maintaining the confidentiality of your account credentials.
+    content: `**Account Registration** · To access certain features, you must create an account by providing accurate and complete information. You are responsible for maintaining the confidentiality of your account credentials.
 
-**Account Responsibilities**: You agree to:
+**Account Responsibilities** · You agree to:
 • Provide accurate, current, and complete information
 • Update your information to keep it accurate and complete
 • Maintain the security of your password and account
 • Notify us immediately of any unauthorized access
 • Accept responsibility for all activities under your account
 
-**Business Accounts**: If you register on behalf of an organization, you represent that you have authority to bind that organization to these Terms.`
+**Business Accounts** · If you register on behalf of an organization, you represent that you have authority to bind that organization to these Terms.`
   },
   {
     id: "acceptable-use",
@@ -76,59 +76,51 @@ We reserve the right to investigate and take appropriate action against anyone w
     id: "data-accuracy",
     icon: AlertTriangle,
     title: "5. Data Accuracy & Responsibility",
-    content: `**User Data Responsibility**: You are solely responsible for the accuracy, quality, and legality of the emissions data you submit. Zero Graph provides calculation tools based on standard emission factors, but does not verify the underlying activity data you provide.
+    content: `**User Data Responsibility** · You are solely responsible for the accuracy, quality, and legality of the emissions data you submit. ZeroGraph uses published or user-supplied emission factors. You are responsible for checking the activity data, reporting boundary and suitability of each factor.
 
-**No Guarantee**: While we strive for accuracy, we do not guarantee that our calculations or emission factors are error-free. You should independently verify critical calculations, especially for regulatory compliance purposes.
+**No Guarantee** · While we strive for accuracy, we do not guarantee that our calculations or emission factors are error-free. You should independently verify critical calculations, especially for regulatory compliance purposes.
 
-**Third-Party Verification**: For official compliance reporting, we recommend engaging third-party verification services. Our reports are intended as tools to support, not replace, professional verification.`
+**Third-Party Verification** · For official compliance reporting, we recommend engaging third-party verification services. A file integrity check does not certify the accuracy or completeness of the inventory.`
   },
   {
     id: "intellectual-property",
     icon: Scale,
     title: "6. Intellectual Property",
-    content: `**Our Intellectual Property**: All content, features, and functionality of our Services, including but not limited to text, graphics, logos, icons, images, audio clips, digital downloads, data compilations, and software, are the exclusive property of Zero Graph and are protected by copyright, trademark, and other intellectual property laws.
+    content: `**Our Intellectual Property** · ZeroGraph retains its rights in the Services and its original content. Third-party materials, including published emission factors, remain subject to their respective owners’ rights and terms of use.
 
-**Your License to Use**: We grant you a limited, non-exclusive, non-transferable, revocable license to access and use the Services for your internal business purposes, subject to these Terms.
+**Your License to Use** · We grant you a limited, non-exclusive, non-transferable, revocable license to access and use the Services for your internal business purposes, subject to these Terms.
 
-**Your Content**: You retain ownership of emissions data and content you submit. By submitting content, you grant us a non-exclusive license to use, store, and process that data to provide the Services.`
+**Your Content** · You retain ownership of emissions data and content you submit. By submitting content, you grant us a non-exclusive license to use, store, and process that data to provide the Services.`
   },
   {
     id: "payment",
     icon: CreditCard,
     title: "7. Payment Terms",
-    content: `**Subscription Plans**: Certain features require a paid subscription. By subscribing, you agree to pay all applicable fees as described on our pricing page.
+    content: `**Subscription Plans** · Certain features require a paid subscription. By subscribing, you agree to pay all applicable fees as described on our pricing page.
 
-**Billing**: ZeroGraph Business is billed at ₹2,999 per organization each month through Razorpay. One authorization covers up to 12 monthly payments. An organization administrator can turn off renewal in Business billing before the next payment. A new authorization is needed after the final payment. All fees are non-refundable except as required by law.
+**Billing** · Where online checkout is available, ZeroGraph Business is billed at ₹2,999 per organization each month through Razorpay. One authorization covers up to 12 monthly payments. An organization administrator can turn off renewal in Business billing before the next payment. A new authorization is needed after the final payment. All fees are non-refundable except as required by law.
 
-**Price Changes**: We may change our prices at any time. Price changes will take effect at the start of your next billing cycle.
+**Price Changes** · We may change our prices at any time. Price changes will take effect at the start of your next billing cycle.
 
-**Taxes**: You are responsible for paying all applicable taxes. Review the final amount shown by the payment provider before authorizing a subscription.
+**Taxes** · You are responsible for paying all applicable taxes. Review the final amount shown by the payment provider before authorizing a subscription.
 
-**Failed Payments**: If payment fails, we may suspend your access to paid features until payment is received.`
+**Failed Payments** · If payment fails, we may suspend your access to paid features until payment is received.`
   },
   {
     id: "carbon-credits",
     icon: RefreshCw,
     title: "8. Carbon Credits & Offsets",
-    content: `Carbon credit transactions and retirement are unavailable in the current application. The following terms apply only when these services are offered.
-
-**Marketplace Transactions**: When purchasing carbon credits through our marketplace, you are transacting directly with the project developers or authorized sellers. Zero Graph facilitates these transactions but is not the seller of record.
-
-**Verification Standards**: We list only projects verified by recognized standards (VCS, Gold Standard, etc.). However, we do not guarantee project performance or the accuracy of project claims.
-
-**No Investment Advice**: Carbon credits are not investment products. Purchase decisions should be based on your offsetting needs, not investment returns.
-
-**Retirement**: Upon purchase, credits will be retired in your name in the applicable registry. Retirement is final and cannot be reversed.`
+    content: `ZeroGraph calculates gross emissions estimates. It does not sell, transfer or retire carbon credits. A report does not establish an offset purchase, retirement or carbon neutrality.`
   },
   {
     id: "termination",
     icon: Ban,
     title: "9. Termination",
-    content: `**By You**: You may terminate your account at any time by contacting us or using account settings. Upon termination, your right to use the Services will cease immediately.
+    content: `**By You** · You may terminate your account at any time by contacting us. Deleting a browser workspace only removes that local inventory. Upon termination, your right to use the Services will cease immediately.
 
-**By Us**: We may terminate or suspend your account at any time, without prior notice or liability, for any reason, including if you breach these Terms.
+**By Us** · We may terminate or suspend your account at any time, without prior notice or liability, for any reason, including if you breach these Terms.
 
-**Effect of Termination**: Upon termination:
+**Effect of Termination** · Upon termination:
 • Your access to the Services will be revoked
 • Any data you submitted may be deleted after 30 days
 • You remain liable for any outstanding fees
@@ -138,46 +130,36 @@ We reserve the right to investigate and take appropriate action against anyone w
     id: "disclaimers",
     icon: AlertTriangle,
     title: "10. Disclaimers & Limitation of Liability",
-    content: `**As-Is Basis**: THE SERVICES ARE PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED.
+    content: `**As-Is Basis** · THE SERVICES ARE PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED.
 
-**No Warranty**: We do not warrant that the Services will be uninterrupted, error-free, or completely secure. We disclaim all warranties including merchantability, fitness for a particular purpose, and non-infringement.
+**No Warranty** · We do not warrant that the Services will be uninterrupted, error-free, or completely secure. We disclaim all warranties including merchantability, fitness for a particular purpose, and non-infringement.
 
-**Limitation of Liability**: TO THE MAXIMUM EXTENT PERMITTED BY LAW, ZERO GRAPH SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING LOSS OF PROFITS, DATA, OR GOODWILL.
+**Limitation of Liability** · TO THE MAXIMUM EXTENT PERMITTED BY LAW, ZEROGRAPH SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING LOSS OF PROFITS, DATA, OR GOODWILL.
 
-**Maximum Liability**: Our total liability shall not exceed the amount you paid us in the twelve (12) months preceding the claim.`
+**Maximum Liability** · Our total liability shall not exceed the amount you paid us in the twelve (12) months preceding the claim.`
   },
   {
     id: "governing-law",
     icon: Scale,
     title: "11. Governing Law & Disputes",
-    content: `**Governing Law**: These Terms shall be governed by and construed in accordance with the laws of India, without regard to conflict of law principles.
+    content: `**Governing Law** · These Terms shall be governed by and construed in accordance with the laws of India, without regard to conflict of law principles.
 
-**Jurisdiction**: Any disputes arising from these Terms or your use of the Services shall be subject to the exclusive jurisdiction of the courts in Chennai, Tamil Nadu, India.
+**Jurisdiction** · Any disputes arising from these Terms or your use of the Services shall be subject to the exclusive jurisdiction of the courts in Chennai, Tamil Nadu, India.
 
-**Arbitration**: Before initiating any legal proceeding, you agree to attempt to resolve disputes through good-faith negotiation. If unsuccessful after 30 days, disputes may be submitted to binding arbitration under the Arbitration and Conciliation Act, 1996.`
+**Arbitration** · Before initiating any legal proceeding, you agree to attempt to resolve disputes through good-faith negotiation. If unsuccessful after 30 days, disputes may be submitted to binding arbitration under the Arbitration and Conciliation Act, 1996.`
   },
   {
     id: "contact",
     icon: Mail,
     title: "12. Contact Information",
-    content: `If you have any questions about these Terms of Service, please contact us:
-
-**Zero Graph Private Limited**
-Email: legal@zerograph.in
-Phone: +91-9500040005
-Address: Chennai, Tamil Nadu, India
-
-**For Support**: support@zerograph.in
-**For Privacy Concerns**: privacy@zerograph.in
-
-We aim to respond to all inquiries within 2 business days.`
+    content: `For questions about these terms, billing, account closure or privacy, contact info@zerograph.in. Include the account email address and organization name when relevant. Keep passwords and payment details out of your message.`
   }
 ];
 
 const TermsOfService = () => {
   return (
     <>
-      <SEO title="Terms of Service" url="/terms" description="Read Zero Graph's terms of service. Understand your rights and responsibilities when using our carbon tracking platform." />
+      <SEO title="Terms of Service" url="/terms" description="Read ZeroGraph's terms of service. Understand your rights and responsibilities when using our carbon tracking platform." />
       <div className="min-h-screen bg-background">
         <PublicHeader />
         
@@ -195,10 +177,10 @@ const TermsOfService = () => {
                 Terms of Service
               </h1>
               <p className="text-muted-foreground text-lg mb-4">
-                Please read these terms carefully before using Zero Graph's services.
+                Please read these terms carefully before using ZeroGraph's services.
               </p>
               <p className="text-sm text-muted-foreground">
-                Last updated: January 22, 2026
+                Updated 20 December 2026
               </p>
             </div>
           </div>
@@ -239,14 +221,16 @@ const TermsOfService = () => {
                         <div className="rounded-lg bg-accent p-3 flex-shrink-0">
                           <section.icon className="h-5 w-5 text-primary" />
                         </div>
-                        <div className="flex-1">
+                        <div className="min-w-0 flex-1 break-words">
                           <h2 className="text-xl font-semibold text-foreground mb-4">
                             {section.title}
                           </h2>
                           <div className="prose prose-sm max-w-none text-muted-foreground">
                             {section.content.split('\n\n').map((paragraph, i) => (
                               <p key={i} className="mb-3 whitespace-pre-line">
-                                {paragraph}
+                                {paragraph.split("**").map((part, n) =>
+                                  n % 2 ? <strong key={n}>{part}</strong> : part
+                                )}
                               </p>
                             ))}
                           </div>
@@ -272,7 +256,7 @@ const TermsOfService = () => {
                     Privacy Policy
                   </Button>
                 </Link>
-                <Link to="/consultation">
+                <Link to="/contact">
                   <Button className="gap-2">
                     <Mail className="h-4 w-4" />
                     Contact Us
@@ -286,7 +270,7 @@ const TermsOfService = () => {
         {/* Footer */}
         <footer className="border-t border-border py-8 bg-card">
           <div className="container text-center text-sm text-muted-foreground">
-            © 2026 Zero Graph. All rights reserved.
+            © 2026 ZeroGraph. All rights reserved.
           </div>
         </footer>
       </div>

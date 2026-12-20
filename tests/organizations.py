@@ -156,7 +156,8 @@ with sync_playwright() as p:
         assert page.get_by_role("button", name="Add activity").count() == 0
         page.locator(".zg-person").click()
         page.get_by_role("button", name="Sign out").click()
-        expect(page.locator(".zg-switch")).to_contain_text("Demo workspace")
+        expect(page.locator(".zg-switch")).to_contain_text("My inventory")
+        expect(page.locator(".zg-figure")).to_have_text("—")
         assert not errors, errors
         print(
             "PASS mocked auth, account selection, org-scoped totals, draft insert, viewer role, sign out"
