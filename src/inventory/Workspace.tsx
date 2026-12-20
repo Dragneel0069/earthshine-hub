@@ -7,7 +7,7 @@ import {
   Help,
 } from "./Customer";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { ownerProfile } from "./operations";
 import { contactEmail, contactHref } from "@/lib/contact";
 import { workspaceRoute } from "./routes";
 import { WorkspaceLink } from "./WorkspaceLink";
@@ -221,13 +221,9 @@ export default function Inventory() {
   const owner = useQuery({
     queryKey: ["owner-profile", w.user?.id],
     enabled: w.cloud && !!w.user && !w.verificationRequired,
-    retry: 1,
+    retry: false,
     gcTime: 0,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("zg_owner_profile");
-      if (error) throw error;
-      return data;
-    },
+    queryFn: ownerProfile,
   });
   const ownerLink =
     w.cloud && owner.isSuccess && owner.data ? (

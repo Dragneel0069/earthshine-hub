@@ -102,6 +102,9 @@ with sync_playwright() as p:
         ],
     )
 
+    authorized = True
+    owner_requests = []
+
     def handler(route):
         request = route.request
         u = url.urlparse(request.url)
@@ -139,8 +142,15 @@ with sync_playwright() as p:
                 }
             )
         if u.path == "/rest/v1/rpc/zg_owner_profile":
+            if not authorized:
+                return route.fulfill(
+                    body="null",
+                    content_type="application/json",
+                    headers={"access-control-allow-origin": "*"},
+                )
             return reply({"name": "JK Singh", "email": user["email"]})
         if u.path == "/rest/v1/rpc/zg_operations":
+            owner_requests.append(request.post_data_json["op"])
             cmd = request.post_data_json
             op = cmd["op"]
             if op != "load":
@@ -273,6 +283,13 @@ with sync_playwright() as p:
         tab("Activity")
         tab("Overview")
         assert actions == ["ticket", "partner", "suspend", "review"], actions
+        authorized = False
+        before = len(owner_requests)
+        page.goto(base + "/owner")
+        expect(page.get_by_text("Owner access required", exact=True)).to_be_visible()
+        expect(page.locator(".launch-stats")).to_have_count(0)
+        assert len(owner_requests) == before
+        print("PASS public email match alone reveals no operations or metrics")
         page.goto(base + "/dashboard")
         page.locator(".zg-person").click()
         page.get_by_role("button", name="Sign out").click()

@@ -7,11 +7,12 @@ import { useAuth } from "@/hooks/useAuth";
 import {
   call,
   money,
+  ownerProfile,
   dateInIndia,
   type Ticket,
   type Fields,
 } from "./operations";
-import { contactEmail, ownerName } from "@/lib/contact";
+import { ownerName } from "@/lib/contact";
 import "./launch.css";
 
 type Line = Record<string, string | number | boolean>;
@@ -113,13 +114,17 @@ function OfficeView({ id }: { id: string }) {
     call<Office>("zg_operations", { op, params });
   const query = useQuery({
     queryKey: ["owner", id],
-    queryFn: () => command("load"),
+    queryFn: async () => {
+      const profile = await ownerProfile();
+      if (!profile) return null;
+      return { profile, office: await command("load") };
+    },
     retry: false,
     gcTime: 0,
     refetchInterval: 60000,
     networkMode: "always",
   });
-  const data = query.data;
+  const data = query.data?.office;
   async function act(op: string, params: Fields, form?: HTMLFormElement) {
     if (busy) return;
     setBusy(true);
@@ -179,7 +184,8 @@ function OfficeView({ id }: { id: string }) {
   return (
     <>
       <p className="launch-owner">
-        <strong>{ownerName}</strong> · Owner · {contactEmail}
+        <strong>{query.data.profile.name}</strong> · Owner ·{" "}
+        {query.data.profile.email}
       </p>
       <div className="zg-between">
         <nav className="launch-tabs" aria-label="Business operations">

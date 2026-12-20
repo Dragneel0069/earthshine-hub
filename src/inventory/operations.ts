@@ -41,7 +41,12 @@ export type Settings = {
   copies: Archive[];
 };
 export async function call<T>(
-  name: "zg_workspace" | "zg_operations" | "zg_contact" | "zg_count",
+  name:
+    | "zg_workspace"
+    | "zg_operations"
+    | "zg_contact"
+    | "zg_count"
+    | "zg_owner_profile",
   args: Record<string, unknown>,
 ): Promise<T> {
   if (!accountsEnabled) throw Error("Cloud connection required.");
@@ -56,6 +61,9 @@ export async function call<T>(
     );
   return data as T;
 }
+export const ownerProfile = () =>
+  call<{ name: string; email: string } | null>("zg_owner_profile", {});
+
 export const workspaceAction = <T>(
   op: string,
   o: string | null,
