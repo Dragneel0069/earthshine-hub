@@ -29,7 +29,7 @@ Treat these counts as proposed experiment targets. Set pricing after measuring o
 
 | Owner | Release check |
 | --- | --- |
-| Product | Confirm the contact mailbox and email client handoff. The pilot links compose mail only. Verify the account provider and recovery links, remove or gate unreviewed legacy routes, and review the Terms and Privacy wording. |
+| Product | Confirm the contact mailbox and email client handoff. Business subscriptions use Razorpay when a live account is linked. Enterprise enquiries and the billing fallback open email drafts. Verify the account provider and recovery links, remove or gate unreviewed legacy routes, and review the Terms and Privacy wording. |
 | Engineering | Use a dedicated staging Supabase project. Test confirmed signup, organization creation, role change, editor and viewer access, logout and password recovery. Verify database policies block cross-organization reads and writes, including changing a draft's organization. Enforce permitted statuses and recompute or validate totals at the database boundary. |
 | Sustainability lead | Agree consolidation boundaries and fiscal dates. Reconcile every pilot total to bills. Check UK proxies against Indian or supplier-specific data. Review refrigerant GWP basis, location versus market-based electricity, relevant Scope 3 categories and double counting. |
 | Security and operations | Verify backups and restoration on staging, role revocation, audit history, access logging, retention periods, incident contacts, HTTPS, origin controls and a rollback build. Avoid shared browser profiles for company data. |

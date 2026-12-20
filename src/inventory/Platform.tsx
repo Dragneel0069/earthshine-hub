@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowDownToLine,
@@ -52,8 +52,11 @@ import building from "@/assets/green-building-india.jpg";
 import wind from "@/assets/wind-valley.webp";
 import "./landing.css";
 
+const Billing = lazy(() => import("./Billing"));
+
 const pages = {
-  "/pricing": "Pricing and pilot plans",
+  "/billing": "Business subscription",
+  "/pricing": "Pricing and plans",
   "/security": "Account and workspace security",
   "/methodology": "Emissions calculation methodology",
   "/contact": "Request a demo or pilot",
@@ -766,7 +769,7 @@ const plans = [
   {
     name: "Business",
     price: "₹2,999",
-    copy: "Run a guided team pilot.",
+    copy: "Track emissions with your team.",
     items: [
       "Everything in Starter",
       "Shared organization workspace",
@@ -774,8 +777,8 @@ const plans = [
       "Multiple facility labels",
       "PDF and CSV reporting",
     ],
-    action: "Request a business pilot",
-    to: "/contact?plan=Business",
+    action: "View Business plan",
+    to: "/billing",
   },
   {
     name: "Enterprise",
@@ -799,8 +802,8 @@ function Pricing({ full = false }: { full?: boolean }) {
         <div className="lp-kicker">Pricing</div>
         <Heading>Start free. Bring your team when you’re ready.</Heading>
         <p>
-          Paid plans are pilot proposals. We agree on scope and fees before you
-          commit. No online payment is taken.
+          Business is priced per organization and billed monthly. Contact us for
+          a custom Enterprise proposal.
         </p>
       </div>
       <div className="lp-trio lp-plans">
@@ -808,7 +811,7 @@ function Pricing({ full = false }: { full?: boolean }) {
           <article key={plan.name} className="lp-box">
             <div className="lp-row">
               <h3>{plan.name}</h3>
-              {i === 1 && <span>Team pilot</span>}
+              {i === 1 && <span>For teams</span>}
             </div>
             <p>{plan.copy}</p>
             <strong>
@@ -858,8 +861,8 @@ const questions = [
     "Browser workspaces stay on this device. Shared inventories are stored in Supabase with organization access checks. Exported files and browser data remain on your device after sign-out.",
   ],
   [
-    "How do I start a paid pilot?",
-    "Send us the number of sites, the activities you track and your reporting deadline. We’ll agree on the work and pricing with you before the pilot begins.",
+    "How does monthly billing work?",
+    "An organization administrator can review the Business plan and see checkout availability. Each Razorpay authorization covers up to 12 monthly payments of ₹2,999. Cancel renewal in your organization’s billing settings before the next payment. Contact us for Enterprise pricing.",
   ],
 ];
 function FAQ() {
@@ -987,7 +990,7 @@ function Contact() {
   const plan = new URLSearchParams(location.search).get("plan");
   const [topic, setTopic] = useState(
     plan === "Business"
-      ? "Business pilot"
+      ? "Business subscription"
       : plan === "Enterprise"
         ? "Enterprise rollout"
         : "Product demo",
@@ -1042,7 +1045,7 @@ function Contact() {
           >
             {[
               "Product demo",
-              "Business pilot",
+              "Business subscription",
               "Enterprise rollout",
               "General enquiry",
             ].map((t) => (
@@ -1199,13 +1202,16 @@ export default function Platform() {
       <SEO
         title={title || "Carbon accounting for Indian businesses"}
         url={title ? pathname : "/"}
+        noIndex={pathname === "/billing"}
       />
       <a href="#main" className="skip-to-content">
         Skip to content
       </a>
       <Header />
       <main id="main">
-        {pathname === "/pricing" ? (
+        {pathname === "/billing" ? (
+          <Billing />
+        ) : pathname === "/pricing" ? (
           <>
             <Pricing full />
             <FAQ />
@@ -1225,7 +1231,7 @@ export default function Platform() {
         ) : (
           <Home />
         )}
-        {pathname !== "/contact" && <Closing />}
+        {pathname !== "/contact" && pathname !== "/billing" && <Closing />}
       </main>
       <Footer />
     </div>

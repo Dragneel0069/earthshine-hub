@@ -76,6 +76,7 @@ const App = () => (
                       "/",
                       "/platform",
                       "/pricing",
+                      "/billing",
                       "/methodology",
                       "/security",
                       "/contact",

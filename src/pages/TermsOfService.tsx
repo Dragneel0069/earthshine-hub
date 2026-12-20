@@ -98,11 +98,11 @@ We reserve the right to investigate and take appropriate action against anyone w
     title: "7. Payment Terms",
     content: `**Subscription Plans**: Certain features require a paid subscription. By subscribing, you agree to pay all applicable fees as described on our pricing page.
 
-**Billing**: Subscriptions are billed in advance on a monthly or annual basis. All fees are non-refundable except as required by law.
+**Billing**: ZeroGraph Business is billed at ₹2,999 per organization each month through Razorpay. One authorization covers up to 12 monthly payments. An organization administrator can turn off renewal in Business billing before the next payment. A new authorization is needed after the final payment. All fees are non-refundable except as required by law.
 
 **Price Changes**: We may change our prices at any time. Price changes will take effect at the start of your next billing cycle.
 
-**Taxes**: You are responsible for paying all applicable taxes. Prices displayed may not include GST or other taxes, which will be added at checkout.
+**Taxes**: You are responsible for paying all applicable taxes. Review the final amount shown by the payment provider before authorizing a subscription.
 
 **Failed Payments**: If payment fails, we may suspend your access to paid features until payment is received.`
   },

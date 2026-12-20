@@ -222,6 +222,25 @@ export default function Inventory() {
   useEffect(() => {
     setModal(undefined);
   }, [w.id]);
+  useEffect(() => {
+    if (
+      pathname !== "/dashboard" ||
+      !w.cloud ||
+      !w.role ||
+      w.loading ||
+      w.problem
+    )
+      return;
+    try {
+      const key = "zg.billingReturn";
+      const age = Date.now() - Number(sessionStorage.getItem(key));
+      sessionStorage.removeItem(key);
+      if (age >= 0 && age < 30 * 60 * 1000)
+        navigate("/billing", { replace: true });
+    } catch {
+      // The administrator can also open billing directly in Settings.
+    }
+  }, [pathname, w.cloud, w.role, w.loading, w.problem, navigate]);
   const close = () => setModal(undefined);
   const openActivity = (row?: Item) => {
     setItem(row);
@@ -545,6 +564,11 @@ export default function Inventory() {
                     "Sign in to work with your organization's shared inventory. Browser data stays separate."}
                 </p>
                 {w.role && <p>Organization role · {w.role}</p>}
+                {w.cloud && w.role === "admin" && (
+                  <Link to="/billing" className="zg-btn">
+                    Manage Business billing <ArrowRight size={16} />
+                  </Link>
+                )}
                 {account}
                 {w.user && <JoinTeam w={w} done={home} />}
               </section>

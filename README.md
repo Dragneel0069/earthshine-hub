@@ -54,9 +54,19 @@ Sign in using Google or a password followed by the emailed sign-in link. Open th
 
 Viewers can inspect the rows that make up a summary. Export controls cannot prevent copying readable data. New members can be editors or viewers. Only the organization creator receives administrator access. The database preserves organization and author identity, recomputes totals from quantities and rates, records changes in the ledger, and limits application writes to drafts. Emission factors and underlying activity evidence still need review.
 
+## Business subscriptions
+
+The Business card opens `/billing`. An organization administrator can also open it from Settings. The browser never sets a price or confirms payment. The `business-billing` Edge Function verifies the current Auth session and admin role, then uses the Lovable Razorpay connector for checkout and fresh subscription reads. Razorpay manages the monthly mandate. Each authorization covers up to 12 monthly payments of ₹2,999 for one organization. A new authorization is needed after those payments. Cancellation is scheduled for the end of the current billing period.
+
+For an existing deployment with workspace access installed, apply [the billing migration](supabase/migrations/20261219160000_business_billing.sql) in a transaction and deploy `supabase/functions/business-billing` with its configuration from `supabase/config.toml`. The public availability action only reports readiness. All subscription actions authenticate internally. The service-only table records provider references and reservations. It stores no payment credentials.
+
+Use [Lovable Connectors](https://lovable.dev/dashboard?connectors) to add a Razorpay app connection for the live, activated merchant account with Subscriptions enabled. Link it to the project. Keep credentials in the secure connector form. The function expects the connector-managed server variables `LOVABLE_API_KEY`, `RAZORPAY_CONNECTION_KEY` and `RAZORPAY_CONNECTION_KEY_ID`. Test and missing connections keep checkout disabled. Check `/billing` for the sign-in prompt once connected. The first admin checkout reuses or creates the matching monthly plan and generates a Razorpay-hosted authorization link valid for 24 hours. Reopening the link does not create another mandate.
+
+The billing page fetches the provider state on open, on return from checkout and on manual refresh. Paid status requires a matching plan, subscription, positive payment count and a current paid period. Existing workspace access remains governed by organization membership. No existing customer is locked out by this release.
+
 ## Deployment and verification
 
-For an existing organization-schema deployment, apply only [the workspace migration](supabase/migrations/20261219124900_workspace_access.sql) in one transaction before publishing this frontend. It adds private invitations, scoped RPCs and session checks. Check that the Auth redirect allowlist includes the production root, `/dashboard` and `/reset-password`. Verify the email sender and Google OAuth separately. Historical setup migrations include destructive resets. Never replay them on a populated project. If the web release must be reverted, keep the stricter grants in place and pause account onboarding until frontend and database are compatible again.
+For an existing organization-schema deployment, apply [the workspace migration](supabase/migrations/20261219124900_workspace_access.sql) in one transaction before publishing this frontend. It adds private invitations, scoped RPCs and session checks. Check that the Auth redirect allowlist includes the production root, `/dashboard` and `/reset-password`. Verify the email sender and Google OAuth separately. Historical setup migrations include destructive resets. Never replay them on a populated project. If the web release must be reverted, keep the stricter grants in place and pause account onboarding until frontend and database are compatible again.
 
 Run `bash tests/security/run.sh` from the checkout after `npm ci`. The suite requires Docker Compose, Python Playwright, Chromium and curl. It boots fresh PostgreSQL, GoTrue, Mailpit and PostgREST containers, supplies local-only configuration to a production build, and destroys its own containers on exit. It tests account creation, email-link login and recovery, authorization, profile protection, team changes, isolation, deletion history, offline behavior and revocation. Only local fixture mail is sent. Live mail delivery, real Google consent and infrastructure recovery are separate operational checks.
 
@@ -90,8 +100,10 @@ The Node tests cover dates, conversions, aggregate consistency, imports, backup 
 ```sh
 python tests/workflow.py 4173
 python tests/organizations.py 4173
+python tests/billing.py 4173
+python tests/landing.py 4173
 ```
 
-The organization test intercepts outgoing requests and uses synthetic users. It requires a build with Supabase enabled. Dummy settings such as a syntactically valid HTTPS URL under `.invalid` and a placeholder public key suffice for this intercepted test. It does not verify live row-level security.
+The organization and billing tests intercept outgoing requests and use synthetic users. They require a build with Supabase enabled. Dummy settings such as a syntactically valid HTTPS URL under `.invalid` and a placeholder public key suffice for this intercepted test. They do not verify real merchant charges or live row-level security.
 
-The previous dashboard, compliance generator, and marketing prototypes remain in source for reference. Main routes now lead to the inventory. The prior industry calculator is at `/tools/industry`. The old marketplace, knowledge, supplier, integrations and CBAM paths redirect to the platform overview. Browser clients cannot run payment, approval or direct ledger-writing operations. Earlier implementation summaries describe the previous version.
+The previous dashboard, compliance generator, and marketing prototypes remain in source for reference. Main routes now lead to the inventory. The prior industry calculator is at `/tools/industry`. The old marketplace, knowledge, supplier, integrations and CBAM paths redirect to the platform overview. Browser clients cannot write payment records, approve reports or write directly to the ledger. Earlier implementation summaries describe the previous version.

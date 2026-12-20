@@ -25,7 +25,7 @@ By accessing or using our services, you agree to this Privacy Policy. If you do 
 **Personal Information You Provide:**
 • Account registration details (name, email, phone number)
 • Company information (company name, GST number, industry type, location)
-• Payment and billing information
+• Organization billing references and subscription status. Razorpay collects payment credentials on its hosted checkout. ZeroGraph does not store card or UPI credentials.
 • Communications with our support team
 
 **Emissions & Sustainability Data:**
@@ -107,7 +107,7 @@ Most browsers allow you to:
 **Service Providers:**
 We work with trusted third-party providers for:
 • Cloud hosting and data storage
-• Payment processing
+• Subscription payment processing through Razorpay
 • Email and communication services
 • Analytics and monitoring
 
