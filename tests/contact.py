@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         if(e.destination.url.startsWith('mailto:')){e.preventDefault();window.drafts.push(e.destination.url)}
         });""")
     for path in ["/security.txt", "/.well-known/security.txt"]:
-        r = page.request.get(base + path)
+        r = page.goto(base + path, wait_until="domcontentloaded", timeout=55000)
         assert r.ok and r.text().splitlines()[0] == "Contact: mailto:" + mail
         print("PASS", path, r.status, r.text().splitlines()[0])
     for path in ["/", "/terms", "/privacy", "/help", "/billing", "/contact", "/owner"]:
