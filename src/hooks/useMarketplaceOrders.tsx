@@ -19,8 +19,9 @@ export function useMarketplaceOrders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
+  const organizationId = organization?.id;
   const fetchOrders = useCallback(async () => {
-    if (!organization) {
+    if (!organizationId) {
       setOrders([]);
       setCertificates([]);
       setLoading(false);
@@ -38,7 +39,7 @@ export function useMarketplaceOrders() {
           *,
           catalog:credits_catalog(*)
         `)
-        .eq('org_id', organization.id)
+        .eq('org_id', organizationId)
         .order('created_at', { ascending: false });
 
       if (ordersError) throw ordersError;
@@ -47,7 +48,7 @@ export function useMarketplaceOrders() {
       const { data: certificatesData, error: certsError } = await supabase
         .from('retirement_proofs')
         .select('*')
-        .eq('org_id', organization.id)
+        .eq('org_id', organizationId)
         .order('created_at', { ascending: false });
 
       if (certsError) throw certsError;
@@ -66,7 +67,7 @@ export function useMarketplaceOrders() {
     } finally {
       setLoading(false);
     }
-  }, [organization?.id]);
+  }, [organizationId]);
 
   useEffect(() => {
     if (!orgLoading) {

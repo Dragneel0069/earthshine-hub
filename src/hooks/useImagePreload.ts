@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface PreloadOptions {
   priority?: 'high' | 'low' | 'auto';
@@ -13,24 +13,32 @@ export function useImagePreload(src: string, options: PreloadOptions = {}) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
 
+  const callbacks = useRef(options);
+  const priority = options.priority;
   useEffect(() => {
+    callbacks.current = options;
+  }, [options]);
+
+  useEffect(() => {
+    setIsLoaded(false);
+    setHasError(false);
     if (!src) return;
 
     const img = new Image();
     
     // Set fetchpriority for modern browsers
-    if (options.priority) {
-      img.fetchPriority = options.priority;
+    if (priority) {
+      img.fetchPriority = priority;
     }
 
     img.onload = () => {
       setIsLoaded(true);
-      options.onLoad?.();
+      callbacks.current.onLoad?.();
     };
 
     img.onerror = () => {
       setHasError(true);
-      options.onError?.();
+      callbacks.current.onError?.();
     };
 
     img.src = src;
@@ -39,7 +47,7 @@ export function useImagePreload(src: string, options: PreloadOptions = {}) {
       img.onload = null;
       img.onerror = null;
     };
-  }, [src, options.priority]);
+  }, [src, priority]);
 
   return { isLoaded, hasError };
 }
@@ -51,12 +59,17 @@ export function useImagesPreload(sources: string[]) {
   const [loadedCount, setLoadedCount] = useState(0);
   const [errors, setErrors] = useState<string[]>([]);
 
+  // Image URLs can contain commas. Preserve boundaries across inline array renders.
+  const sourceKey = JSON.stringify(sources);
   useEffect(() => {
-    if (!sources.length) return;
+    const paths: string[] = JSON.parse(sourceKey);
+    setLoadedCount(0);
+    setErrors([]);
+    if (!paths.length) return;
 
     const images: HTMLImageElement[] = [];
 
-    sources.forEach((src) => {
+    paths.forEach((src) => {
       const img = new Image();
       
       img.onload = () => {
@@ -77,12 +90,12 @@ export function useImagesPreload(sources: string[]) {
         img.onerror = null;
       });
     };
-  }, [sources.join(',')]);
+  }, [sourceKey]);
 
   return {
     loadedCount,
     totalCount: sources.length,
-    isComplete: loadedCount === sources.length,
+    isComplete: loadedCount + errors.length === sources.length,
     errors,
   };
 }

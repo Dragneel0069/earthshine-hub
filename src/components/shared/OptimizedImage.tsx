@@ -23,12 +23,6 @@ interface OptimizedImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 
 // Default blur placeholder - tiny gray SVG
 const DEFAULT_BLUR = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiNFNUU3RUIiLz48L3N2Zz4=';
 
-// Generate a color-based blur placeholder
-export function generateBlurPlaceholder(color: string = '#e5e7eb'): string {
-  const svg = `<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="${color}"/></svg>`;
-  return `data:image/svg+xml;base64,${btoa(svg)}`;
-}
-
 /**
  * OptimizedImage - Performance-focused image component
  * Features:

@@ -1,32 +1,14 @@
 import {
   useEffect,
   useState,
-  createContext,
-  useContext,
   type ReactNode,
 } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "./useAuth";
-import type { Tables } from "@/integrations/supabase/types";
+import { useAuth } from "@/hooks/useAuth";
 
-type Organization = Pick<Tables<"organizations">, "id" | "name" | "is_active">;
-type OrganizationMember = Tables<"organization_members">;
-interface OrganizationContextType {
-  organization: Organization | null;
-  membership: OrganizationMember | null;
-  organizations: Organization[];
-  selectOrganization: (id: string) => void;
-  loading: boolean;
-  error: boolean;
-  verificationRequired: boolean;
-  hasOrganization: boolean;
-  refetch: () => Promise<void>;
-}
+import { OrganizationContext } from "@/hooks/useOrganization";
 
-const OrganizationContext = createContext<OrganizationContextType | undefined>(
-  undefined,
-);
 export function OrganizationProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   // AccountBoundary remounts this provider on user changes. Only remember
@@ -130,10 +112,4 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
       {children}
     </OrganizationContext.Provider>
   );
-}
-export function useOrganization() {
-  const context = useContext(OrganizationContext);
-  if (!context)
-    throw Error("useOrganization must be used within an OrganizationProvider");
-  return context;
 }

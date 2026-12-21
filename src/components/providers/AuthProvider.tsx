@@ -1,8 +1,6 @@
 import {
   useState,
   useEffect,
-  createContext,
-  useContext,
   ReactNode,
 } from "react";
 import { User, Session } from "@supabase/supabase-js";
@@ -10,22 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
-interface AuthContextType {
-  user: User | null;
-  session: Session | null;
-  loading: boolean;
-  recovery: boolean;
-  signUp: (
-    email: string,
-    password: string,
-    metadata?: { first_name?: string; last_name?: string; company?: string },
-  ) => Promise<{ error: Error | null; confirmEmail?: boolean }>;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signInWithGoogle: () => Promise<{ error: Error | null }>;
-  signOut: () => Promise<boolean>;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext } from "@/hooks/useAuth";
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -177,12 +160,4 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       {children}
     </AuthContext.Provider>
   );
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
 };

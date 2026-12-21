@@ -10,7 +10,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { signupSchema } from "@/lib/validation";
 import { SEO } from "@/components/shared/SEO";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
-import { useFormSecurity, HoneypotField } from "@/hooks/useFormSecurity";
+import { useFormSecurity } from "@/hooks/useFormSecurity";
+import { HoneypotField } from "@/components/shared/HoneypotField";
 import { useRateLimiter } from "@/hooks/useRateLimiter";
 
 const benefits = [

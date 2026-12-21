@@ -103,31 +103,26 @@ export function OnboardingWizard({ open: controlledOpen, onComplete }: Onboardin
     }
   }, [controlledOpen]);
 
+  const userId = user?.id;
   useEffect(() => {
-    if (user) {
-      checkOnboardingStatus();
-    }
-  }, [user]);
+    if (!userId) return;
+    let active = true;
+    async function checkOnboardingStatus(id: string) {
+      const { data, error } = await supabase
+        .from('organization_members')
+        .select('org_id')
+        .eq('user_id', id)
+        .limit(1);
 
-  const checkOnboardingStatus = async () => {
-    if (!user) return;
-    
-    // Check if user has any organizations
-    const { data: memberships } = await supabase
-      .from('organization_members')
-      .select('org_id')
-      .eq('user_id', user.id)
-      .limit(1);
-
-    if (!memberships || memberships.length === 0) {
-      setHasCompletedOnboarding(false);
-      if (controlledOpen === undefined) {
-        setIsOpen(true);
-      }
-    } else {
-      setHasCompletedOnboarding(true);
+      // A failed lookup does not mean that a new organisation is needed.
+      if (!active || error) return;
+      const completed = Boolean(data?.length);
+      setHasCompletedOnboarding(completed);
+      if (controlledOpen === undefined) setIsOpen(!completed);
     }
-  };
+    void checkOnboardingStatus(userId);
+    return () => { active = false; };
+  }, [userId, controlledOpen]);
 
   const handleComplete = async () => {
     if (!user) return;

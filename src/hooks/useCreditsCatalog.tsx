@@ -74,7 +74,14 @@ export function useCreditsCatalog(options: UseCreditsCatalogOptions = {}) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
+  // Recreated filter arrays with the same values must not trigger another fetch.
+  const filterKey = JSON.stringify({
+    projectTypes: options.projectTypes,
+    registries: options.registries,
+    vintages: options.vintages,
+  });
   const fetchListings = useCallback(async () => {
+    const filters: UseCreditsCatalogOptions = JSON.parse(filterKey);
     setLoading(true);
     setError(null);
 
@@ -87,16 +94,16 @@ export function useCreditsCatalog(options: UseCreditsCatalogOptions = {}) {
         .order('quality_score', { ascending: false });
 
       // Apply filters
-      if (options.projectTypes && options.projectTypes.length > 0) {
-        query = query.in('project_type', options.projectTypes);
+      if (filters.projectTypes && filters.projectTypes.length > 0) {
+        query = query.in('project_type', filters.projectTypes);
       }
 
-      if (options.registries && options.registries.length > 0) {
-        query = query.in('registry', options.registries);
+      if (filters.registries && filters.registries.length > 0) {
+        query = query.in('registry', filters.registries);
       }
 
-      if (options.vintages && options.vintages.length > 0) {
-        query = query.in('vintage_year', options.vintages);
+      if (filters.vintages && filters.vintages.length > 0) {
+        query = query.in('vintage_year', filters.vintages);
       }
 
       if (options.minPrice !== undefined) {
@@ -137,9 +144,7 @@ export function useCreditsCatalog(options: UseCreditsCatalogOptions = {}) {
       setLoading(false);
     }
   }, [
-    options.projectTypes?.join(','),
-    options.registries?.join(','),
-    options.vintages?.join(','),
+    filterKey,
     options.minPrice,
     options.maxPrice,
     options.minQualityScore,
