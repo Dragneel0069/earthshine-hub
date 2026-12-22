@@ -4,7 +4,7 @@ import {
   businessBilling,
   allowedCheckout,
 } from "../supabase/functions/business-billing/billing.ts";
-import { handler } from "../supabase/functions/business-billing/handler.ts";
+import { gateway, handler } from "../supabase/functions/business-billing/handler.ts";
 
 const org = "ec8b3b81-e036-4a6c-ae38-c3dc00fe9a35";
 const id = "005d0e94-77e6-4b1b-ac77-291e9a28d6f1";
@@ -148,10 +148,14 @@ test("Mismatched provider data and cross-organization responses fail closed", as
   ])
     assert.equal(allowedCheckout(url), false);
 });
-test("Only the live connector is usable and no billing secrets are exposed", async () => {
+test("Only the live Razorpay credentials are usable and no billing secrets are exposed", async () => {
   for (const mode of ["", "rzp_test_Example", "rzp_live_Example"]) {
     const env = (name) =>
-      name === "RAZORPAY_CONNECTION_KEY_ID" ? mode : "private-fixture";
+      name === "RAZORPAY_KEY_ID"
+        ? mode
+        : name === "RAZORPAY_KEY_SECRET"
+          ? "private-fixture"
+          : undefined;
     const r = await handler(
       new Request("https://example.org", {
         method: "POST",
@@ -165,11 +169,71 @@ test("Only the live connector is usable and no billing secrets are exposed", asy
     });
   }
 });
+test("Billing CORS rejects Lovable origins and accepts configured HTTPS origins", async () => {
+  const env = (name) =>
+    name === "ALLOWED_ORIGINS"
+      ? "https://zerograph.cloud.run, http://insecure.example"
+      : undefined;
+  const blocked = await handler(
+    new Request("https://example.org", {
+      method: "POST",
+      headers: { origin: "https://earthshine-hub.lovable.app" },
+      body: '{"action":"availability"}',
+    }),
+    env,
+  );
+  assert.equal(blocked.status, 403);
+  const insecure = await handler(
+    new Request("https://example.org", {
+      method: "POST",
+      headers: { origin: "http://insecure.example" },
+      body: '{"action":"availability"}',
+    }),
+    env,
+  );
+  assert.equal(insecure.status, 403);
+  const allowed = await handler(
+    new Request("https://example.org", {
+      method: "POST",
+      headers: { origin: "https://zerograph.cloud.run" },
+      body: '{"action":"availability"}',
+    }),
+    env,
+  );
+  assert.equal(allowed.status, 200);
+  assert.equal(
+    allowed.headers.get("Access-Control-Allow-Origin"),
+    "https://zerograph.cloud.run",
+  );
+});
+test("Razorpay gateway calls api.razorpay.com directly with HTTP Basic auth", async () => {
+  const seen = [];
+  const api = gateway(
+    (name) =>
+      ({
+        RAZORPAY_KEY_ID: "rzp_live_Example",
+        RAZORPAY_KEY_SECRET: "secret123",
+      })[name],
+    async (url, init) => {
+      seen.push([url, init]);
+      return Response.json({ items: [] });
+    },
+  );
+  assert.ok(api);
+  await api("/plans?count=100");
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0][0], "https://api.razorpay.com/v1/plans?count=100");
+  assert.equal(
+    seen[0][1].headers.Authorization,
+    "Basic " + btoa("rzp_live_Example:secret123"),
+  );
+});
 test("Client price, unverified identity and non-admin memberships cannot start billing", async () => {
   const env = (name) =>
     ({
       SUPABASE_URL: "https://fixture.invalid",
-      RAZORPAY_CONNECTION_KEY_ID: "rzp_live_Example",
+      RAZORPAY_KEY_ID: "rzp_live_Example",
+      RAZORPAY_KEY_SECRET: "private-fixture",
     })[name] || "private-fixture";
   const calls = [];
   const request = async (url, init) => {

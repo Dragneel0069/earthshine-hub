@@ -22,6 +22,8 @@ const mime = {
   ".txt": "text/plain; charset=utf-8",
 };
 const port = Number(process.env.PORT || 4317);
+const host =
+  process.env.HOST || (process.env.K_SERVICE ? "0.0.0.0" : "127.0.0.1");
 await stat(resolve(base, "index.html"));
 createServer(async (req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -37,10 +39,15 @@ createServer(async (req, res) => {
       res.writeHead(404).end();
       return;
     }
+    const immutable = path.startsWith("/assets/");
     res.writeHead(200, {
       "Content-Type": mime[extname(file)] || "application/octet-stream",
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "no-cache",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Cache-Control": immutable
+        ? "public, max-age=31536000, immutable"
+        : "no-cache",
     });
     if (req.method === "HEAD") res.end();
     else
@@ -50,6 +57,6 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end();
   }
-}).listen(port, "127.0.0.1", () =>
-  console.log("ZeroGraph is available at http://127.0.0.1:" + port),
+}).listen(port, host, () =>
+  console.log(`ZeroGraph is available at http://${host}:${port}`),
 );

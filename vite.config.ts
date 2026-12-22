@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 
 // Self-host the OCR engine, worker and recognition data. Bills stay on the device.
@@ -13,7 +12,7 @@ const vision: Record<string, string> = {
     "node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz",
 };
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig(() => ({
   optimizeDeps: { entries: ["index.html"] },
   server: {
     host: "::",
@@ -45,7 +44,6 @@ export default defineConfig(({ mode }) => ({
         });
       },
     } satisfies Plugin,
-    mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.png"],

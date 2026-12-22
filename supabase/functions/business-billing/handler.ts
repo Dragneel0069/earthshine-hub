@@ -70,41 +70,55 @@ function database(url: string, serviceKey: string, request: Requester): Store {
 }
 
 export function gateway(env: Env, request: Requester): Gateway | null {
-  const id = env("RAZORPAY_CONNECTION_KEY_ID");
-  const key = env("RAZORPAY_CONNECTION_KEY");
-  const app = env("LOVABLE_API_KEY");
+  const id = env("RAZORPAY_KEY_ID");
+  const secret = env("RAZORPAY_KEY_SECRET");
   // Do not let a sandbox/test connection take visitors into a simulated sale.
-  if (!app || !key || !id || !/^rzp_live_[a-zA-Z0-9]+$/.test(id)) return null;
+  if (!id || !secret || !/^rzp_live_[a-zA-Z0-9]+$/.test(id)) return null;
+  const auth = "Basic " + btoa(id + ":" + secret);
   return async (path, body) => {
-    const response = await request(
-      "https://connector-gateway.lovable.dev/razorpay" + path,
-      {
-        method: body ? "POST" : "GET",
-        redirect: "error",
-        signal: AbortSignal.timeout(12000),
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + app,
-          "X-Connection-Api-Key": key,
-        },
-        body: body ? JSON.stringify(body) : undefined,
+    const response = await request("https://api.razorpay.com/v1" + path, {
+      method: body ? "POST" : "GET",
+      redirect: "error",
+      signal: AbortSignal.timeout(12000),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: auth,
       },
-    );
+      body: body ? JSON.stringify(body) : undefined,
+    });
     if (!response.ok) throw Error("Provider unavailable");
     return response.json();
   };
 }
 
-const origins = new Set([
-  "https://zerograph.in",
-  "https://www.zerograph.in",
-  "https://earthshine-hub.lovable.app",
-]);
+const defaultOrigins = ["https://zerograph.in", "https://www.zerograph.in"];
+
+function allowedOrigins(env: Env): Set<string> {
+  const set = new Set(defaultOrigins);
+  const extra = env("ALLOWED_ORIGINS");
+  if (extra) {
+    for (const raw of extra.split(",")) {
+      const value = raw.trim();
+      if (!value) continue;
+      try {
+        const parsed = new URL(value);
+        if (parsed.protocol === "https:" && parsed.origin === value) {
+          set.add(value);
+        }
+      } catch {
+        // Ignore malformed origins
+      }
+    }
+  }
+  return set;
+}
+
 export async function handler(
   req: Request,
   env: Env,
   request: Requester = fetch,
 ) {
+  const origins = allowedOrigins(env);
   const origin = req.headers.get("origin");
   const headers = {
     "Access-Control-Allow-Origin":

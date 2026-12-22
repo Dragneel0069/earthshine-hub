@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-request-timestamp, x-request-nonce, x-request-signature",
+  "Access-Control-Expose-Headers": "X-RAG-Sources, X-RateLimit-Remaining",
 };
 
 // ============================================
@@ -328,12 +329,13 @@ serve(async (req) => {
     const { query, conversationId, messages } = validation.data;
     const sanitizedQuery = sanitize(query);
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
+    const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
-    if (!LOVABLE_API_KEY) {
-      console.error("LOVABLE_API_KEY is not configured");
+    if (!GEMINI_API_KEY) {
+      console.error("GEMINI_API_KEY is not configured");
       throw new Error("Service configuration error");
     }
 
@@ -398,7 +400,7 @@ serve(async (req) => {
       }
     }
 
-    // Step 3: Generate response using Lovable AI with context
+    // Step 3: Generate response using Google Gemini API (OpenAI-compatible SSE endpoint)
     const systemPrompt = `You are the Zero Graph Carbon Knowledge Agent - an AI expert specializing in carbon markets, sustainability regulations, and climate action for Indian businesses.
 
 ## YOUR EXPERTISE AREAS:
@@ -433,18 +435,21 @@ ${context}`;
       { role: "user", content: sanitizedQuery },
     ];
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: chatMessages,
-        stream: true,
-      }),
-    });
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${GEMINI_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: GEMINI_MODEL,
+          messages: chatMessages,
+          stream: true,
+        }),
+      }
+    );
 
     if (!response.ok) {
       if (response.status === 429) {
@@ -460,8 +465,8 @@ ${context}`;
         );
       }
       const errorText = await response.text();
-      console.error("AI gateway error:", response.status, errorText);
-      throw new Error(`AI gateway error: ${response.status}`);
+      console.error("Gemini API error:", response.status, errorText);
+      throw new Error(`Gemini API error: ${response.status}`);
     }
 
     const responseHeaders = {

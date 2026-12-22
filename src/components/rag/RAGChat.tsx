@@ -114,6 +114,7 @@ export function RAGChat({ conversationId }: RAGChatProps) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "",
             Authorization: `Bearer ${currentSession?.access_token || ""}`,
             ...getSignedHeaders(signedRequest),
           },

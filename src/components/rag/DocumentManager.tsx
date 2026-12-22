@@ -62,6 +62,7 @@ export function DocumentManager({ documents, onDocumentsChange, isLoading }: Doc
       
       // Sign the request to prevent replay attacks
       const signedRequest = await signRequest(payload);
+      const { data: { session } } = await supabase.auth.getSession();
       
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rag-embed`,
@@ -69,7 +70,8 @@ export function DocumentManager({ documents, onDocumentsChange, isLoading }: Doc
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "",
+            Authorization: `Bearer ${session?.access_token || ""}`,
             ...getSignedHeaders(signedRequest),
           },
           body: JSON.stringify(payload),
@@ -221,19 +223,25 @@ export function DocumentManager({ documents, onDocumentsChange, isLoading }: Doc
       
       // Sign the request to prevent replay attacks
       const signedRequest = await signRequest(payload);
+      const { data: { session } } = await supabase.auth.getSession();
       
-      await fetch(
+      const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rag-embed`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "",
+            Authorization: `Bearer ${session?.access_token || ""}`,
             ...getSignedHeaders(signedRequest),
           },
           body: JSON.stringify(payload),
         }
       );
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || `Reprocessing failed: ${response.status}`);
+      }
       toast.success("Document reprocessed successfully");
     } catch (error) {
       toast.error("Failed to reprocess document");
