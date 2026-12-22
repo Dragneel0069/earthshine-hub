@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-request-timestamp, x-request-nonce, x-request-signature",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version, x-request-timestamp, x-request-nonce, x-request-signature",
 };
 
 // ============================================
@@ -28,7 +28,7 @@ async function authenticateUser(req: Request): Promise<{ userId: string | null; 
   const { data, error } = await supabase.auth.getUser(token);
 
   if (error || !data?.user) {
-    console.warn("JWT validation failed:", error?.message);
+    console.warn("JWT validation failed");
     return { userId: null, isAdmin: false, error: "Invalid or expired token" };
   }
 
@@ -88,7 +88,7 @@ async function verifyRequestSignature(
   }
 
   if (usedNonces.has(nonce)) {
-    console.warn(`Nonce reuse detected: ${nonce}`);
+    console.warn("Nonce reuse detected");
     return { valid: false, error: "Duplicate request detected" };
   }
 
@@ -300,8 +300,6 @@ serve(async (req) => {
       );
     }
 
-    console.log("Authenticated admin user:", authResult.userId);
-
     // ============================================
     // SECURITY: Rate Limiting Check
     // ============================================
@@ -309,7 +307,7 @@ serve(async (req) => {
     
     const ipRateLimit = checkRateLimit(`ip:${clientIP}`, MAX_REQUESTS_PER_WINDOW);
     if (!ipRateLimit.allowed) {
-      console.warn(`Rate limit exceeded for IP: ${clientIP}`);
+      console.warn("Rate limit exceeded for IP");
       return new Response(
         JSON.stringify({ 
           error: "Too many requests. Please try again later.",
@@ -329,7 +327,7 @@ serve(async (req) => {
     
     const userRateLimit = checkRateLimit(`user:${authResult.userId}`, MAX_REQUESTS_PER_USER);
     if (!userRateLimit.allowed) {
-      console.warn(`Rate limit exceeded for user: ${authResult.userId}`);
+      console.warn("Rate limit exceeded for user");
       return new Response(
         JSON.stringify({ 
           error: "Too many requests. Please try again later.",
@@ -391,8 +389,6 @@ serve(async (req) => {
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    console.log("Processing document:", title, "Content length:", content.length);
-
     let docId = documentId;
     if (!docId) {
       const { data: doc, error: docError } = await supabase
@@ -407,11 +403,10 @@ serve(async (req) => {
         .single();
 
       if (docError) {
-        console.error("Error creating document:", docError);
+        console.error("Error creating document");
         throw docError;
       }
       docId = doc.id;
-      console.log("Created document:", docId);
     }
 
     const chunks = chunkText(content);
@@ -430,7 +425,7 @@ serve(async (req) => {
       .insert(chunksToInsert);
 
     if (chunkError) {
-      console.error("Error inserting chunks:", chunkError);
+      console.error("Error inserting chunks");
       throw chunkError;
     }
 
@@ -450,8 +445,8 @@ serve(async (req) => {
         } 
       }
     );
-  } catch (error) {
-    console.error("Error in rag-embed function:", error);
+  } catch {
+    console.error("Error in rag-embed function");
     return new Response(
       JSON.stringify({ error: "An unexpected error occurred. Please try again." }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

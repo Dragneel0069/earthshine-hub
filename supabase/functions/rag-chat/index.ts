@@ -1,9 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { readChatProvider, streamChat } from "./provider.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-request-timestamp, x-request-nonce, x-request-signature",
+  "Access-Control-Expose-Headers": "X-RAG-Sources, X-RateLimit-Remaining",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version, x-request-timestamp, x-request-nonce, x-request-signature",
 };
 
 // ============================================
@@ -27,7 +29,7 @@ async function authenticateUser(req: Request): Promise<{ userId: string | null; 
   const { data, error } = await supabase.auth.getUser(token);
 
   if (error || !data?.user) {
-    console.warn("JWT validation failed:", error?.message);
+    console.warn("JWT validation failed");
     return { userId: null, error: "Invalid or expired token" };
   }
 
@@ -78,7 +80,7 @@ async function verifyRequestSignature(
   }
 
   if (usedNonces.has(nonce)) {
-    console.warn(`Nonce reuse detected: ${nonce}`);
+    console.warn("Nonce reuse detected");
     return { valid: false, error: "Duplicate request detected" };
   }
 
@@ -245,8 +247,6 @@ serve(async (req) => {
     }
     
     const userId = authResult.userId;
-    console.log("Authenticated user:", userId);
-
     // ============================================
     // SECURITY: Rate Limiting Check
     // ============================================
@@ -254,7 +254,7 @@ serve(async (req) => {
     
     const ipRateLimit = checkRateLimit(`ip:${clientIP}`, MAX_REQUESTS_PER_WINDOW);
     if (!ipRateLimit.allowed) {
-      console.warn(`Rate limit exceeded for IP: ${clientIP}`);
+      console.warn("Rate limit exceeded for IP");
       return new Response(
         JSON.stringify({ 
           error: "Too many requests. Please try again later.",
@@ -275,7 +275,7 @@ serve(async (req) => {
     
     const userRateLimit = checkRateLimit(`user:${userId}`, MAX_REQUESTS_PER_USER);
     if (!userRateLimit.allowed) {
-      console.warn(`Rate limit exceeded for user: ${userId}`);
+      console.warn("Rate limit exceeded for user");
       return new Response(
         JSON.stringify({ 
           error: "Too many requests. Please try again later.",
@@ -328,18 +328,18 @@ serve(async (req) => {
     const { query, conversationId, messages } = validation.data;
     const sanitizedQuery = sanitize(query);
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    const provider = readChatProvider((name) => Deno.env.get(name));
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
-    if (!LOVABLE_API_KEY) {
-      console.error("LOVABLE_API_KEY is not configured");
-      throw new Error("Service configuration error");
+    if (!provider || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+      return new Response(
+        JSON.stringify({ error: "Knowledge assistant unavailable." }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
-    const supabase = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY!);
-
-    console.log("RAG chat query received, length:", sanitizedQuery.length);
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
     // Step 1: Search for relevant chunks using full-text search
     const { data: searchResults, error: searchError } = await supabase.rpc(
@@ -351,7 +351,7 @@ serve(async (req) => {
     );
 
     if (searchError) {
-      console.error("Search error:", searchError);
+      console.error("Search error");
     }
 
     console.log(`Found ${searchResults?.length || 0} relevant chunks`);
@@ -398,7 +398,7 @@ serve(async (req) => {
       }
     }
 
-    // Step 3: Generate response using Lovable AI with context
+    // Step 3: Generate a response using the configured provider
     const systemPrompt = `You are the Zero Graph Carbon Knowledge Agent - an AI expert specializing in carbon markets, sustainability regulations, and climate action for Indian businesses.
 
 ## YOUR EXPERTISE AREAS:
@@ -433,47 +433,30 @@ ${context}`;
       { role: "user", content: sanitizedQuery },
     ];
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: chatMessages,
-        stream: true,
-      }),
-    });
-
-    if (!response.ok) {
-      if (response.status === 429) {
-        return new Response(
-          JSON.stringify({ error: "Rate limit exceeded. Please try again later." }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      if (response.status === 402) {
-        return new Response(
-          JSON.stringify({ error: "AI usage limit reached. Please add credits." }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      const errorText = await response.text();
-      console.error("AI gateway error:", response.status, errorText);
-      throw new Error(`AI gateway error: ${response.status}`);
+    const result = await streamChat(provider, chatMessages, req.signal);
+    if ("status" in result) {
+      const error = result.status === 429
+        ? "Rate limit exceeded. Please try again later."
+        : "Knowledge assistant unavailable.";
+      return new Response(
+        JSON.stringify({ error }),
+        { status: result.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     const responseHeaders = {
       ...corsHeaders,
       "Content-Type": "text/event-stream",
-      "X-RAG-Sources": JSON.stringify(sources),
+      // Keep the header ASCII-safe while preserving localized titles and excerpts.
+      "X-RAG-Sources": JSON.stringify(sources).replace(/[^\x20-\x7e]/g, (ch) =>
+        "\\u" + ch.charCodeAt(0).toString(16).padStart(4, "0")
+      ),
       "X-RateLimit-Remaining": String(ipRateLimit.remaining),
     };
 
-    return new Response(response.body, { headers: responseHeaders });
-  } catch (error) {
-    console.error("Error in rag-chat function:", error);
+    return new Response(result.stream, { headers: responseHeaders });
+  } catch {
+    console.error("Error in rag-chat function");
     return new Response(
       JSON.stringify({ error: "An unexpected error occurred. Please try again." }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

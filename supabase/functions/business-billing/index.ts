@@ -1,5 +1,3 @@
-import { handler } from "./handler.ts";
+import { createBillingHandler } from "./handler.ts";
 
-Deno.serve((req: Request) =>
-  handler(req, (name: string) => Deno.env.get(name)),
-);
+Deno.serve(createBillingHandler((name: string) => Deno.env.get(name)));

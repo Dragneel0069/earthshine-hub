@@ -310,7 +310,7 @@ Headers to Add:
 
 **CSP Header (Content-Security-Policy):**
 ```
-default-src 'self'; script-src 'self' 'unsafe-inline' https://ai.gateway.lovable.dev https://*.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://ai.gateway.lovable.dev; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
+default-src 'self'; script-src 'self' 'unsafe-inline' https://*.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
 ```
 
 ### 3. Cloudflare Workers for Advanced Security
@@ -337,11 +337,11 @@ export default {
     // CSP
     newResponse.headers.set('Content-Security-Policy', 
       "default-src 'self'; " +
-      "script-src 'self' 'unsafe-inline' https://ai.gateway.lovable.dev https://*.supabase.co; " +
+      "script-src 'self' 'unsafe-inline' https://*.supabase.co; " +
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
       "font-src 'self' https://fonts.gstatic.com data:; " +
       "img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com; " +
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://ai.gateway.lovable.dev; " +
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co; " +
       "frame-ancestors 'none'; " +
       "form-action 'self'; " +
       "base-uri 'self'; " +
