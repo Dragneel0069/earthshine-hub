@@ -8,6 +8,13 @@
       "when": 1797833643367,
       "tag": "0000_dashboard_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797935940687,
+      "tag": "0001_restrict_rag_reads_to_platform_admins",
+      "breakpoints": true
     }
   ]
 }
