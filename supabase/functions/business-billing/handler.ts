@@ -69,23 +69,23 @@ function database(url: string, serviceKey: string, request: Requester): Store {
   };
 }
 
-export function gateway(env: Env, request: Requester): Gateway | null {
-  const id = env("RAZORPAY_CONNECTION_KEY_ID");
-  const key = env("RAZORPAY_CONNECTION_KEY");
-  const app = env("LOVABLE_API_KEY");
-  // Do not let a sandbox/test connection take visitors into a simulated sale.
-  if (!app || !key || !id || !/^rzp_live_[a-zA-Z0-9]+$/.test(id)) return null;
+function gateway(env: Env, request: Requester): Gateway | null {
+  const id = env("RAZORPAY_KEY_ID")?.trim();
+  const secret = env("RAZORPAY_KEY_SECRET")?.trim();
+  // A test mandate must never grant production access.
+  if (!id || !/^rzp_live_[a-zA-Z0-9]+$/.test(id) || !secret || !/^[!-~]+$/.test(secret))
+    return null;
+  const authorization = "Basic " + btoa(id + ":" + secret);
   return async (path, body) => {
     const response = await request(
-      "https://connector-gateway.lovable.dev/razorpay" + path,
+      "https://api.razorpay.com/v1" + path,
       {
         method: body ? "POST" : "GET",
         redirect: "error",
         signal: AbortSignal.timeout(12000),
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Bearer " + app,
-          "X-Connection-Api-Key": key,
+          Authorization: authorization,
         },
         body: body ? JSON.stringify(body) : undefined,
       },
@@ -95,16 +95,62 @@ export function gateway(env: Env, request: Requester): Gateway | null {
   };
 }
 
-const origins = new Set([
+const defaultOrigins = [
   "https://zerograph.in",
   "https://www.zerograph.in",
-  "https://earthshine-hub.lovable.app",
-]);
-export async function handler(
-  req: Request,
-  env: Env,
-  request: Requester = fetch,
+];
+
+function allowedOrigins(env: Env): Set<string> {
+  const set = new Set(defaultOrigins);
+  const extra = env("ALLOWED_ORIGINS");
+  if (extra) {
+    for (const raw of extra.split(",")) {
+      const trimmed = raw.trim();
+      if (!trimmed) continue;
+      try {
+        const parsed = new URL(trimmed);
+        if (
+          parsed.protocol === "https:" ||
+          (parsed.protocol === "http:" &&
+            (parsed.hostname === "localhost" ||
+              parsed.hostname === "127.0.0.1"))
+        ) {
+          set.add(parsed.origin);
+        }
+      } catch {
+        // Ignore malformed entries in ALLOWED_ORIGINS.
+      }
+    }
+  }
+  return set;
+}
+
+export function createBillingHandler(env: Env, request: Requester = fetch) {
+  const api = gateway(env, request);
+  // Share a read-only check within one warm function instance. Only cache the
+  // result, never the merchant's list of plans. Also bound retries on outage.
+  let probe: Promise<void> | undefined;
+  let expires = 0;
+  async function ready() {
+    if (!api || !env("SUPABASE_URL") || !env("SUPABASE_ANON_KEY") ||
+        !env("SUPABASE_SERVICE_ROLE_KEY")) return false;
+    if (!probe || Date.now() >= expires) {
+      expires = Date.now() + 30_000;
+      probe = api("/plans?count=1").then((plans) => {
+        if (!Array.isArray(plans.items)) throw Error("Invalid plan response");
+      });
+    }
+    await probe;
+    return true;
+  }
+  return (req: Request) => handler(req, env, request, api, ready);
+}
+
+async function handler(
+  req: Request, env: Env, request: Requester,
+  api: Gateway | null, ready: () => Promise<boolean>,
 ) {
+  const origins = allowedOrigins(env);
   const origin = req.headers.get("origin");
   const headers = {
     "Access-Control-Allow-Origin":
@@ -127,8 +173,8 @@ export async function handler(
     if (!body || typeof body !== "object" || Array.isArray(body))
       return send({ error: "request" }, 400);
     const { action, org, reference, cadence } = body;
-    const api = gateway(env, request);
-    if (action === "availability") return send({ ready: !!api, version: 2 });
+    if (action === "availability")
+      return send({ ready: await ready(), version: 2 });
     if (
       !["checkout", "status", "cancel"].includes(action) ||
       (cadence !== undefined &&

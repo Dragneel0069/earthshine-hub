@@ -124,11 +124,11 @@ export function RAGChat({ conversationId }: RAGChatProps) {
       if (!response.ok) {
         if (response.status === 429) {
           toast.error("Rate limit exceeded. Please try again in a moment.");
-          throw new Error("Rate limit exceeded");
+          return;
         }
-        if (response.status === 402) {
-          toast.error("AI usage limit reached. Please add credits.");
-          throw new Error("Payment required");
+        if (response.status === 503 || response.status === 502) {
+          toast.error("The knowledge assistant is currently unavailable.");
+          return;
         }
         throw new Error(`Request failed: ${response.status}`);
       }
