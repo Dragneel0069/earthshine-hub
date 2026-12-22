@@ -12,6 +12,8 @@ import {
   checkPDF,
   jsonFile,
   lookup,
+  reportIdHint,
+  reportIdPattern,
   report,
   retrieve,
   type Exchange,
@@ -53,10 +55,13 @@ export default function Guest({ inbox = false }: { inbox?: boolean }) {
 function Verify({ id }: { id?: string }) {
   const go = useNavigate(),
     [code, set] = useState(id || "");
+  const [invalid, setInvalid] = useState(false);
+  const current = !!id && code === id;
   const q = useQuery({
     queryKey: ["verify", id],
     queryFn: () => lookup(id!),
-    enabled: !!id,
+    enabled: current && reportIdPattern.test(id),
+    networkMode: "always",
     retry: false,
     staleTime: 0,
     refetchInterval: 60000,
@@ -72,20 +77,28 @@ function Verify({ id }: { id?: string }) {
           className="rp-row"
           onSubmit={(e) => {
             e.preventDefault();
-            const next = code
-              .trim()
-              .replace(/^https:\/\/zerograph\.in\/verify\//, "");
-            if (next === id) q.refetch();
-            else go("/verify/" + encodeURIComponent(next));
+            const value = code.trim();
+            const link = /^https:\/\/zerograph\.in\/verify\/([^/?#]+)\/?(?:[?#].*)?$/i.exec(value);
+            const next = (link?.[1] ?? value).toLowerCase();
+            if (!reportIdPattern.test(next)) {
+              setInvalid(true);
+              return;
+            }
+            set(next);
+            if (next === id) void q.refetch();
+            else go("/verify/" + next);
           }}
         >
           <label className="zg-label">
             Report ID
             <input
               value={code}
-              onChange={(e) => set(e.target.value)}
+              onChange={(e) => {
+                set(e.target.value);
+                setInvalid(false);
+              }}
               required
-              maxLength={90}
+              maxLength={512}
               placeholder="Enter the ID printed on the cover"
             />
           </label>
@@ -93,18 +106,24 @@ function Verify({ id }: { id?: string }) {
             Check registry
           </button>
         </form>
-        {q.isFetching ? (
-          <p>Checking current status…</p>
-        ) : q.error ? (
+        {invalid || (current && !reportIdPattern.test(id)) ? (
+          <p role="alert">{reportIdHint}</p>
+        ) : current && q.isFetching ? (
+          <p role="status">Checking current status…</p>
+        ) : current && q.error ? (
           <p role="alert">{q.error.message}</p>
         ) : null}
       </section>
-      {!!q.data && !q.isError && <Result record={q.data} />}
+      {current && q.data && !q.isError && (
+        <div hidden={q.isFetching}>
+          <Result key={q.data.sha256} record={q.data} />
+        </div>
+      )}
       <p>
         Only issued versions appear here. Drafts and samples have no registry
-        entry. This check establishes file integrity and issuer status.
-        Independent assurance of the underlying inventory requires a separate
-        signed opinion.
+        entry. The registry shows the version’s status. Select the original
+        PDF to check file integrity. Independent assurance of the underlying
+        inventory requires a separate signed opinion.
       </p>
     </>
   );
@@ -121,6 +140,7 @@ function Result({ record: r }: { record: Registry }) {
             ? "Revoked version"
             : "Superseded version"}
       </h2>
+      <p>Report ID · {r.id}</p>
       {r.status !== "issued" && (
         <p role="alert">
           Do not rely on this version as current. Request the latest document
@@ -145,16 +165,19 @@ function Result({ record: r }: { record: Registry }) {
             const f = input.files[0];
             set("");
             if (!f) return;
+            set("checking");
             try {
               const ok = await checkPDF(f, r);
               if (input.files[0] === f) set(ok ? "match" : "different");
             } catch {
-              set("error");
+              if (input.files[0] === f) set("error");
             }
           }}
         />
       </label>
-      {match === "match" ? (
+      {match === "checking" ? (
+        <p role="status">Checking the selected PDF…</p>
+      ) : match === "match" ? (
         <b role="status">
           Exact PDF match · Valid ZeroGraph signature · {r.status}
         </b>

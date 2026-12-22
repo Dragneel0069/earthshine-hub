@@ -65,16 +65,24 @@ export async function report<T = unknown>(task: string, args: Params = {}) {
   if (error) throw Error(error.message);
   return data as T;
 }
+export const reportIdPattern = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
+export const reportIdHint = "Enter the complete report ID printed on the cover.";
 export async function lookup(id: string) {
-  if (!/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id))
-    throw Error("Enter the complete report ID printed on the cover.");
+  if (!reportIdPattern.test(id)) throw Error(reportIdHint);
   const { data, error } = await rpc("verify_inventory", { report_id: id });
   if (error)
     throw Error(
       "Registry unavailable. Try again before relying on this report.",
     );
   if (!data) throw Error("No issued document found for this ID.");
-  return data as Registry;
+  const record = data as Registry;
+  if (
+    record.id !== id.toLowerCase() ||
+    !["issued", "superseded", "revoked"].includes(record.status) ||
+    typeof record.issued !== "string"
+  )
+    throw Error("Could not confirm this report. Check the ID and try again.");
+  return record;
 }
 export async function issue(ref: Params) {
   const { data, error } = await supabase.functions.invoke("issue-inventory", {

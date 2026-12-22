@@ -82,6 +82,10 @@ test("Import the template and handle quoted commas", () => {
   assert.equal(rows[0].kg, 675);
   assert.equal(rows[1].kg, 53.231);
 });
+test("A quoted comma cannot merge two required CSV headers", () => {
+  const malformed = template(2025).replace("date,activity", '"date,activity"');
+  assert.throws(() => parseBatch(malformed, 2025, []), /six columns/);
+});
 test("Reject a whole batch on a single invalid or duplicate row", () => {
   const data = template(2025);
   for (const change of [

@@ -1509,6 +1509,11 @@
     max-width: 49vw;
   }
 }
+@media (max-width: 540px) {
+  .zg .zg-pair.zg-references {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 385px) {
   .zg-modal .zg-pair {
     grid-template-columns: 1fr;

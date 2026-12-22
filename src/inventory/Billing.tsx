@@ -408,6 +408,11 @@ export default function Billing() {
               </li>
             </ul>
             <p>
+              Your first organization includes a 30-day trial with no automatic
+              charge. Check payment availability or contact us to arrange
+              Business access.
+            </p>
+            <p>
               Subscriptions renew for up to 12 monthly or two annual payments
               per authorization. Cancel renewal before the next billing date. A
               new authorization is required after the last payment.
