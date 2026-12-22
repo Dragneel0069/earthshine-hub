@@ -159,7 +159,10 @@ export default function Calculators() {
             This estimate stays on this page. Changing the year recalculates the
             same quantities.
           </p>
-          <Link to="/calculator?factor=custom" className="lp-link">
+          <Link
+            to={"/calculator?factor=custom&year=" + year}
+            className="lp-link"
+          >
             Use a custom factor <ArrowRight />
           </Link>
           <div className="lp-buttons">

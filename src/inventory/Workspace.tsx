@@ -660,8 +660,8 @@ export default function Inventory() {
                   <WorkspaceLink to="/reports">
                     download your inventory
                   </WorkspaceLink>
-                  . A comparison appears once both years have records in every
-                  month.
+                  . Year-on-year change requires the same facilities and sources
+                  in every month of both years and a nonzero prior total.
                 </p>
               </section>
               <section className="zg-card zg-pad zg-stack">

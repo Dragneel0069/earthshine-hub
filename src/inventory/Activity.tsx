@@ -64,7 +64,7 @@ export function ActivityForm({
   const [source, setSource] = useState(
     item
       ? "saved"
-      : initial && factors(w.year).some((f) => f.key === initial)
+      : initial === "custom" || factors(w.year).some((f) => f.key === initial)
         ? initial
         : "grid",
   );
@@ -278,7 +278,7 @@ export function ActivityForm({
             />
           </label>
         </div>
-        <div className="zg-pair">
+        <div className="zg-pair zg-references">
           <label className="zg-label">
             Facility
             <input
@@ -338,8 +338,8 @@ export function ActivityForm({
         {error && <p role="alert">{error}</p>}
         {!item && !w.canEdit ? (
           <p>
-            Viewer access. You can calculate an estimate here, but cannot save
-            it.
+            {w.role === "viewer" ? "Viewer access." : "Read-only workspace."}{" "}
+            You can calculate an estimate here, but cannot save it.
           </p>
         ) : readonly ? (
           <p>

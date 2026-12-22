@@ -91,7 +91,8 @@ const menu = [
     label: "Resources",
     links: [
       ["Methodology", "/methodology"],
-      ["Report verification", "/certifications"],
+      ["Check a report", "/verify"],
+      ["Verification guide", "/certifications"],
       ["Reporting guides", "/blog"],
       ["Inventory checklist", "/quiz"],
       ["Security", "/security"],
@@ -709,7 +710,7 @@ function Solutions() {
             Calculate{" "}
             {factors(demoYear)
               .find((f) => f.key === key)
-              ?.label.toLowerCase()}{" "}
+              ?.label}{" "}
             <ArrowRight />
           </Link>
         </div>
@@ -904,11 +905,11 @@ const questions = [
   ],
   [
     "Can I import my existing spreadsheet?",
-    "Yes. Download the CSV template from Import data, use its six headers and match the units. You can import up to 500 rows per file, with a maximum file size of 1 MB.",
+    "Yes. Upload a CSV or Excel (.xlsx) file with the six template headers and matching units. For Excel, use the first worksheet and paste formulas as values. Each file can contain up to 500 activity rows and be up to 1 MB.",
   ],
   [
     "Which emission factors are used?",
-    "Grid electricity uses the Central Electricity Authority’s India database. Other defaults include UK DESNZ conversion factors, labelled as proxies. You can enter a documented custom factor.",
+    "Grid electricity and power generation use India’s Central Electricity Authority data. Other defaults use UK DESNZ conversion factors, labelled as proxies. You can enter a documented custom factor.",
   ],
   [
     "Will this generate a certified compliance filing?",
@@ -1187,6 +1188,11 @@ function Contact() {
         onSubmit={(e) => {
           e.preventDefault();
           const form = new FormData(e.currentTarget);
+          const message = String(form.get("message")).trim();
+          if (message.length < 5) {
+            setFailure("Enter at least five characters after trimming spaces.");
+            return;
+          }
           if (
             (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ===
             "submit"
@@ -1200,10 +1206,12 @@ function Contact() {
               company: form.get("company"),
               reply_to: form.get("email"),
               topic,
-              message: form.get("message"),
+              message,
             })
               .then((id) => showReceipt(id))
-              .catch((e) => setFailure(e.message))
+              .catch((e) =>
+                setFailure(e.message + " You can still prepare an email below."),
+              )
               .finally(() => lock(false));
             return;
           }
@@ -1212,7 +1220,7 @@ function Contact() {
             "",
             topic,
             "",
-            String(form.get("message")).trim(),
+            message,
             "",
             String(form.get("name")).trim(),
             String(form.get("company")).trim(),
@@ -1230,6 +1238,7 @@ function Contact() {
         <label>
           I'm interested in
           <select
+            disabled={busy}
             name="topic"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
@@ -1249,6 +1258,7 @@ function Contact() {
         <label>
           Your name
           <input
+            disabled={busy}
             name="name"
             required
             maxLength={80}
@@ -1260,7 +1270,10 @@ function Contact() {
           Work email
           <input
             type="email"
+            disabled={busy}
             name="email"
+            pattern=".+@.+[.].+"
+            title="Enter a complete email address, such as name@example.com"
             required
             maxLength={254}
             autoComplete="email"
@@ -1269,6 +1282,7 @@ function Contact() {
         <label>
           Organization
           <input
+            disabled={busy}
             name="company"
             required
             maxLength={120}
@@ -1280,6 +1294,7 @@ function Contact() {
           Message
           <textarea
             rows={4}
+            disabled={busy}
             name="message"
             required
             minLength={5}
@@ -1307,7 +1322,7 @@ function Contact() {
           </div>
         )}
         {failure && (
-          <p role="alert">{failure} You can still prepare an email below.</p>
+          <p role="alert">{failure}</p>
         )}
         <p className="lp-smallprint">
           Submit directly to ZeroGraph or use your email app. We store direct
@@ -1412,7 +1427,7 @@ function Home() {
 }
 
 export default function Platform() {
-  const { pathname: rawPathname, hash, key } = useLocation();
+  const { pathname: rawPathname, search, hash, key } = useLocation();
   const pathname = rawPathname.toLowerCase().replace(/\/+$/, "") || "/";
   const title = pages[pathname as keyof typeof pages];
 
@@ -1454,7 +1469,7 @@ export default function Platform() {
         ) : pathname === "/pilots" ? (
           <Pilots />
         ) : pathname === "/contact" ? (
-          <Contact />
+          <Contact key={new URLSearchParams(search).get("plan")} />
         ) : (
           <Home />
         )}

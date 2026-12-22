@@ -48,7 +48,8 @@ export function parseBatch(text: string, year: number, existing: Item[]) {
     throw Error("Invalid CSV. " + parsed.errors[0].message);
   const [header, ...lines] = parsed.data;
   if (
-    header?.map((s) => s.trim().toLowerCase()).join(",") !==
+    header?.length !== 6 ||
+    header.map((s) => s.trim().toLowerCase()).join(",") !==
     "date,activity,quantity,unit,facility,note"
   )
     throw Error("Use the six columns from the CSV template in the same order.");

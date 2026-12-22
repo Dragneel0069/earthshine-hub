@@ -11,6 +11,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import {
   newId,
   currentYear,
+  today,
   itemSchema,
   type Item,
   yearOf,
@@ -154,7 +155,7 @@ export function useWorkspace() {
   });
   const [privateMode, setPrivateMode] = useState(false);
   // Opening a public demo must never change the selected customer workspace.
-  const { pathname, state } = useLocation();
+  const { pathname, search, state } = useLocation();
   const { demo: inDemo, page, link } = workspaceRoute(pathname);
   const cloud = !!user && !privateMode && !inDemo;
   const org =
@@ -264,10 +265,15 @@ export function useWorkspace() {
     years().includes(input.year)
       ? { year: Number(input.year), quantity: Number(input.quantity) }
       : undefined;
+  const requestedYear =
+    page === "/calculator" ? Number(new URLSearchParams(search).get("year")) : 0;
+  const defaultYear = years().includes(requestedYear)
+    ? requestedYear
+    : demo ? demoYear : newest || currentYear();
   const year =
     choice?.id === id && choice
       ? choice.year
-      : (estimate?.year ?? (demo ? demoYear : newest || currentYear()));
+      : (estimate?.year ?? defaultYear);
   const availableYears = [
     ...new Set([...years(), ...rows.map((r) => yearOf(r.date))]),
   ].sort((a, b) => b - a);
@@ -345,7 +351,7 @@ export function useWorkspace() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.download =
-      "ZeroGraph-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      "ZeroGraph-backup-" + today() + ".json";
     link.href = url;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
