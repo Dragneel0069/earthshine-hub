@@ -1,0 +1,39 @@
+# ZeroGraph Robots.txt
+# https://zerograph.in/robots.txt
+
+# Allow all crawlers
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: LinkedInBot
+Allow: /
+
+# Default rules
+User-agent: *
+Allow: /
+
+# Disallow authenticated/private areas
+Disallow: /dashboard
+Disallow: /reports
+Disallow: /data-import
+Disallow: /suppliers
+Disallow: /api/
+Disallow: /*.json$
+
+# Crawl-delay for less aggressive crawling
+Crawl-delay: 1
+
+# Sitemap location
+Sitemap: https://zerograph.in/sitemap.xml
+
+# Security.txt location
+Security: https://zerograph.in/.well-known/security.txt

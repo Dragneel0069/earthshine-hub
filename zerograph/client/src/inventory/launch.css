@@ -1,0 +1,150 @@
+.zg .launch-office {
+  width: min(1170px, 94%);
+  margin: 0 auto;
+  padding: 40px 0;
+  overflow-wrap: anywhere;
+}
+.zg .launch-office h1 {
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+  font-weight: 680;
+  letter-spacing: -0.045em;
+}
+.launch-tabs,
+.launch-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.launch-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 14px;
+}
+.launch-stats strong {
+  display: block;
+  font-size: 1.65rem;
+  letter-spacing: -0.04em;
+}
+.zg .launch-office .zg-between {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.zg .launch-office th {
+  text-transform: capitalize;
+}
+.zg .launch-office td {
+  max-width: 420px;
+  white-space: normal;
+  min-width: 105px;
+}
+.zg .launch-office .zg-label textarea,
+.zg .launch-input {
+  border: 1px solid #cadad3;
+  border-radius: 9px;
+  padding: 12px;
+  width: 100%;
+  min-width: 0;
+  background: white;
+}
+.zg .launch-office .zg-btn,
+.zg .launch-actions .zg-btn {
+  width: fit-content;
+  max-width: 100%;
+  white-space: normal;
+}
+.launch-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.launch-check input {
+  accent-color: #007859;
+}
+.launch-info {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.zg .launch-info h3 {
+  font-weight: 660;
+}
+.zg .launch-info summary,
+.zg .launch-summary {
+  cursor: pointer;
+  font-weight: 640;
+  color: #16624e;
+}
+.zg .launch-info summary {
+  padding-block: 4px;
+}
+.zg .launch-info details[open] summary {
+  margin-bottom: 12px;
+}
+.zg .launch-chip {
+  display: inline-flex;
+  color: #085443;
+  background: #e3f6ee;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 5px 9px;
+}
+.zg .launch-session {
+  padding: 12px 18px;
+  border: 1px solid #d7eae3;
+  border-radius: 13px;
+  background: #f1faf6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.zg .launch-session.warn {
+  background: #fff6e9;
+  border-color: #efdabd;
+}
+.zg .launch-office .zg-card {
+  min-width: 0;
+}
+.zg .launch-steps {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+.zg .launch-steps a {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid #dce8e3;
+  border-radius: 10px;
+  text-decoration: none;
+}
+.zg .launch-steps a:hover {
+  border-color: #00835d;
+  background: #f5fcf9;
+}
+.zg .launch-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.zg .launch-panel {
+  border-top: 1px solid #e2ede6;
+  padding-top: 12px;
+}
+.zg .launch-table input {
+  width: 140px;
+  padding: 7px;
+  border: 1px solid #c7dad2;
+  border-radius: 6px;
+}
+.zg .launch-table tr.error {
+  background: #fff1e5;
+}

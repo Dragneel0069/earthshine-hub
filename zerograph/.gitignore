@@ -1,0 +1,10 @@
+node_modules
+.next
+.env*
+dist
+public/assets
+public/vision
+public/index.html
+*.tsbuildinfo
+dist-final
+next-env.d.ts
