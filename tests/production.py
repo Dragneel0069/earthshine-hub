@@ -2,7 +2,6 @@
 
 import re
 import shutil
-from urllib.request import urlopen
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -32,11 +31,6 @@ def check_headers(path, headers):
         print(f"::warning::{path} has no framing restriction header")
 
 
-for alias in ("www.zerograph.in", "earthshine-hub.lovable.app"):
-    with urlopen(f"https://{alias}/", timeout=20) as response:
-        assert response.status == 200 and response.url == origin + "/", alias
-        print(f"PASS {alias} redirects to {origin}")
-
 with sync_playwright() as api:
     browser = api.chromium.launch(executable_path=shutil.which("chromium"))
     page = browser.new_page(service_workers="block")
@@ -61,4 +55,12 @@ with sync_playwright() as api:
             if message == "Checkout isn’t available yet":
                 print("::warning::Business checkout is disabled")
         print("PASS", path, heading)
+    for alias in ("www.zerograph.in", "earthshine-hub.lovable.app"):
+        response = page.goto(f"https://{alias}/", wait_until="domcontentloaded")
+        assert response.status == 200 and response.url == origin + "/", (
+            alias, response.status, response.url
+        )
+        assert response.request.redirected_from, f"Missing HTTP redirect for {alias}"
+        expect(page.locator("h1").first).to_contain_text(pages["/"], timeout=20000)
+        print(f"PASS {alias} redirects to {origin}")
     browser.close()
