@@ -1,6 +1,16 @@
 # Disposable integration tests only. Never point these services at a hosted database.
 name: zerograph-accounts-test
 services:
+  restore:
+    image: postgres:16-alpine
+    network_mode: none
+    tmpfs: [/var/lib/postgresql/data]
+    environment:
+      POSTGRES_PASSWORD: ${TEST_DB_PASS:?generate a local test password}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 2s
+      retries: 25
   pg:
     image: postgres:16-alpine
     tmpfs: [/var/lib/postgresql/data]

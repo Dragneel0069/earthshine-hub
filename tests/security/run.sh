@@ -50,6 +50,8 @@ python tests/security/gateway.py & api_pid=$!
 wait_for_http http://127.0.0.1:58421/auth/v1/health
 python tests/security/accounts.py
 "${psql_local[@]}" < tests/security/contract.sql
+# Restore only synthetic data, before the optional report and UI tests.
+bash tests/security/restore.sh "$project"
 if [[ -n ${DENO_BIN:-} ]]; then python tests/security/reports.py; fi
 cp serve.mjs "$stage/"
 VITE_SUPABASE_URL=http://127.0.0.1:58421 VITE_SUPABASE_PROJECT_ID=localfixture \

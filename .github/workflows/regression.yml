@@ -1,0 +1,52 @@
+name: Regression
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: ZeroGraph regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://zerograph-test.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_localfixture
+          VITE_SUPABASE_PROJECT_ID: localfixture
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Test the production build with local fixtures
+        run: |
+          PORT=4173 node serve.mjs &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS -o /dev/null http://127.0.0.1:4173/
+          python tests/workflow.py 4173
+          python tests/organizations.py 4173
+          python tests/billing.py 4173
+          python tests/landing.py 4173
+      - name: Exercise account isolation and restore database and evidence
+        run: bash tests/security/run.sh

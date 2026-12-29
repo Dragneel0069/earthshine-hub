@@ -26,6 +26,20 @@ For recovery, download **Archive JSON** and **Recovery JSON** from Settings. Kee
 
 Monitor the latest execution of *zerograph-daily* in the host's scheduler and confirm an expected daily copy appears. For host failure protection enable independent managed database backups, export evidence storage to an access-controlled second location, define deletion periods with the operator and rehearse recovery to an isolated project. Record the restore time, missing data and approval. Same-database copies cannot provide recovery from loss of the database.
 
+### Restore rehearsal
+
+Run `bash tests/security/run.sh` from the checkout with the prerequisites in the README. The suite attaches synthetic evidence to an activity and creates daily archives. It streams a PostgreSQL dump into a new network-isolated container, compares the contents of eight tables, checks the document hash and activity link, and verifies that browser roles cannot read the document table directly. Both databases are disposable. This measures local recovery with synthetic data.
+
+For a managed recovery exercise, record the timestamp and source of the independent backup. Restore into an isolated project with outbound mail, payments, scheduled jobs and public access disabled. Keep the original intact. Uploaded inventory evidence and issued PDFs live in `zg_private.documents`. Include private schemas, authentication records, grants and policies in the restore plan. Restore any external object backups separately. Compare user and membership counts, per-organization activity totals, archives, ledger entries, file fingerprints and report links against the source manifest. Test allowed and denied access using dedicated test identities. Record elapsed time, newest recovered record, discrepancies and operator sign-off before retiring the isolated copy.
+
+## Release checks
+
+Require the **ZeroGraph regression** check on `main` after it passes on a pull request. It runs type checking, lint, Node tests, a fixture build, browser journeys and the disposable database suite. The **Production checks** workflow runs daily and on a successful GitHub production deployment event. For a Lovable publish without a GitHub deployment event, run it manually from Actions after publication. To reproduce locally, run `python tests/landing.py live` and `python tests/production.py`.
+
+Before testing account isolation on a hosted project, verify that its backend identifier and data are separate from production. Use two synthetic organizations. Check that one cannot read or change the other's activity and evidence, then downgrade and revoke an editor and recheck access in an open session. A hostname redirecting to the live app is unsuitable for this test.
+
+Review production warnings for missing framing protection, content security policy and disabled checkout. A passing public page check alone cannot establish payment readiness. The current connector requires a live Razorpay key. If a release fails, pause onboarding, restore the last verified frontend release through the hosting provider and repeat the public checks. Preserve database grants and audit history. Reconcile in-flight payments against provider records before reopening checkout.
+
 ## Annual factor and methodology review
 
 Check official releases each April and when new CEA or DESNZ editions appear. Preserve the previous source, edition, year, table or row, geographic applicability, greenhouse gases and units with each calculation. Record the new edition and reviewer in the private review register.
