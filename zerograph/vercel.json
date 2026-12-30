@@ -1,7 +1,0 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs",
-  "regions": ["iad1"],
-  "buildCommand": "node check-host.mjs && npm run build",
-  "ignoreCommand": "test \"$VERCEL_GIT_COMMIT_REF\" != \"zerograph-rebuild\""
-}
