@@ -2,8 +2,11 @@ import { useCheckoutAvailability } from "./useCheckoutAvailability";
 import { call, countView } from "./operations";
 import { contactEmail, contactHref, ownerName } from "@/lib/contact";
 import { lazy, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
+  CalendarDays,
+  Fingerprint,
+  Zap,
   ArrowRight,
   ArrowUpRight,
   Check,
@@ -22,6 +25,8 @@ import { SEO } from "@/components/shared/SEO";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import {
+  calculate,
+  precise,
   currentYear,
   ceaUrl,
   desnzUrl,
@@ -171,6 +176,139 @@ function Header() {
         </div>
       </div>
     </header>
+  );
+}
+
+function Estimate({
+  year,
+  setYear,
+}: {
+  year: number;
+  setYear: (y: number) => void;
+}) {
+  const [quantity, setQuantity] = useState("");
+  const navigate = useNavigate();
+  const f = factors(year).find((f) => f.key === "grid")!;
+  const n = Number(quantity);
+  let kg: number | undefined;
+  try {
+    if (quantity) kg = calculate(n, f.rate);
+  } catch {
+    kg = undefined;
+  }
+  return (
+    <section id="estimate" className="lp-tint">
+      <div className="lp-wrap lp-section lp-duo">
+        <div>
+          <div className="lp-kicker">Built for India</div>
+          <h2>What’s the footprint of your electricity bill?</h2>
+          <p>
+            Enter one month’s grid consumption to estimate Scope 2 emissions.
+            Change the financial year to see how India’s grid factor affects
+            your result. The estimate covers CO₂ only.
+          </p>
+          <ul className="lp-list">
+            <li>
+              <CalendarDays />
+              April to March financial years
+            </li>
+            <li>
+              <Zap />
+              Central Electricity Authority grid factors
+            </li>
+            <li>
+              <Fingerprint />A source and year for every estimate
+            </li>
+          </ul>
+          <Link className="lp-link" to="/methodology">
+            Explore the methodology <ArrowRight />
+          </Link>
+        </div>
+        <form
+          className="lp-estimate lp-box"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (kg != null)
+              navigate("/calculator", {
+                state: { electricity: { year, quantity: n } },
+              });
+          }}
+        >
+          <h3>
+            <Zap /> Electricity calculator
+          </h3>
+          <div className="lp-form-pair">
+            <label>
+              Monthly consumption
+              <span>
+                <input
+                  aria-label="Monthly electricity consumption"
+                  placeholder="Enter kWh"
+                  type="number"
+                  min="0"
+                  max="1000000000000"
+                  step="any"
+                  required
+                  inputMode="decimal"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                />
+                <b>kWh</b>
+              </span>
+            </label>
+            <label>
+              Financial year
+              <select
+                aria-label="Electricity financial year"
+                value={year}
+                onChange={(e) => setYear(Number(e.target.value))}
+              >
+                {years().map((y) => (
+                  <option key={y} value={y}>
+                    {fy(y)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="lp-output" aria-live="polite">
+            <span>Estimated grid emissions</span>
+            {kg != null ? (
+              <>
+                <output>
+                  {precise(kg)} <small>kg CO₂</small>
+                </output>
+                <p>
+                  {precise(n)} kWh × {f.rate} kg CO₂/kWh
+                </p>
+              </>
+            ) : !quantity ? (
+              <p>
+                Enter kWh from your bill to see the estimate. The rate for this
+                calculation is {f.rate} kg CO₂/kWh.
+              </p>
+            ) : (
+              <p role="alert">
+                Enter a positive consumption of up to 1 trillion kWh.
+              </p>
+            )}
+          </div>
+          <p className="lp-smallprint">
+            <a
+              className="lp-link"
+              href={ceaUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {f.source} <ArrowUpRight size={14} />
+            </a>
+          </p>
+          <button className="lp-button" disabled={kg == null}>
+            Continue in calculator <ArrowRight size={17} />
+          </button>
+        </form>
+      </div>
+    </section>
   );
 }
 
