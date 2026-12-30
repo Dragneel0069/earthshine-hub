@@ -10,7 +10,7 @@ export default function Estimate(){
  const data=new FormData(e.currentTarget)
  busy(true)
  try{
- const r=await fetch('/api/estimate',{signal:AbortSignal.timeout(12000),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:data.get('key'),amount:Number(data.get('amount'))})})
+ const r=await fetch('/api/v1/estimate',{signal:AbortSignal.timeout(12000),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:data.get('key'),amount:Number(data.get('amount'))})})
  const f=await r.json()
  show(r.ok?f.kg.toLocaleString('en-IN',{maximumSignificantDigits:10})+' kg '+(f.key==='grid'?'CO₂':'CO₂e')+' · Scope '+f.scope+' · '+data.get('amount')+' '+f.unit+' × '+f.rate+' · '+f.source:f.error)
  }catch{show('Unable to calculate. Please retry.')}finally{busy(false)}

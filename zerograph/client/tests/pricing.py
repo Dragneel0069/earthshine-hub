@@ -7,7 +7,7 @@ with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.getenv("CHROME_PATH", "/usr/bin/chromium"))
     for ready in [True, False]:
         page = browser.new_page()
-        page.route("**/api/business-billing", lambda route: route.fulfill(json={"ready": ready, "version": 2}))
+        page.route("**/api/v1/business-billing", lambda route: route.fulfill(json={"ready": ready, "version": 2}))
         page.goto(origin + "/pricing")
         if ready:
             link = page.get_by_role("link", name="View Business plan")

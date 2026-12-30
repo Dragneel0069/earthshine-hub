@@ -33,3 +33,13 @@ The Vercel project zerograph-rebuild uses the zerograph directory on the zerogra
 For a protected preview, sign in to Vercel before opening /demo, /calculator and /login. Under FY 2025–26, 1,000 kWh of grid electricity should return 675 kg CO₂. Confirm email and Google sign-in with an authorised test account before cutover.
 
 Vercel checks public Supabase Auth settings, runs the client test suite, builds the site and checks the compiled application locally. Promote the verified commit using production settings. Verify zerograph.in with test-migration.mjs and test-api.mjs using TEST_ORIGIN=https://zerograph.in.
+
+## API and releases
+
+Use POST /api/v1/estimate, /api/v1/business-billing and /api/v1/issue-inventory. Existing /api/<operation> callers retain v1 semantics and status codes. Both paths return API-Version 1. The availability field version=2 describes the existing billing payload. Keep v1 responses compatible and put breaking changes behind a new path. Document a migration and retirement date before withdrawing any supported path.
+
+Use MAJOR.MINOR.PATCH for both packages and their lockfiles. Increment major for incompatible changes, minor for backward-compatible features and patch for compatible fixes. Commit the release notes with the code. Verify the preview and deploy the same SHA to production. Run test-migration.mjs and test-api.mjs with TEST_ORIGIN=https://zerograph.in, then node infra/monitor.mjs. Tag that SHA with an annotated vMAJOR.MINOR.PATCH tag and publish GitHub release notes against the tag. Publish corrections under a fresh version.
+
+## Production configuration
+
+Vercel reads vercel.json relative to the zerograph project root. next.config.mjs specifies page routing, legacy links and headers. infra/production.json records the external DNS, Vercel project, Supabase function versions, auth providers and daily job. Compare these values with the provider consoles after each infrastructure change. Manage secrets through the providers. Review the live Supabase baseline before applying migrations or replacing functions. See [incident response](infra/INCIDENTS.md).

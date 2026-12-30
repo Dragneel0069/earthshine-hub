@@ -1,3 +1,5 @@
+> **Production operations** · Use [the Vercel and Supabase incident runbook](zerograph/infra/INCIDENTS.md) for zerograph.in. Cloudflare deployment examples below are historical reference only.
+
 # Zero Graph Security Architecture
 
 ## 🏗️ Security Architecture Overview
@@ -627,40 +629,9 @@ Create alerts for:
 
 ---
 
-## 🚨 Incident Response Checklist
+## Incident response
 
-### Suspected Breach
-1. **Immediate Actions (First 15 minutes)**
-   - Enable maintenance mode (if available)
-   - Rotate Supabase service role key
-   - Review recent auth logs
-   - Check for unauthorized data access
-
-2. **Investigation (First hour)**
-   - Analyze audit_logs and ledger tables
-   - Review Edge Function logs
-   - Check CDN access logs
-   - Identify affected users/data
-
-3. **Remediation**
-   - Patch identified vulnerabilities
-   - Force password reset if credentials compromised
-   - Revoke affected sessions
-   - Update RLS policies if needed
-
-4. **Communication**
-   - Notify affected users (if data exposed)
-   - Document incident timeline
-   - Update security measures
-
-### DDoS Attack
-1. Enable Cloudflare "Under Attack" mode
-2. Increase rate limiting thresholds
-3. Enable additional bot challenges
-4. Monitor origin server health
-5. Scale infrastructure if needed
-
----
+Follow [ZeroGraph incident response](zerograph/infra/INCIDENTS.md) for detection, ownership, containment, recovery and follow-up. Keep sensitive evidence in the provider consoles. Use the [review template](zerograph/infra/POSTMORTEM.md) for the redacted record.
 
 ## 🔧 Security Monitoring
 

@@ -54,6 +54,10 @@ export default {
         {key: 'Referrer-Policy', value: 'no-referrer'},
         {key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()'}
       ]},
+      ...['/api', '/api/v1'].map(prefix => ({
+        source: prefix + '/:operation(estimate|business-billing|issue-inventory)',
+        headers: [{key: 'API-Version', value: '1'}]
+      })),
       {source: '/sw.js', headers: [{key: 'Cache-Control', value: 'no-store'}]}
     ]
   }

@@ -12,7 +12,7 @@ export function useCheckoutAvailability() {
     staleTime: 30000,
     queryFn: async () => {
       if (!accountsEnabled) return false;
-      const response = await fetch("/api/business-billing", {
+      const response = await fetch("/api/v1/business-billing", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "availability" }),
