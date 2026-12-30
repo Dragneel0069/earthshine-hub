@@ -25,3 +25,9 @@ For a GitHub checkout use the zerograph directory as the Vercel project root. Fo
 Run `node check-host.mjs` with public variables exported to check Supabase Auth. Add `--server` for server variable presence checks. After starting the build, run `node test-api.mjs` with TEST_ORIGIN set to the preview origin. These checks do not create accounts or place orders. Confirm the exact preview URLs for /dashboard and /reset-password are allowed in Auth. Avoid broad redirect wildcards.
 
 The connected destination has a consolidated migration baseline. Do not replay the 29 historical migrations without a schema comparison. The local Supabase project name does not select a remote database.
+
+## Git previews
+
+The Vercel project zerograph-rebuild uses the zerograph directory on the zerograph-rebuild branch. Push changes there for review. The main branch continues to host the original code. The standalone zerograph-preview deployment is a separate snapshot. Check the deployment commit before reviewing a preview.
+
+For a protected preview, sign in to Vercel before opening /demo, /calculator and /login. Under FY 2025–26, 1,000 kWh of grid electricity should return 675 kg CO₂. Confirm email and Google sign-in with an authorised test account before cutover.
