@@ -8,3 +8,4 @@ public/index.html
 *.tsbuildinfo
 dist-final
 next-env.d.ts
+public/workspace-shell.html

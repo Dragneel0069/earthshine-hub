@@ -9,7 +9,7 @@
   "scripts": {
     "test": "npm test --prefix client",
     "postinstall": "npm ci --prefix client --no-audit --no-fund",
-    "workspace": "npm run build --prefix client && cp -r client/dist/. public/",
+    "workspace": "npm run build --prefix client && mv client/dist/index.html client/dist/workspace-shell.html && cp -r client/dist/. public/",
     "build": "npm run workspace && next build --webpack",
     "start": "next start",
     "dev": "npm run workspace && next dev --webpack"

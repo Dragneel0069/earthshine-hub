@@ -16,7 +16,12 @@ import Password from "./inventory/Password";
 import "./inventory/workspace.css";
 import { workspaceRoutes, demoPath } from "./inventory/routes";
 const Market = lazy(() => import("./inventory/Market"));
-function Home(){ React.useEffect(()=>{window.location.reload()},[]); return null }
+function Home() {
+  React.useEffect(() => {
+    window.location.replace("/" + window.location.search + window.location.hash);
+  }, []);
+  return null;
+}
 const Owner = lazy(() => import("./inventory/Owner"));
 const Inventory = lazy(() => import("./inventory/Workspace"));
 const Guest = lazy(() => import("./inventory/reports/Guest"));
@@ -73,6 +78,8 @@ const App = () => (
                 >
                   <Routes>
                     <Route path="/" element={<Home />} />
+                    <Route path="/platform" element={<Home />} />
+                    <Route path="/index.html" element={<Home />} />
                     <Route path="/marketplace" element={<Market />} />
                     <Route path="/owner" element={<Owner />} />
                     <Route path="/verify/:id?" element={<Guest />} />
@@ -83,7 +90,6 @@ const App = () => (
                         <Route key={path} path={path} element={<Inventory />} />
                       ))}
                     {[
-                      "/platform",
                       "/pricing",
                       "/billing",
                       "/methodology",
@@ -146,7 +152,7 @@ const App = () => (
                       <Route
                         key={path}
                         path={path}
-                        element={<Navigate to="/platform" replace />}
+                        element={<Navigate to="/" replace />}
                       />
                     ))}
                     <Route path="*" element={<NotFound />} />
