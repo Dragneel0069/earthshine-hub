@@ -31,3 +31,5 @@ The connected destination has a consolidated migration baseline. Do not replay t
 The Vercel project zerograph-rebuild uses the zerograph directory on the zerograph-rebuild branch. Push changes there for review. The main branch continues to host the original code. The standalone zerograph-preview deployment is a separate snapshot. Check the deployment commit before reviewing a preview.
 
 For a protected preview, sign in to Vercel before opening /demo, /calculator and /login. Under FY 2025–26, 1,000 kWh of grid electricity should return 675 kg CO₂. Confirm email and Google sign-in with an authorised test account before cutover.
+
+The Vercel build is restricted to previews. It checks the public Supabase Auth settings before compiling. If a push is skipped because Vercel classified it as production, create a preview explicitly from the same branch. Keep the production guard until the migration has been verified.
