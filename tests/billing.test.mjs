@@ -4,7 +4,7 @@ import {
   businessBilling,
   allowedCheckout,
 } from "../supabase/functions/business-billing/billing.ts";
-import { handler } from "../supabase/functions/business-billing/handler.ts";
+import { createBillingHandler } from "../supabase/functions/business-billing/handler.ts";
 
 const org = "ec8b3b81-e036-4a6c-ae38-c3dc00fe9a35";
 const id = "005d0e94-77e6-4b1b-ac77-291e9a28d6f1";
@@ -148,29 +148,69 @@ test("Mismatched provider data and cross-organization responses fail closed", as
   ])
     assert.equal(allowedCheckout(url), false);
 });
-test("Only the live connector is usable and no billing secrets are exposed", async () => {
-  for (const mode of ["", "rzp_test_Example", "rzp_live_Example"]) {
-    const env = (name) =>
-      name === "RAZORPAY_CONNECTION_KEY_ID" ? mode : "private-fixture";
-    const r = await handler(
-      new Request("https://example.org", {
-        method: "POST",
-        body: '{"action":"availability"}',
-      }),
-      env,
-    );
-    assert.deepEqual(await r.json(), {
-      ready: mode === "rzp_live_Example",
-      version: 2,
-    });
+const dbConfig = {
+  SUPABASE_URL: "https://fixture.invalid",
+  SUPABASE_ANON_KEY: "anon-fixture",
+  SUPABASE_SERVICE_ROLE_KEY: "service-fixture",
+};
+const direct = {
+  ...dbConfig,
+  RAZORPAY_KEY_ID: "rzp_live_Example",
+  RAZORPAY_KEY_SECRET: "merchant-fixture",
+};
+const serve = (config, request) => createBillingHandler(k => config[k], request);
+const availability = () => new Request("https://fixture.invalid", {
+  method: "POST", body: JSON.stringify({ action: "availability" }),
+});
+test("Missing, test or legacy credentials keep checkout offline without calling a provider", async () => {
+  for (const config of [
+    dbConfig,
+    { ...dbConfig, RAZORPAY_CONNECTION_KEY_ID: "rzp_live_Example",
+      RAZORPAY_CONNECTION_KEY: "unused", LOVABLE_API_KEY: "unused" },
+    { ...direct, RAZORPAY_KEY_SECRET: "  " },
+    { ...direct, RAZORPAY_KEY_ID: "rzp_test_Example" },
+    { ...direct, RAZORPAY_KEY_ID: "invalid" },
+    { ...direct, SUPABASE_SERVICE_ROLE_KEY: "" },
+  ]) {
+    let calls = 0;
+    const serveRequest = serve(config, async () => { calls++; throw Error(); });
+    const r = await serveRequest(availability());
+    assert.deepEqual(await r.json(), { ready: false, version: 2 });
+    assert.equal(calls, 0);
+  }
+});
+test("Availability checks Razorpay read-only and shares only a readiness flag", async () => {
+  const calls = [];
+  const handle = serve(direct, async (url, init) => {
+    calls.push([url, init]);
+    return Response.json({ items: [{ id: "plan_Private" }] });
+  });
+  const requests = await Promise.all([handle(availability()), handle(availability())]);
+  for (const r of [...requests, await handle(availability())]) {
+    assert.deepEqual(await r.json(), { ready: true, version: 2 });
+    assert.match(r.headers.get("Cache-Control"), /no-store/);
+  }
+  assert.equal(calls.length, 1);
+  const [[url, init]] = calls;
+  assert.equal(url, "https://api.razorpay.com/v1/plans?count=1");
+  assert.equal(init.method, "GET");
+  assert.equal(init.body, undefined);
+  assert.equal(init.redirect, "error");
+  assert.equal(init.headers.Authorization, "Basic " + btoa("rzp_live_Example:merchant-fixture"));
+  assert.equal(init.headers["X-Connection-Api-Key"], undefined);
+});
+test("A rejected key, malformed response or network failure never enables checkout or exposes provider data", async () => {
+  for (const respond of [
+    () => Response.json({ error: "merchant-fixture" }, { status: 401 }),
+    () => Response.json({ detail: "merchant-fixture" }),
+    () => { throw Error("merchant-fixture"); },
+  ]) {
+    const r = await serve(direct, respond)(availability());
+    assert.equal(r.status, 503);
+    assert.deepEqual(await r.json(), { error: "temporarily_unavailable" });
   }
 });
 test("Client price, unverified identity and non-admin memberships cannot start billing", async () => {
-  const env = (name) =>
-    ({
-      SUPABASE_URL: "https://fixture.invalid",
-      RAZORPAY_CONNECTION_KEY_ID: "rzp_live_Example",
-    })[name] || "private-fixture";
   const calls = [];
   const request = async (url, init) => {
     calls.push(url);
@@ -183,6 +223,7 @@ test("Client price, unverified identity and non-admin memberships cannot start b
     });
     return Response.json(false);
   };
+  const handler = serve(direct, request);
   const call = (data, auth) =>
     handler(
       new Request("https://example.org", {
@@ -190,8 +231,6 @@ test("Client price, unverified identity and non-admin memberships cannot start b
         headers: auth ? { authorization: "Bearer fixture" } : {},
         body: JSON.stringify({ action: "checkout", org, ...data }),
       }),
-      env,
-      request,
     );
   assert.equal((await call({}, false)).status, 401);
   assert.equal((await call({ amount: 1 }, true)).status, 400);
@@ -201,6 +240,64 @@ test("Client price, unverified identity and non-admin memberships cannot start b
     "https://fixture.invalid/rest/v1/rpc/has_org_role",
   ]);
 });
+
+for (const cadence of ["monthly", "yearly"]) {
+  test("Direct " + cadence + " checkout verifies the administrator and persists one subscription", async () => {
+    const f = fixture();
+    const provider = [];
+    const request = async (url, options) => {
+      const { headers, method, body } = options;
+      const data = body && JSON.parse(body);
+      if (url.startsWith("https://api.razorpay.com/v1/")) {
+        assert.equal(headers.Authorization, "Basic " + btoa("rzp_live_Example:merchant-fixture"));
+        assert.equal(headers.apikey, undefined);
+        assert.equal(options.redirect, "error");
+        const path = url.slice("https://api.razorpay.com/v1".length);
+        provider.push([method, path]);
+        return Response.json(await f.api(path, data));
+      }
+      assert.equal(new URL(url).origin, dbConfig.SUPABASE_URL);
+      if (url.includes("/business_subscriptions?")) {
+        assert.equal(headers.Authorization, "Bearer service-fixture");
+        if (method === "GET") return Response.json(f.row ? [f.row] : []);
+        assert.equal(method, "PATCH");
+        await f.store.update(f.row, data);
+        return Response.json([f.row]);
+      }
+      if (url.endsWith("/business_subscriptions")) {
+        assert.equal(headers.Authorization, "Bearer service-fixture");
+        assert.equal(method, "POST");
+        return Response.json([await f.store.reserve(data.org_id, data.plan_id, data.cadence)]);
+      }
+      assert.equal(headers.authorization, "Bearer user-fixture");
+      assert.equal(headers.apikey, dbConfig.SUPABASE_ANON_KEY);
+      if (url.endsWith("/auth/v1/user")) return Response.json({ id });
+      assert.ok(url.endsWith("/rpc/has_org_role"));
+      assert.deepEqual(data, { _user_id: id, _org_id: org, _role: "admin" });
+      return Response.json(true);
+    };
+    const handle = serve(direct, request);
+    const checkout = () => handle(new Request("https://fixture.invalid", {
+      method: "POST",
+      headers: { origin: "https://zerograph.in", authorization: "Bearer user-fixture" },
+      body: JSON.stringify({ action: "checkout", org, cadence }),
+    }));
+    for (let i = 0; i < 2; i++) {
+      const r = await checkout();
+      assert.equal(r.status, 200);
+      assert.deepEqual(await r.json(), { state: "checkout", url: link, reference: id, cadence });
+    }
+    assert.equal(f.row.subscription_id, f.sub.id);
+    assert.equal(f.plan.item.amount, cadence === "monthly" ? 299900 : 2999000);
+    assert.deepEqual(provider, [
+      ["GET", "/plans?count=100"],
+      ["POST", "/plans"],
+      ["POST", "/subscriptions"],
+      ["GET", "/plans/plan_Example"],
+      ["GET", "/subscriptions/sub_Example"],
+    ]);
+  });
+}
 
 test("Annual plans persist only provider-confirmed access and cannot override open monthly checkout", async () => {
   const f = fixture();
@@ -272,4 +369,24 @@ test("Receipts require the right subscription, captured amount, invoice and curr
   assert.equal(saved.length, 1);
   assert.equal(saved[0].ref, id);
   assert.equal(saved[0].refunded, 500);
+});
+
+test("Billing allows configured HTTPS origins and local development only", async () => {
+  const handle = serve({
+    ...dbConfig,
+    ALLOWED_ORIGINS: " https://preview.example, http://localhost:3000, http://example.org, *",
+  });
+  for (const [origin, ok] of [
+    ["https://zerograph.in", true],
+    ["https://preview.example", true],
+    ["http://localhost:3000", true],
+    ["http://example.org", false],
+    ["https://other.example", false],
+  ]) {
+    const res = await handle(new Request("https://fixture.invalid", {
+      method: "OPTIONS", headers: { origin },
+    }));
+    assert.equal(res.status, ok ? 204 : 403);
+    if (ok) assert.equal(res.headers.get("Access-Control-Allow-Origin"), origin);
+  }
 });

@@ -18,7 +18,6 @@ export const CSP_DIRECTIVES = {
   'script-src': [
     "'self'",
     "'unsafe-inline'", // Required for Vite in dev, consider removing in strict prod
-    "https://ai.gateway.lovable.dev",
     "https://*.supabase.co",
   ],
   'style-src': [
@@ -42,7 +41,6 @@ export const CSP_DIRECTIVES = {
     "'self'",
     "https://*.supabase.co",
     "wss://*.supabase.co",
-    "https://ai.gateway.lovable.dev",
   ],
   'frame-ancestors': ["'none'"],
   'form-action': ["'self'"],
