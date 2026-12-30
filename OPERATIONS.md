@@ -12,7 +12,7 @@ JK Singh can sign in through Google with zerograph.in@gmail.com and open [Busine
 
 ## Payments and taxes
 
-1. Connect the activated Razorpay account in Lovable with Subscriptions enabled. Keep checkout disabled until the availability response reports version 2 and ready true. Confirm that the displayed merchant name matches the contracted seller.
+1. Configure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Supabase Edge Function secrets for the activated merchant with Subscriptions enabled. Keep checkout disabled until the availability response reports version 2 and ready true. Confirm that the displayed merchant name matches the contracted seller.
 2. Check monthly and annual checkout for one administrator and check viewer denial. With separate permission for a real payment, confirm the amount, payment ID, provider subscription, captured status and billing period. Refresh Business billing after checkout. A redirect alone cannot grant access. Check Settings for received payments. Capture an actual renewal and verify cancellation at period end before general rollout.
 3. Subscription state is refreshed by Business billing, and by an administrator opening the workspace when a renewal check is due. Reconcile provider payments and refunds directly in the merchant dashboard, including closed subscriptions. Missing or mismatched provider invoice references require reconciliation. No refund is initiated by this application.
 4. Before issuing tax invoices, obtain the verified legal seller name, address, state, GST registration status and GSTIN where applicable. Agree on tax-inclusive or exclusive pricing, classification, invoice numbering, supply location, buyer details, applicable tax rates, credit notes and applicable electronic invoicing rules with an Indian tax professional. Issue through the approved accounting system and match to the payment record. A payment acknowledgement alone does not meet GST invoicing requirements.
@@ -34,7 +34,7 @@ For a managed recovery exercise, record the timestamp and source of the independ
 
 ## Release checks
 
-Require the **ZeroGraph regression** check on `main` after it passes on a pull request. It runs type checking, lint, Node tests, a fixture build, browser journeys and the disposable database suite. The **Production checks** workflow runs daily and on a successful GitHub production deployment event. For a Lovable publish without a GitHub deployment event, run it manually from Actions after publication. To reproduce locally, run `python tests/landing.py live` and `python tests/production.py`.
+Release the zerograph directory from the zerograph-rebuild branch through the Vercel project zerograph-rebuild. The build runs unit tests, then checks the compiled site, redirects, security headers, assets, API validation and protected endpoints. Confirm the preview commit before deploying that same commit to production. From zerograph, run TEST_ORIGIN=https://zerograph.in node test-migration.mjs and TEST_ORIGIN=https://zerograph.in node test-api.mjs after release. Verify billing availability separately. If checks fail, roll back to the last verified Vercel deployment and repeat the checks.
 
 Before testing account isolation on a hosted project, verify that its backend identifier and data are separate from production. Use two synthetic organizations. Check that one cannot read or change the other's activity and evidence, then downgrade and revoke an editor and recheck access in an open session. A hostname redirecting to the live app is unsuitable for this test.
 

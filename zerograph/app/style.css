@@ -12,7 +12,7 @@ a:hover{color:#008256}
 .small{height:44px;font-size:15px;padding:0 20px;gap:9px}
 .light{background:#ffffffd9;color:#143429;border:1px solid #12362a42;gap:10px}
 .btn:hover{background:#103d30;color:white}
-.hero{background:linear-gradient(90deg,#fafbf3b8,transparent 63%),url(/hills.png) center center/cover;display:flex;min-height:clamp(575px,45vw,750px);padding:75px 0}
+.hero{background:linear-gradient(90deg,#fafbf3b8,transparent 63%),url(/hills.webp) center center/cover;display:flex;min-height:clamp(575px,45vw,750px);padding:75px 0}
 .eyebrow{gap:11px;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:bold;color:#006b4a}
 .eyebrow span{background:#068158;border-radius:100%;width:8px;height:8px;box-shadow:0 0 0 4px #0784541a;margin-left:4px}
 h1{font-size:clamp(55px,6vw,94px);letter-spacing:-.065em;line-height:1.05;font-weight:500;margin:24px 0}
@@ -34,4 +34,4 @@ footer{padding:40px 0}
 summary{list-style:none;cursor:pointer}
 details nav{position:absolute;inset:100% 0 auto;background:white;display:grid;padding:24px 6%}
 @media(max-width:1023px){.features a:nth-child(odd){border:0;padding-left:0}.hero{background-position:40% center}}
-@media(max-width:639px){header>.wrap{height:70px}.brand{font-size:21px}.brand img{width:30px}.small{font-size:13px;height:38px;padding:0 13px}header .gap-6{gap:12px}.hero{background:linear-gradient(#f7f9f3 17%,#f7f9f3c9 48%,transparent 80%),url(/hills.png) 70% bottom/auto 70% no-repeat;min-height:630px;padding:55px 0 210px}.hero .wrap{margin-top:0}h1{font-size:10vw}.eyebrow{font-size:10px}.actions .btn{font-size:13px;gap:6px;padding:0 12px;height:46px}.hero p{font-size:17px}.features a{padding:0;border:none}.features{padding:36px 0}.features svg{float:left;margin-right:18px}.features p{margin-left:47px}#estimate h2{font-size:35px}}
+@media(max-width:639px){header>.wrap{height:70px}.brand{font-size:21px}.brand img{width:30px}.small{font-size:13px;height:38px;padding:0 13px}header .gap-6{gap:12px}.hero{background:linear-gradient(#f7f9f3 17%,#f7f9f3c9 48%,transparent 80%),url(/hills.webp) 70% bottom/auto 70% no-repeat;min-height:630px;padding:55px 0 210px}.hero .wrap{margin-top:0}h1{font-size:10vw}.eyebrow{font-size:10px}.actions .btn{font-size:13px;gap:6px;padding:0 12px;height:46px}.hero p{font-size:17px}.features a{padding:0;border:none}.features{padding:36px 0}.features svg{float:left;margin-right:18px}.features p{margin-left:47px}#estimate h2{font-size:35px}}

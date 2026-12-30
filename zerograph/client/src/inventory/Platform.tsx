@@ -1,3 +1,4 @@
+import { useCheckoutAvailability } from "./useCheckoutAvailability";
 import { call, countView } from "./operations";
 import { contactEmail, contactHref, ownerName } from "@/lib/contact";
 import { lazy, useEffect, useMemo, useRef, useState } from "react";
@@ -854,6 +855,8 @@ const plans = [
   },
 ];
 function Pricing({ full = false }: { full?: boolean }) {
+  const availability = useCheckoutAvailability();
+  const enquire = !availability.data;
   const Heading = full ? "h1" : "h2";
   return (
     <section id="pricing" className="lp-wrap lp-section">
@@ -861,8 +864,9 @@ function Pricing({ full = false }: { full?: boolean }) {
         <div className="lp-kicker">Pricing</div>
         <Heading>Start free. Bring your team when you’re ready.</Heading>
         <p>
-          Choose monthly or annual billing for each organization. Check billing
-          for checkout availability or request a custom Enterprise proposal.
+          {enquire && !availability.isPending
+            ? "Online checkout is currently unavailable. Request Business access or ask for a custom Enterprise proposal."
+            : "Choose monthly or annual billing for each organization, or request a custom Enterprise proposal."}
         </p>
       </div>
       <div className="lp-trio lp-plans">
@@ -887,9 +891,9 @@ function Pricing({ full = false }: { full?: boolean }) {
             </ul>
             <Link
               className={i === 1 ? "lp-button" : "lp-button lp-light"}
-              to={plan.to}
+              to={plan.name === "Business" && enquire ? "/contact?plan=Business" : plan.to}
             >
-              {plan.action}
+              {plan.name === "Business" && enquire ? "Request Business access" : plan.action}
               <ArrowRight size={16} />
             </Link>
           </article>

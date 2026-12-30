@@ -20,7 +20,7 @@ Use a separate Vercel project at this directory with the Next.js preset. Provide
 
 ## Hosting checks
 
-For a GitHub checkout use the zerograph directory as the Vercel project root. For a standalone archive use its root. Use a separate Vercel project and keep the existing production domain unchanged. Set the VITE_ variables in the build environment or in client/.env.local for local work. Never place the service role in a client file.
+For a GitHub checkout use the zerograph directory as the Vercel project root. For a standalone archive use its root. Use the zerograph-rebuild Vercel project for releases. Set the VITE_ variables in the build environment or in client/.env.local for local work. Never place the service role in a client file.
 
 Run `node check-host.mjs` with public variables exported to check Supabase Auth. After starting the build, run `node test-api.mjs` with TEST_ORIGIN set to the preview origin. These checks do not create accounts or place orders. Confirm the exact preview URLs for /dashboard and /reset-password are allowed in Auth. Avoid broad redirect wildcards.
 
@@ -32,4 +32,4 @@ The Vercel project zerograph-rebuild uses the zerograph directory on the zerogra
 
 For a protected preview, sign in to Vercel before opening /demo, /calculator and /login. Under FY 2025–26, 1,000 kWh of grid electricity should return 675 kg CO₂. Confirm email and Google sign-in with an authorised test account before cutover.
 
-The Vercel build is restricted to previews. It checks the public Supabase Auth settings before compiling. If a push is skipped because Vercel classified it as production, create a preview explicitly from the same branch. Keep the production guard until the migration has been verified.
+Vercel checks public Supabase Auth settings, runs the client test suite, builds the site and checks the compiled application locally. Promote the verified commit using production settings. Verify zerograph.in with test-migration.mjs and test-api.mjs using TEST_ORIGIN=https://zerograph.in.

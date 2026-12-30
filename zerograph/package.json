@@ -12,7 +12,9 @@
     "workspace": "npm run build --prefix client && mv client/dist/index.html client/dist/workspace-shell.html && cp -r client/dist/. public/",
     "build": "npm run workspace && next build --webpack",
     "start": "next start",
-    "dev": "npm run workspace && next dev --webpack"
+    "dev": "npm run workspace && next dev --webpack",
+    "prebuild": "npm test",
+    "postbuild": "sh verify-build.sh"
   },
   "keywords": [],
   "author": "",

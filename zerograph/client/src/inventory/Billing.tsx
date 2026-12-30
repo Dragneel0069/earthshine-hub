@@ -1,3 +1,4 @@
+import { useCheckoutAvailability } from "./useCheckoutAvailability";
 import {invoke} from "./request"
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
@@ -13,7 +14,6 @@ import {
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { useOrganization } from "@/hooks/useOrganization";
-import { accountsEnabled, supabase } from "@/integrations/supabase/client";
 import "./billing.css";
 
 const response = z.object({
@@ -269,16 +269,7 @@ function AdminBilling({ org }: { org: string }) {
 function Checkout() {
   const { user, loading } = useAuth();
   const account = useOrganization();
-  const available = useQuery({
-    queryKey: ["checkout-availability"],
-    retry: 1,
-    staleTime: 30000,
-    queryFn: async () => {
-      if (!accountsEnabled) return false;
-      const info = await billing({ action: "availability" });
-      return info?.ready === true && info.version === 2;
-    },
-  });
+  const available = useCheckoutAvailability();
   useEffect(() => {
     if (user && account.organization) {
       try {
