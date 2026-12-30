@@ -1,9 +1,13 @@
+import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { accountsEnabled } from "@/integrations/supabase/client";
 
 export function useCheckoutAvailability() {
+  const { loading } = useAuth();
+  // The initial auth event resets the query cache. Start after it settles.
   return useQuery({
-    queryKey: ["checkout-availability"],
+    queryKey: ["checkout-availability", loading],
+    enabled: !loading,
     retry: false,
     staleTime: 30000,
     queryFn: async () => {
