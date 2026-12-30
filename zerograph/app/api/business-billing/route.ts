@@ -1,2 +1,4 @@
-import {handler} from '../../../client/supabase/functions/business-billing/handler'
-export async function POST(req:Request){return handler(req,key=>process.env[key])}
+import { edge } from '../edge'
+export function POST(request: Request) {
+  return edge(request, 'business-billing')
+}

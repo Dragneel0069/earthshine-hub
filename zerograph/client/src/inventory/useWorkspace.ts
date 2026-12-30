@@ -1,3 +1,4 @@
+import { invoke } from "./request";
 import { workspaceAction, type Plan } from "./operations";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -187,7 +188,7 @@ export function useWorkspace() {
           !plan.checked ||
           Date.now() - Date.parse(plan.checked) > 12 * 3600_000)
       ) {
-        const sync = await supabase.functions.invoke("business-billing", {
+        const sync = await invoke("business-billing", {
           body: { action: "status", org: org.id },
         });
         if (!sync.error && sync.data?.state !== "unavailable")

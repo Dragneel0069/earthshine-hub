@@ -8,9 +8,9 @@ Use Node 24. Run `npm ci`, `npm test`, `npm run build`, then `npm start`. For de
 Use a separate Vercel project at this directory with the Next.js preset. Provide these environment variables through the host, never in source control.
 
 - VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are public client settings needed at build time.
-- SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are server settings for the same project. Keep the service role secret.
-- APP_ORIGIN is the exact staging origin without a trailing slash. Direct Razorpay uses RAZORPAY_CONNECTION_KEY_ID and RAZORPAY_CONNECTION_KEY (secret). Checkout is disabled without live credentials. Use mocked requests for staging. Confirm plan identifiers and webhook reconciliation before accepting payments.
-- Optional rag-chat uses OPENAI_API_KEY in Supabase. Review provider data handling before enabling. Auxiliary edge functions remain under client/supabase/functions. The billing and report handlers run in Node at /api/business-billing and /api/issue-inventory.
+- The Node endpoints /api/business-billing and /api/issue-inventory delegate to the corresponding Supabase Edge Functions. Keep service-role credentials in Supabase. Do not copy them to Vercel. The active functions are managed separately. Compare the remote versions before deploying any local function changes.
+- Vercel preview origins are read from VERCEL_URL and VERCEL_BRANCH_URL. For a custom staging hostname set APP_ORIGIN to the exact HTTPS origin.
+- Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET only in Supabase Edge Function secrets. Use the availability check before testing a transaction. Confirm plan identifiers and reconciliation before accepting payments.
 
 ## Migration and rollback
 1. Confirm ownership of the current Supabase project. Prefer retaining the existing database and Auth tenant. For a new tenant, back up the database, Auth users, storage and functions separately. Restore into isolation first. Compare migration history against client/supabase/migrations before applying missing changes.
@@ -22,7 +22,7 @@ Use a separate Vercel project at this directory with the Next.js preset. Provide
 
 For a GitHub checkout use the zerograph directory as the Vercel project root. For a standalone archive use its root. Use a separate Vercel project and keep the existing production domain unchanged. Set the VITE_ variables in the build environment or in client/.env.local for local work. Never place the service role in a client file.
 
-Run `node check-host.mjs` with public variables exported to check Supabase Auth. Add `--server` for server variable presence checks. After starting the build, run `node test-api.mjs` with TEST_ORIGIN set to the preview origin. These checks do not create accounts or place orders. Confirm the exact preview URLs for /dashboard and /reset-password are allowed in Auth. Avoid broad redirect wildcards.
+Run `node check-host.mjs` with public variables exported to check Supabase Auth. After starting the build, run `node test-api.mjs` with TEST_ORIGIN set to the preview origin. These checks do not create accounts or place orders. Confirm the exact preview URLs for /dashboard and /reset-password are allowed in Auth. Avoid broad redirect wildcards.
 
 The connected destination has a consolidated migration baseline. Do not replay the 29 historical migrations without a schema comparison. The local Supabase project name does not select a remote database.
 

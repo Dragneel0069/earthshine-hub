@@ -151,7 +151,7 @@ test("Mismatched provider data and cross-organization responses fail closed", as
 test("Only the live connector is usable and no billing secrets are exposed", async () => {
   for (const mode of ["", "rzp_test_Example", "rzp_live_Example"]) {
     const env = (name) =>
-      name === "RAZORPAY_CONNECTION_KEY_ID" ? mode : "private-fixture";
+      name === "RAZORPAY_KEY_ID" ? mode : "private-fixture";
     const r = await handler(
       new Request("https://example.org", {
         method: "POST",
@@ -169,7 +169,7 @@ test("Client price, unverified identity and non-admin memberships cannot start b
   const env = (name) =>
     ({
       SUPABASE_URL: "https://fixture.invalid",
-      RAZORPAY_CONNECTION_KEY_ID: "rzp_live_Example",
+      RAZORPAY_KEY_ID: "rzp_live_Example",
     })[name] || "private-fixture";
   const calls = [];
   const request = async (url, init) => {
@@ -272,4 +272,30 @@ test("Receipts require the right subscription, captured amount, invoice and curr
   assert.equal(saved.length, 1);
   assert.equal(saved[0].ref, id);
   assert.equal(saved[0].refunded, 500);
+});
+
+test("Preview billing accepts only the configured Vercel deployment origin", async () => {
+  const config = { VERCEL_URL: "zg-test.vercel.app" };
+  const check = async (origin) => handler(new Request("https://zg-test.vercel.app/api/business-billing", {
+    method: "POST", headers: {origin}, body: JSON.stringify({action:"availability"})
+  }), key=>config[key]);
+  const own=await check("https://zg-test.vercel.app");
+  assert.equal(own.status,200);
+  assert.equal(own.headers.get("access-control-allow-origin"),"https://zg-test.vercel.app");
+  assert.equal((await own.json()).ready,false);
+  assert.equal((await check("https://other.vercel.app")).status,403);
+  assert.equal((await check("https://zg-test.vercel.app.example.org")).status,403);
+});
+
+test("Razorpay uses direct authenticated requests with no redirects", async () => {
+  const { gateway } = await import("../supabase/functions/business-billing/handler.ts");
+  const config = {RAZORPAY_KEY_ID:"rzp_live_Fixture",RAZORPAY_KEY_SECRET:"fake"};
+  const api = gateway(k=>config[k],async (url,init)=>{
+    assert.equal(url,"https://api.razorpay.com/v1/subscriptions");
+    assert.equal(init.headers.Authorization,"Basic "+btoa("rzp_live_Fixture:fake"));
+    assert.equal(init.redirect,"error");
+    assert.equal(init.method,"POST");
+    return Response.json({id:"sub_fixture"});
+  });
+  assert.deepEqual(await api("/subscriptions",{quantity:1}),{id:"sub_fixture"});
 });

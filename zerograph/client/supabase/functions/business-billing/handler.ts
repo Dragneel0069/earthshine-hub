@@ -70,8 +70,8 @@ function database(url: string, serviceKey: string, request: Requester): Store {
 }
 
 export function gateway(env: Env, request: Requester): Gateway | null {
-  const id = env("RAZORPAY_CONNECTION_KEY_ID");
-  const key = env("RAZORPAY_CONNECTION_KEY");
+  const id = env("RAZORPAY_KEY_ID");
+  const key = env("RAZORPAY_KEY_SECRET");
   // Do not let a sandbox/test connection take visitors into a simulated sale.
   if (!key || !id || !/^rzp_live_[a-zA-Z0-9]+$/.test(id)) return null;
   return async (path, body) => {
@@ -103,9 +103,17 @@ export async function handler(
   request: Requester = fetch,
 ) {
   const origin = req.headers.get("origin");
+  const permitted = origin && (
+    origins.has(origin) ||
+    origin === env("APP_ORIGIN") ||
+    ["VERCEL_URL", "VERCEL_BRANCH_URL"].some(key => {
+      const host = env(key);
+      return !!host && origin === "https://" + host;
+    })
+  );
   const headers = {
     "Access-Control-Allow-Origin":
-      origin && origins.has(origin) ? origin : "https://zerograph.in",
+      permitted ? origin : "https://zerograph.in",
     "Access-Control-Allow-Headers":
       "authorization, x-client-info, apikey, content-type, x-supabase-api-version",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -115,7 +123,7 @@ export async function handler(
   function send(value: object, status = 200) {
     return Response.json(value, { status, headers });
   }
-  if (origin && !origins.has(origin) && origin !== env("APP_ORIGIN")) return send({ error: "origin" }, 403);
+  if (origin && !permitted) return send({ error: "origin" }, 403);
   if (req.method === "OPTIONS")
     return new Response(null, { headers, status: 204 });
   if (req.method !== "POST") return send({ error: "method" }, 405);
