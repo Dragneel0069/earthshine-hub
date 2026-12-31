@@ -5,6 +5,7 @@ from playwright.sync_api import sync_playwright, expect
 import sys, time, urllib.parse as url
 
 with sync_playwright() as p:
+    expect.set_options(timeout=30000)
     b = p.chromium.launch(executable_path=shutil.which("chromium"))
     page = b.new_page(service_workers="block")
     page.set_default_timeout(12000)

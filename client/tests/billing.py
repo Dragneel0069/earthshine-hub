@@ -1,177 +1,90 @@
-"""Test billing views against local browser fixtures only. Never sends a payment."""
+"""Guard the billing hold and verify public journeys against the built site."""
+import re
+import shutil
+import sys
+from urllib.parse import urlparse, parse_qs
 
-import shutil, sys, time
-from urllib.parse import urlparse
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect, sync_playwright
 
-base = "http://127.0.0.1:" + sys.argv[1]
-ref = "090979c3-8fad-4c74-a81b-1c000cc0ccc9"
-fake = {"ready": False, "state": "available"}
-calls = []
-errors = []
-user = {
-    "id": "admin-fixture",
-    "email": "admin@example.org",
-    "aud": "authenticated",
-    "role": "authenticated",
-    "user_metadata": {},
-    "app_metadata": {},
-}
-orgs = [
-    {
-        "user_id": user["id"],
-        "org_id": name,
-        "organizations": {"id": name, "name": name, "is_active": True},
-        "org_role": role,
-        "permissions": ["can_view_emissions"],
-        "accepted_at": "2026-01-01",
-        "is_active": True,
-    }
-    for name, role in [("Orchid", "admin"), ("Meadow", "viewer")]
-]
+base = "https://zerograph.in" if sys.argv[1] == "live" else "http://127.0.0.1:" + str(int(sys.argv[1]))
+expect.set_options(timeout=35000)
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+    context = browser.new_context(service_workers="block", reduced_motion="reduce")
+    page = context.new_page()
+    page.set_default_timeout(35000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script("Object.defineProperty(navigator,'doNotTrack',{value:'1'})")
 
+    def check_request(request):
+        url = urlparse(request.url)
+        if url.path.endswith("/business-billing") or url.hostname in {"rzp.io", "razorpay.com"} or (url.hostname or "").endswith(".razorpay.com"):
+            errors.append("Unexpected payment request " + url.path)
 
-def handler(route):
-    req = route.request
-    u = urlparse(req.url)
-    if u.hostname == "127.0.0.1" and u.path != "/api/v1/business-billing":
-        return route.continue_()
+    context.on("request", check_request)
 
-    def reply(payload):
-        return route.fulfill(
-            json=payload,
-            headers={
-                "access-control-allow-origin": "*",
-                "access-control-allow-methods": "GET,POST,OPTIONS",
-                "access-control-allow-headers": "*",
-                "access-control-expose-headers": "content-range",
-                "content-range": "*/0",
-            },
-        )
+    def visit(path):
+        result = page.goto(base + path, wait_until="domcontentloaded")
+        assert result.status == 200, (path, result.status)
+        expect(page.locator("h1").first).to_be_visible()
 
-    if req.method == "OPTIONS":
-        return reply({})
-    if u.path == "/rest/v1/rpc/zg_owner_profile":
-        return reply(False)
-    if u.path == "/rest/v1/rpc/zg_workspace":
-        return reply({"state": "trial"})
-    if u.path == "/auth/v1/token":
-        return reply(
-            {
-                "access_token": "fixture",
-                "refresh_token": "example",
-                "expires_in": 3600,
-                "expires_at": int(time.time()) + 3600,
-                "token_type": "bearer",
-                "user": user,
-            }
-        )
-    if u.path == "/rest/v1/rpc/workspace_session":
-        return reply(True)
-    if u.path == "/rest/v1/organization_members":
-        return reply(orgs)
-    if u.path == "/rest/v1/emissions_records":
-        return reply([])
-    if u.path == "/api/v1/business-billing":
-        d = req.post_data_json
-        if d["action"] == "availability":
-            return reply({"ready": fake["ready"], "version": 2})
-        calls.append(d)
-        if d["action"] == "checkout":
-            fake["state"] = "checkout"
-            fake["cadence"] = d.get("cadence", "monthly")
-        if d["action"] == "cancel":
-            fake["state"] = "ending"
-        result = {"state": fake["state"], "reference": ref}
-        if result["state"] == "checkout":
-            result["cadence"] = fake["cadence"]
-            result["url"] = "https://rzp.io/rzp/Fixture"
-        if result["state"] in ("active", "ending"):
-            result["until"] = int(time.time()) + 86400
-        return reply(result)
-    errors.append(u.path)
-    return route.abort()
+    for path, action in [("/pricing", "Request Business access"), ("/billing", "Contact us about Business")]:
+        visit(path)
+        expect(page.get_by_text("Online payments are paused", exact=False).first).to_be_visible()
+        expect(page.locator('a[href*="razorpay"],a[href*="rzp.io"]')).to_have_count(0)
+        for width in (320, 390, 768, 1440):
+            page.set_viewport_size({"width": width, "height": 850})
+            assert page.evaluate("document.documentElement.scrollWidth") <= width
+        page.get_by_role("link", name=action, exact=True).click()
+        expect(page.locator('select[name="topic"]')).to_have_value("Business subscription")
+    print("PASS enquiry-only billing, no provider requests")
 
+    visit("/factors")
+    year = page.get_by_role("combobox", name="Financial year", exact=True)
+    year.select_option("2024")
+    links = page.locator('a[href*="calculator?factor="]')
+    assert links.count() > 0
+    for href in links.evaluate_all("links => links.map(link => link.href)"):
+        assert parse_qs(urlparse(href).query)["year"] == ["2024"]
+    page.locator('a[href*="factor=grid&"]').click()
+    expect(year).to_have_value("2024")
+    url = page.url
 
-with sync_playwright() as p:
-    b = p.chromium.launch(executable_path=shutil.which("chromium"))
-    pg = b.new_page(service_workers="block", viewport={"width": 1366, "height": 900})
-    pg.route("**/*", handler)
-    pg.on("pageerror", lambda err: errors.append(str(err)))
-    expect.set_options(timeout=14000)
-    pg.set_default_timeout(15000)
+    def check_grid(pg):
+        expect(pg.get_by_label("Activity type")).to_have_value("grid")
+        expect(pg.get_by_role("combobox", name="Financial year", exact=True)).to_have_value("2024")
+        pg.get_by_label("Quantity").first.fill("1000")
+        expect(pg.locator(".zg-result")).to_contain_text("710 kg")
 
-    def button(name):
-        return pg.get_by_role("button", name=name, exact=True)
+    check_grid(page)
+    page.reload(wait_until="domcontentloaded")
+    check_grid(page)
+    tab = context.new_page()
+    tab.goto(url, wait_until="domcontentloaded")
+    check_grid(tab)
+    tab.close()
+    year.select_option("2025")
+    expect(page.locator(".zg-result")).to_contain_text("675 kg")
+    page.reload(wait_until="domcontentloaded")
+    expect(year).to_have_value("2025")
+    print("PASS financial year preserved on reload, new tab and manual change")
 
-    def link(name):
-        return pg.get_by_role("link", name=name, exact=True)
-
-    def check(text):
-        expect(pg.locator(".billing-actions")).to_contain_text(text)
-
-    try:
-        pg.goto(base + "/billing")
-        check("Checkout isn’t available yet")
-        assert not calls
-        for w in (320, 390, 768, 1440):
-            pg.set_viewport_size({"width": w, "height": 850})
-            assert pg.evaluate("document.documentElement.scrollWidth") <= w
-        fake["ready"] = True
-        button("Check again").click()
-        link("Sign in to continue").click()
-        pg.locator("#email").fill(user["email"])
-        pg.locator("#password").fill("ExampleOnly@2026")
-        button("Sign in").click()
-        check("Review your subscription")
-        assert calls == [{"action": "status", "org": "Orchid"}], calls
-        pg.get_by_label("Organization for billing").select_option("Meadow")
-        check("Administrator access required")
-        assert button("Prepare secure checkout").count() == 0
-        pg.get_by_label("Organization for billing").select_option("Orchid")
-        button("Prepare secure checkout").click()
-        expect(link("Continue to Razorpay")).to_have_attribute(
-            "href", "https://rzp.io/rzp/Fixture"
-        )
-        assert calls[-1] == {"org": "Orchid", "action": "checkout"}
-        pg.context.route(
-            "https://rzp.io/rzp/Fixture",
-            lambda r: r.fulfill(
-                content_type="text/html", body="<h1>Test checkout</h1>"
-            ),
-        )
-        with pg.expect_popup() as checkout:
-            link("Continue to Razorpay").click()
-        expect(checkout.value.locator("h1")).to_have_text("Test checkout")
-        checkout.value.close()
-        fake["state"] = "available"
-        button("Refresh status").click()
-        check("Review your subscription")
-        pg.get_by_label("Billing frequency").select_option("yearly")
-        check("Save ₹5,998")
-        button("Prepare secure checkout").click()
-        expect(link("Continue to Razorpay")).to_be_visible()
-        check("₹29,990 per year")
-        assert calls[-1] == {"org": "Orchid", "action": "checkout", "cadence": "yearly"}
-        print("PASS selected annual business ₹29,990, yearly checkout requested")
-        fake["state"] = "active"
-        button("Refresh status").click()
-        check("Business is active")
-        button("Cancel at period end").click()
-        button("Keep subscription").click()
-        assert not any(c["action"] == "cancel" for c in calls)
-        pg.set_viewport_size({"width": 320, "height": 860})
-        button("Cancel at period end").click()
-        assert pg.evaluate("document.documentElement.scrollWidth") == 320
-        button("Confirm cancellation").click()
-        check("Renewal is off")
-        assert calls[-1] == {"org": "Orchid", "action": "cancel", "reference": ref}
-        assert not errors, errors
-        print(
-            "PASS disabled checkout, mobile layout, sign-in return, administrator gate, hosted URL, refresh and confirmed cancellation"
-        )
-    except:
-        print(pg.url, pg.locator("body").inner_text()[:400], calls, errors)
-        raise
-    finally:
-        b.close()
+    page.set_viewport_size({"width": 390, "height": 844})
+    visit("/")
+    expect(page.locator('a[href*="/marketplace"]')).to_have_count(0)
+    menu = page.locator("header details")
+    toggle = menu.locator("summary")
+    toggle.click()
+    page.keyboard.press("Escape")
+    expect(menu).not_to_have_attribute("open", "")
+    expect(toggle).to_be_focused()
+    toggle.click()
+    menu.get_by_role("link", name="Platform").click()
+    expect(page).to_have_url(re.compile(r"/#platform$"))
+    expect(menu).not_to_have_attribute("open", "")
+    expect(page.locator("#platform")).to_be_in_viewport()
+    assert not errors, errors
+    assert page.goto(base + "/marketplace", wait_until="domcontentloaded").status == 404
+    print("PASS mobile menu, keyboard dismissal and retired route")
+    browser.close()

@@ -4,11 +4,11 @@ The GitHub repository owner @Dragneel0069 is the primary responder and incident 
 
 ## Detection and triage
 
-The hourly check runs the production probes defined in [monitor.mjs](monitor.mjs). Repeat a failure after 30 seconds. Compare Vercel production status and aliases with [production.json](production.json), then check Supabase health and the most recent zerograph-daily run. Record the first failure time in UTC, affected workflows, last healthy release, request IDs and whether any writes succeeded. Never paste tokens, customer documents or payment details into a ticket.
+When enabled, the hourly check runs the production probes defined in [monitor.mjs](monitor.mjs). Repeat a failure after 30 seconds. Compare Vercel production status and aliases with [production.json](production.json), then check Supabase health and the most recent zerograph-daily run. Record the first failure time in UTC, affected workflows, last healthy release, request IDs and whether any writes succeeded. Never paste tokens, customer documents or payment details into a ticket.
 
 - P1 covers failed estimates across both API paths, widespread downtime, possible data loss or unauthorized access. Acknowledge within 15 minutes, open the appropriate provider case immediately and update every 30 minutes.
 - P2 covers a single route failure, a missed daily archive, stalled checkout after activation or a failed deployment with a healthy prior release. Acknowledge within one hour. Escalate to the provider if unresolved after one hour.
-- P3 covers a configuration discrepancy without impact. Review the next business day. Checkout returning ready=false is a known launch condition until merchant activation. Treat a transition from ready=true to false as P2.
+- P3 covers a configuration discrepancy without impact. Review the next business day. Billing availability must match checkoutMode in production.json. During a hold require paused=true and ready=false. Treat unexpected activation or a failed readiness check after activation as P2.
 
 ## Containment and recovery
 

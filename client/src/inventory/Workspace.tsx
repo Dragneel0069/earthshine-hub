@@ -247,25 +247,6 @@ export default function Inventory() {
   useEffect(() => {
     setModal(undefined);
   }, [w.id]);
-  useEffect(() => {
-    if (
-      pathname !== "/dashboard" ||
-      !w.cloud ||
-      !w.role ||
-      w.loading ||
-      w.problem
-    )
-      return;
-    try {
-      const key = "zg.billingReturn";
-      const age = Date.now() - Number(sessionStorage.getItem(key));
-      sessionStorage.removeItem(key);
-      if (age >= 0 && age < 30 * 60 * 1000)
-        navigate("/billing", { replace: true });
-    } catch {
-      // The administrator can also open billing directly in Settings.
-    }
-  }, [pathname, w.cloud, w.role, w.loading, w.problem, navigate]);
   const close = () => setModal(undefined);
   const openActivity = (row?: Item) => {
     setItem(row);
@@ -475,7 +456,7 @@ export default function Inventory() {
       <a className="skip-to-content" href="#content">
         Skip to content
       </a>
-      <aside className="zg-side">{sidebar}</aside>
+      <aside className="zg-side" aria-label="Workspace navigation">{sidebar}</aside>
       <div className="zg-mobile">
         <Brand />
         <span className="zg-inline">

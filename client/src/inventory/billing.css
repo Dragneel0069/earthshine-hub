@@ -39,8 +39,7 @@
   margin-top: 13px;
   color: var(--green);
 }
-.billing-price span,
-.billing-org span {
+.billing-price span {
   font-size: 14px;
   color: var(--muted);
   letter-spacing: -0.01em;
@@ -75,20 +74,13 @@
 .billing p {
   font-size: 15px;
 }
-.billing-actions,
-.billing-confirm {
+.billing-actions {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 .billing-actions p {
   margin: 0;
-}
-.billing-confirm .lp-button {
-  background: #913427;
-}
-.billing-actions .lp-link {
-  align-self: center;
 }
 .billing-trust {
   font-size: 13px;
@@ -101,22 +93,6 @@
 .billing-trust svg {
   margin-top: 2px;
   color: var(--green);
-}
-.billing-org {
-  display: grid;
-  gap: 6px;
-  background: var(--mint);
-  padding: 13px;
-  border-radius: 10px;
-  overflow-wrap: anywhere;
-}
-.billing-org select {
-  padding: 9px;
-  border-radius: 7px;
-  border: 1px solid var(--line);
-  background: white;
-  min-width: 0;
-  width: 100%;
 }
 @media (max-width: 760px) {
   .billing {

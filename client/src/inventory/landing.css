@@ -28,7 +28,7 @@
 .lp h2 {
   font-size: clamp(32px, 3.1vw, 46px);
 }
-.lp h3 {
+.lp :is(h3, .lp-subheading) {
   font-size: 23px;
   letter-spacing: -0.035em;
   line-height: 1.28;
@@ -343,12 +343,12 @@
   font-size: 21px;
   letter-spacing: -0.04em;
 }
-.lp-screen h3 {
+.lp-screen :is(h3, .lp-subheading) {
   font-size: 15px;
   font-weight: 625;
   letter-spacing: -0.028em;
 }
-.lp-trend h3 small {
+.lp-trend :is(h3, .lp-subheading) small {
   font-size: 11px;
   font-weight: 500;
   color: var(--muted);
@@ -533,7 +533,7 @@
   z-index: 1;
   font-weight: 540;
 }
-.lp-split h3 {
+.lp-split :is(h3, .lp-subheading) {
   margin-top: 6px;
 }
 .lp-split > .lp-flex {
@@ -644,7 +644,7 @@
   flex-direction: column;
   align-items: flex-start;
 }
-.lp-trio h3 {
+.lp-trio :is(h3, .lp-subheading) {
   margin-top: 22px;
 }
 .lp-trio p {
@@ -693,7 +693,7 @@
   font-weight: 505;
 }
 .lp-list svg,
-.lp-box h3 svg {
+.lp-box :is(h3, .lp-subheading) svg {
   color: var(--green);
   width: 19px;
   height: 19px;
@@ -705,7 +705,7 @@
   background: white;
   box-shadow: 0 10px 26px #123d240a;
 }
-.lp-box h3 {
+.lp-box :is(h3, .lp-subheading) {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -849,7 +849,7 @@
   color: white;
   border-radius: 6px 6px 0 0;
 }
-.lp-paper h3 {
+.lp-paper :is(h3, .lp-subheading) {
   margin: 35px 0 6px;
   font-size: 21px;
 }
@@ -953,7 +953,7 @@
 .lp-industry > div {
   padding: 35px 12% 35px 0;
 }
-.lp-industry h3 {
+.lp-industry :is(h3, .lp-subheading) {
   margin-top: 16px;
   font-size: clamp(24px, 2.25vw, 32px);
   line-height: 1.2;
@@ -992,7 +992,7 @@
   font-size: 15px;
   margin-top: 5px;
 }
-.lp-stack h3 {
+.lp-stack :is(h3, .lp-subheading) {
   font-size: 19px;
 }
 .lp-plans {
@@ -1003,7 +1003,7 @@
   box-shadow: 0 10px 30px #05724812;
   background: linear-gradient(#f1fcf6, white 50%);
 }
-.lp-plans h3 {
+.lp-plans :is(h3, .lp-subheading) {
   margin: 0;
 }
 .lp-plans .lp-row span {
@@ -1307,7 +1307,7 @@
     padding: 9px;
     gap: 2px;
   }
-  .lp-trio h3 {
+  .lp-trio :is(h3, .lp-subheading) {
     font-size: 20px;
   }
   .lp-trio p {
@@ -1428,7 +1428,7 @@
   .lp-trio article > .lp-link {
     padding-top: 12px;
   }
-  .lp-trio h3 {
+  .lp-trio :is(h3, .lp-subheading) {
     font-size: 21px;
     margin-top: 14px;
   }
@@ -1481,7 +1481,7 @@
   .lp-plans .lp-row span {
     display: block;
   }
-  .lp-plans h3 {
+  .lp-plans :is(h3, .lp-subheading) {
     margin: 0;
   }
   .lp-plans .lp-box {
@@ -1501,7 +1501,7 @@
     padding: 14px;
     gap: 10px;
   }
-  .lp-pdf h3 {
+  .lp-pdf :is(h3, .lp-subheading) {
     font-size: 16px;
   }
   .lp-pdf .lp-link {
@@ -1588,7 +1588,7 @@
   .lp-screen h2 {
     font-size: 15px;
   }
-  .lp-screen h3 {
+  .lp-screen :is(h3, .lp-subheading) {
     font-size: 13px;
   }
   .lp-screen-head {
@@ -1639,7 +1639,7 @@
   .lp-charts > div {
     padding: 12px 9px;
   }
-  .lp-trend h3 small {
+  .lp-trend :is(h3, .lp-subheading) small {
     display: block;
     font-size: 10px;
   }
@@ -1676,7 +1676,7 @@
   .lp-paper > div {
     padding: 18px;
   }
-  .lp-paper h3 {
+  .lp-paper :is(h3, .lp-subheading) {
     margin-top: 24px;
     font-size: 19px;
   }
@@ -1712,13 +1712,13 @@
     flex-wrap: wrap;
     font-size: 11px;
   }
-  .lp-pdf > .lp-row h3 {
+  .lp-pdf > .lp-row :is(h3, .lp-subheading) {
     display: none;
   }
   .lp-footer .lp-row {
     flex-wrap: wrap;
   }
-  .lp-box h3 {
+  .lp-box :is(h3, .lp-subheading) {
     font-size: 19px;
   }
   .lp-split > .lp-flex {
@@ -1771,7 +1771,7 @@
 .lp-grid-history > div:first-child {
   padding: 6px 0;
 }
-.lp-grid-history h3 small {
+.lp-grid-history :is(h3, .lp-subheading) small {
   color: var(--muted);
   margin-left: 6px;
   font-weight: 480;

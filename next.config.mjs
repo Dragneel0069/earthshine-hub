@@ -1,5 +1,5 @@
 const pages = [
-  'marketplace', 'owner', 'verify', 'verify/:id', 'exchange',
+  'owner', 'verify', 'verify/:id', 'exchange',
   'pricing', 'billing', 'methodology', 'pilots', 'security', 'contact',
   'login', 'forgot-password', 'reset-password', 'signup', 'privacy', 'terms',
   'blog', 'quiz', 'tools/industry', 'certifications', 'demo', 'dashboard',

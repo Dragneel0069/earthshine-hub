@@ -21,7 +21,7 @@ for (const path of ['/', '/pricing', '/demo/reports', '/calculator', '/verify/ex
   assert.equal(page.headers.get('x-frame-options'), 'DENY')
   if (path !== '/') assert.match(await page.text(), /id="root"/, path)
 }
-for (const path of ['/missing-page-check', '/blog/missing-article', '/demo/missing-view']) {
+for (const path of ['/marketplace', '/missing-page-check', '/blog/missing-article', '/demo/missing-view']) {
   assert.equal((await fetch(new URL(path, origin))).status, 404, path)
 }
 const hero = await fetch(new URL('/hills.webp', origin))

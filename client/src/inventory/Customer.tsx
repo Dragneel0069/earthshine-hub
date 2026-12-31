@@ -361,7 +361,7 @@ export function CloudSettings({ w }: { w: Workspace }) {
         <h3>Payment history</h3>
         {!data.receipts.length && (
           <p>
-            No synced payments. Open Business billing and refresh after payment.
+            No payment records. Online payments are paused.
           </p>
         )}
         {data.receipts.map((r) => (
@@ -373,17 +373,6 @@ export function CloudSettings({ w }: { w: Workspace }) {
             <button className="zg-link" onClick={() => payment(r)}>
               Download receipt
             </button>
-            {r.provider_invoice &&
-              /^https:\/\/rzp\.io\//.test(r.provider_invoice) && (
-                <a
-                  className="zg-link"
-                  href={r.provider_invoice}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  Provider invoice
-                </a>
-              )}
           </div>
         ))}
       </div>

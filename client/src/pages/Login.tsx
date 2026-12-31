@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link, useNavigate } from "react-router-dom";
@@ -103,7 +103,7 @@ const Login = () => {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary mb-4">
               <Leaf className="h-6 w-6 text-primary-foreground" />
             </div>
-            <CardTitle className="text-2xl font-display">Welcome back</CardTitle>
+            <h1 className="text-2xl font-display font-semibold leading-none tracking-tight">Welcome back</h1>
             <CardDescription>
               Use Google or verify your email after entering your password.
             </CardDescription>

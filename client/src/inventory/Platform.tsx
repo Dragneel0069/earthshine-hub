@@ -1,4 +1,3 @@
-import { useCheckoutAvailability } from "./useCheckoutAvailability";
 import { call, countView } from "./operations";
 import { contactEmail, contactHref, ownerName } from "@/lib/contact";
 import { lazy, useEffect, useRef, useState } from "react";
@@ -229,7 +228,7 @@ function Estimate({
           onSubmit={(e) => {
             e.preventDefault();
             if (kg != null)
-              navigate("/calculator", {
+              navigate("/calculator?year=" + year, {
                 state: { electricity: { year, quantity: n } },
               });
           }}
@@ -342,7 +341,7 @@ function Security({ full = false }: { full?: boolean }) {
           {securityItems.map(([Icon, title, copy]) => (
             <article key={title}>
               <Icon />
-              <h3>{title}</h3>
+              <h2 className="lp-subheading">{title}</h2>
               <p>{copy}</p>
             </article>
           ))}
@@ -429,8 +428,8 @@ const plans = [
       "Two-person review and signed PDFs",
       "Supplier requests and audit exports",
     ],
-    action: "View Business plan",
-    to: "/billing",
+    action: "Request Business access",
+    to: "/contact?plan=Business",
   },
   {
     name: "Enterprise",
@@ -447,8 +446,6 @@ const plans = [
   },
 ];
 function Pricing({ full = false }: { full?: boolean }) {
-  const availability = useCheckoutAvailability();
-  const enquire = !availability.data;
   const Heading = full ? "h1" : "h2";
   return (
     <section id="pricing" className="lp-wrap lp-section">
@@ -456,16 +453,14 @@ function Pricing({ full = false }: { full?: boolean }) {
         <div className="lp-kicker">Pricing</div>
         <Heading>Start free. Bring your team when you’re ready.</Heading>
         <p>
-          {enquire && !availability.isPending
-            ? "Online checkout is currently unavailable. Request Business access or ask for a custom Enterprise proposal."
-            : "Choose monthly or annual billing for each organization, or request a custom Enterprise proposal."}
+          Online payments are paused. Contact us for Business access or an Enterprise proposal.
         </p>
       </div>
       <div className="lp-trio lp-plans">
         {plans.map((plan, i) => (
           <article key={plan.name} className="lp-box">
             <div className="lp-row">
-              <h3>{plan.name}</h3>
+              <h2 className="lp-subheading">{plan.name}</h2>
               {i === 1 && <span>For teams</span>}
             </div>
             <p>{plan.copy}</p>
@@ -483,9 +478,9 @@ function Pricing({ full = false }: { full?: boolean }) {
             </ul>
             <Link
               className={i === 1 ? "lp-button" : "lp-button lp-light"}
-              to={plan.name === "Business" && enquire ? "/contact?plan=Business" : plan.to}
+              to={plan.to}
             >
-              {plan.name === "Business" && enquire ? "Request Business access" : plan.action}
+              {plan.action}
               <ArrowRight size={16} />
             </Link>
           </article>
@@ -517,7 +512,7 @@ const questions = [
   ],
   [
     "How does Business billing work?",
-    "An organization administrator can review the Business plan and see checkout availability. Each Razorpay authorization covers up to 12 monthly payments of ₹2,999 or two annual payments of ₹29,990. Cancel renewal in your organization’s billing settings before the next payment. Contact us for Enterprise pricing.",
+    "Online payments are paused. Request Business access through the contact form. We’ll confirm pricing and next steps by email. The 30-day trial has no automatic charge.",
   ],
 ];
 function FAQ() {
@@ -562,7 +557,7 @@ function Methodology() {
         </div>
         <div className="lp-duo lp-method">
           <article>
-            <h3>Grid electricity in India</h3>
+            <h2 className="lp-subheading">Grid electricity in India</h2>
             <p>
               The location-based grid estimate uses the CEA weighted average
               including renewables. See Annexure I, page 22, column 6. One tonne
@@ -579,14 +574,14 @@ function Methodology() {
             </a>
           </article>
           <article>
-            <h3>Generating your own power</h3>
+            <h2 className="lp-subheading">Generating your own power</h2>
             <p>
               For power generation, CEA v22 Appendix B gives CO₂ factors
               including oxidation. Enter the fuel’s gross energy input in GJ on
               a gross calorific value (GCV) basis. Do not enter electrical
               output or count the same fuel in litres as well.
             </p>
-            <h3>Other activities</h3>
+            <h2 className="lp-subheading">Other activities</h2>
             <p>
               For each UK DESNZ factor, look up the row ID in the 2025 flat
               file. We divide rates per tonne by 1,000 for inputs in kg. Treat
@@ -605,7 +600,7 @@ function Methodology() {
         </div>
         <div className="lp-box">
           <div className="lp-row">
-            <h3>Factor library</h3>
+            <h2 className="lp-subheading">Factor library</h2>
             <label className="lp-period">
               {fy(year)} <ChevronDown size={15} />
               <select
@@ -686,30 +681,30 @@ function Pilots() {
       </div>
       <div className="lp-duo lp-method">
         <article>
-          <h3>One office</h3>
+          <h2 className="lp-subheading">One office</h2>
           <p>
             Compare purchased electricity with the bill, confirm the financial
             year and trace each Scope 2 figure to the grid factor.
           </p>
-          <h3>One factory</h3>
+          <h2 className="lp-subheading">One factory</h2>
           <p>
             Separate purchased electricity from on-site fuel use. Record the
             units and look for missing invoices or duplicate entries.
           </p>
-          <h3>Multiple sites</h3>
+          <h2 className="lp-subheading">Multiple sites</h2>
           <p>
             Assign each entry to a facility. Compare monthly coverage, reconcile
             the consolidated total and flag gaps before review.
           </p>
         </article>
         <article>
-          <h3>What you’ll receive</h3>
+          <h2 className="lp-subheading">What you’ll receive</h2>
           <p>
             A draft inventory, an activity file and a list of open questions.
             Independent verification requires a separate engagement with a
             qualified provider.
           </p>
-          <h3>How to assess the pilot</h3>
+          <h2 className="lp-subheading">How to assess the pilot</h2>
           <p>
             Record preparation time, missing documents and corrections. Compare
             the totals with your source records and decide whether to expand

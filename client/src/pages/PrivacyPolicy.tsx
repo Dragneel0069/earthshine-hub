@@ -26,7 +26,7 @@ By accessing or using our services, you agree to this Privacy Policy. If you do 
     content: `**Account and billing information**
 • Name, email address and company details you provide
 • Organization membership, invitations and permissions
-• Billing references and subscription status. When checkout is available, Razorpay collects payment credentials on its hosted checkout. ZeroGraph does not store card or UPI credentials.
+• Billing references and subscription status. Online payments through Razorpay are paused. ZeroGraph does not store card or UPI credentials.
 
 **Inventory and reporting information**
 • Facility and activity details, dates, quantities, units and emission factors
@@ -61,7 +61,7 @@ You can manage cookies and site data in browser settings. Clearing site data can
     content: `We may share your information in the following circumstances:
 
 **Service Providers**
-Supabase provides authentication and organization storage. Google processes sign-in requests when you choose that option. Razorpay processes payments when you use its checkout. Hosting and email providers may process the information needed to deliver the service.
+Supabase provides authentication and organization storage. Google processes sign-in requests when you choose that option. Hosting and email providers may process the information needed to deliver the service.
 
 **Organization access**
 Organization members can see records according to their permissions. See Data Security below for details of invited reviewers and public report checks.
@@ -143,13 +143,14 @@ Keep sign-in links and invitation codes private. Sign out on shared devices. Bro
 ];
 
 export default function PrivacyPolicy() {
-  const lastUpdated = "20 December 2026";
+  const lastUpdated = "31 December 2026";
 
   return (
     <div className="min-h-screen bg-background">
       <SEO title="Privacy Policy" url="/privacy" description="See how ZeroGraph handles browser workspaces, organization records, report checks, payment information and privacy requests." />
       <PublicHeader />
 
+      <main>
       {/* Hero Section */}
       <section className="relative py-16 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
@@ -280,6 +281,7 @@ export default function PrivacyPolicy() {
         </div>
       </section>
 
+      </main>
       <div className="h-20" />
     </div>
   );

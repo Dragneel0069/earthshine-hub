@@ -603,7 +603,7 @@ export function Factors({ w }: { w: Workspace }) {
                   <td>{f.source}</td>
                   <td>
                     <WorkspaceLink
-                      to={"/calculator?factor=" + f.key}
+                      to={`/calculator?factor=${f.key}&year=${w.year}`}
                       className="zg-link"
                     >
                       Use <ArrowRight size={15} />

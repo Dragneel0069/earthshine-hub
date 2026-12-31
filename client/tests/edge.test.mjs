@@ -16,14 +16,13 @@ test('Preview checks origin and forwards only a user token to the selected funct
   assert.equal((await send(billing,'Bearer a.b.c','https://unrelated.vercel.app')).status,403)
   assert.equal((await send('issue-inventory','',undefined,'availability')).status,401)
   assert.equal(mock.mock.callCount(),0)
-  for(const name of [billing,'issue-inventory']){
-    assert.equal((await send(name,'Bearer a.b.c')).status,200)
-    const [url,options]=mock.mock.calls.at(-1).arguments
-    assert.equal(url,'https://fixture.supabase.co/functions/v1/'+name)
-    assert.equal(options.headers.get('authorization'),'Bearer a.b.c')
-    assert.equal(options.headers.has('cookie'),false)
-    assert.equal(options.redirect,'error')
-  }
-  await send(billing,'Bearer a.b.c',undefined,'availability')
-  assert.equal(mock.mock.calls.at(-1).arguments[1].headers.has('authorization'),false)
+  const name='issue-inventory'
+  assert.equal((await send(name,'Bearer a.b.c')).status,200)
+  const [url,options]=mock.mock.calls.at(-1).arguments
+  assert.equal(url,'https://fixture.supabase.co/functions/v1/'+name)
+  assert.equal(options.headers.get('authorization'),'Bearer a.b.c')
+  assert.equal(options.headers.has('cookie'),false)
+  assert.equal(options.redirect,'error')
+  assert.equal((await send(billing,'Bearer a.b.c',undefined,'availability')).status,200)
+  assert.equal(mock.mock.callCount(),1)
 })

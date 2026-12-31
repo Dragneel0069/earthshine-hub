@@ -15,7 +15,6 @@ import { accountsEnabled } from "./integrations/supabase/client";
 import Password from "./inventory/Password";
 import "./inventory/workspace.css";
 import { workspaceRoutes, demoPath } from "./inventory/routes";
-const Market = lazy(() => import("./inventory/Market"));
 function Home() {
   React.useEffect(() => {
     window.location.replace("/" + window.location.search + window.location.hash);
@@ -80,7 +79,6 @@ const App = () => (
                     <Route path="/" element={<Home />} />
                     <Route path="/platform" element={<Home />} />
                     <Route path="/index.html" element={<Home />} />
-                    <Route path="/marketplace" element={<Market />} />
                     <Route path="/owner" element={<Owner />} />
                     <Route path="/verify/:id?" element={<Guest />} />
                     <Route path="/exchange" element={<Guest inbox />} />

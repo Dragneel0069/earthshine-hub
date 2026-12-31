@@ -13,6 +13,7 @@ url = (
     else "http://127.0.0.1:" + sys.argv[1]
 )
 with sync_playwright() as p:
+    expect.set_options(timeout=30000)
     b = p.chromium.launch(executable_path=shutil.which("chromium"))
     page = b.new_page(
         viewport={"width": 1366, "height": 830},

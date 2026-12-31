@@ -1,5 +1,3 @@
-import { handler } from "./handler.ts";
+import { pausedBilling } from "./paused.ts";
 
-Deno.serve((req: Request) =>
-  handler(req, (name: string) => Deno.env.get(name)),
-);
+Deno.serve(pausedBilling);

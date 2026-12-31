@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link, useNavigate } from "react-router-dom";
@@ -120,9 +120,9 @@ const Signup = () => {
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-24 items-center max-w-5xl mx-auto">
           {/* Left side - Benefits */}
           <div className="hidden lg:block">
-            <h1 className="text-3xl font-bold font-display mb-4">
+            <p className="text-3xl font-bold font-display mb-4">
               Build your carbon inventory
-            </h1>
+            </p>
             <p className="text-muted-foreground text-lg mb-8">
               Bring your activity data and emission factors together in a shared company inventory.
             </p>
@@ -142,7 +142,7 @@ const Signup = () => {
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary mb-4">
                 <Leaf className="h-6 w-6 text-primary-foreground" />
               </div>
-              <CardTitle className="text-2xl font-display">Create an account</CardTitle>
+              <h1 className="text-2xl font-display font-semibold leading-none tracking-tight">Create an account</h1>
               <CardDescription>
                 Verify your email to open a shared workspace.
               </CardDescription>

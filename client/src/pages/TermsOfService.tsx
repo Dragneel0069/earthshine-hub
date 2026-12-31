@@ -99,7 +99,7 @@ We reserve the right to investigate and take appropriate action against anyone w
     title: "7. Payment Terms",
     content: `**Subscription Plans** · Certain features require a paid subscription. By subscribing, you agree to pay all applicable fees as described on our pricing page.
 
-**Billing** · Where online checkout is available, ZeroGraph Business is billed at ₹2,999 per organization each month or ₹29,990 per year through Razorpay. One authorization covers up to 12 monthly or two annual payments. Your first organization includes a 30-day trial without automatic payment. After expiry, existing inventories and exports remain available to authorized members. Renew to create or edit cloud records. An organization administrator can turn off renewal in Business billing before the next payment. A new authorization is needed after the final payment. All fees are non-refundable except as required by law.
+**Billing** · Online payments are paused. Contact us to arrange Business access, discuss a renewal or request cancellation. The listed price is ₹2,999 per organization each month or ₹29,990 per year. Your first organization includes a 30-day trial without automatic payment. After expiry, existing inventories and exports remain available to authorized members. Renew to create or edit cloud records. All fees are non-refundable except as required by law.
 
 **Price Changes** · We may change our prices at any time. Price changes will take effect at the start of your next billing cycle.
 
@@ -164,6 +164,7 @@ const TermsOfService = () => {
       <div className="min-h-screen bg-background">
         <PublicHeader />
         
+        <main>
         {/* Hero Section */}
         <section className="py-16 bg-gradient-to-b from-muted to-background">
           <div className="container">
@@ -181,7 +182,7 @@ const TermsOfService = () => {
                 Please read these terms carefully before using ZeroGraph's services.
               </p>
               <p className="text-sm text-muted-foreground">
-                Updated 20 December 2026
+                Updated 31 December 2026
               </p>
             </div>
           </div>
@@ -251,23 +252,20 @@ const TermsOfService = () => {
             <div className="max-w-4xl mx-auto text-center">
               <h2 className="text-2xl font-bold mb-6 text-foreground">Related Documents</h2>
               <div className="flex flex-wrap justify-center gap-4">
-                <Link to="/privacy">
-                  <Button variant="outline" className="gap-2">
+                <Button asChild variant="outline" className="gap-2"><Link to="/privacy">
                     <ShieldCheck className="h-4 w-4" />
                     Privacy Policy
-                  </Button>
-                </Link>
-                <Link to="/contact">
-                  <Button className="gap-2">
+                  </Link></Button>
+                <Button asChild className="gap-2"><Link to="/contact">
                     <Mail className="h-4 w-4" />
                     Contact Us
-                  </Button>
-                </Link>
+                  </Link></Button>
               </div>
             </div>
           </div>
         </section>
 
+        </main>
         {/* Footer */}
         <footer className="border-t border-border py-8 bg-card">
           <div className="container text-center text-sm text-muted-foreground">

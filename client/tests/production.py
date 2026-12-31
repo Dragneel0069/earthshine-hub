@@ -46,14 +46,13 @@ with sync_playwright() as api:
             ):
                 expect(page.locator("body")).to_contain_text(disclosure)
         if path == "/billing":
-            status = page.get_by_role("heading", name=re.compile(
-                "Sign in to subscribe|Checkout isn’t available yet|We couldn’t verify billing"
-            ))
-            message = status.inner_text(timeout=20000)
-            print("Billing availability", message)
-            assert message != "We couldn’t verify billing"
-            if message == "Checkout isn’t available yet":
-                print("::warning::Business checkout is disabled")
+            expect(page.locator(".billing-actions")).to_contain_text("Online payments are paused")
+            expect(page.get_by_role("link", name="Contact us about Business")).to_have_attribute(
+                "href", "/contact?plan=Business"
+            )
+            for prefix in ["/api", "/api/v1"]:
+                result = page.request.post(origin + prefix + "/business-billing", data={"action":"availability"})
+                assert result.ok and result.json() == {"version": 2, "ready": False, "paused": True}
         print("PASS", path, heading)
     for alias in ("www.zerograph.in",):
         response = page.goto(f"https://{alias}/", wait_until="domcontentloaded")

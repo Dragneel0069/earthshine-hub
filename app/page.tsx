@@ -1,4 +1,5 @@
-import {ArrowRight, CirclePlay, Layers3, CalendarDays, FileChartColumn, ShieldCheck, Menu, ArrowUpRight} from 'lucide-react'
+import {ArrowRight, CirclePlay, Layers3, CalendarDays, FileChartColumn, ShieldCheck, ArrowUpRight} from 'lucide-react'
+import MobileMenu from './mobile-menu'
 import Estimate from './estimate'
 const links = <><a href="#platform">Platform</a><a href="/calculator">Calculator</a><a href="/methodology">Methodology</a><a href="/pricing">Pricing</a></>
 const benefits = [
@@ -12,7 +13,7 @@ export default function Page(){return <>
 <a href="/" className="brand"><img src="/mark.svg" width="39" height="39" alt=""/>ZeroGraph</a>
 <nav className="hidden lg:flex">{links}</nav>
 <div className="flex items-center gap-6"><a className="hidden sm:block" href="/login">Sign in</a><a className="btn small" href="/signup">Get started <ArrowUpRight size={17}/></a>
-<details className="lg:hidden"><summary aria-label="Menu"><Menu/></summary><nav>{links}<a href="/login">Sign in</a></nav></details></div>
+<MobileMenu>{links}<a href="/login">Sign in</a></MobileMenu></div>
 </div></header>
 <main><section className="hero"><div className="wrap">
 <div className="eyebrow"><span/> Built for Indian businesses</div>
@@ -22,4 +23,4 @@ export default function Page(){return <>
 </div></section>
 <section id="platform" className="wrap features grid sm:grid-cols-2 lg:grid-cols-4">{benefits.map(([Icon,title,description,url])=><a key={title} href={url}><Icon size={29} strokeWidth={1.6}/><h2>{title}</h2><p>{description}</p></a>)}</section>
 <Estimate/>
-</main><footer className="wrap flex flex-wrap gap-6"><strong className="mr-auto">ZeroGraph</strong><a href="/marketplace">Marketplace</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer></>}
+</main><footer className="wrap flex flex-wrap gap-6"><strong className="mr-auto">ZeroGraph</strong><a href="/security">Security</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer></>}

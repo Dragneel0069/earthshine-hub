@@ -1,21 +1,17 @@
-"""Check checkout navigation after the initial session event on a fresh visit."""
+"""Assert the deployment's billing mode without starting a transaction."""
+import json
 import os
-from playwright.sync_api import sync_playwright
+from pathlib import Path
+from urllib.request import Request, urlopen
 
 origin = os.getenv("TEST_ORIGIN", "http://localhost:3000")
-with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(executable_path=os.getenv("CHROME_PATH", "/usr/bin/chromium"))
-    for ready in [True, False]:
-        page = browser.new_page()
-        page.route("**/api/v1/business-billing", lambda route: route.fulfill(json={"ready": ready, "version": 2}))
-        page.goto(origin + "/pricing")
-        if ready:
-            link = page.get_by_role("link", name="View Business plan")
-            assert link.get_attribute("href", timeout=15000) == "/billing"
-        else:
-            page.get_by_text("Online checkout is currently unavailable.", exact=False).wait_for(timeout=15000)
-            link = page.get_by_role("link", name="Request Business access")
-            assert link.get_attribute("href") == "/contact?plan=Business"
-        page.close()
-    browser.close()
-    print("Both simulated checkout states passed")
+mode = json.loads((Path(__file__).resolve().parents[2] / "infra/production.json").read_text())["checkoutMode"]
+assert mode in ("enabled", "paused")
+for prefix in ["/api", "/api/v1"]:
+    req = Request(origin + prefix + "/business-billing", data=b'{"action":"availability"}',
+                  headers={"Content-Type": "application/json"})
+    with urlopen(req, timeout=30) as response:
+        status = json.load(response)
+    assert status["version"] == 2 and status["ready"] is (mode == "enabled"), status
+    assert status.get("paused", False) is (mode == "paused"), status
+print("PASS expected billing mode", mode)

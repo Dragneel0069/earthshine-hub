@@ -6,8 +6,7 @@ verify_jwt = false
 [functions.rag-chat]
 verify_jwt = false
 
-# Public availability is the only unauthenticated action. All billing reads
-# and writes verify the session with Auth and the organization admin RPC.
+# The hold exposes only public availability. No billing reads or writes run.
 [functions.business-billing]
 verify_jwt = false
 

@@ -39,7 +39,9 @@ const checks = {
     const result = await request(base + '/api/v1/business-billing', post({action:'availability'}))
     const data = await result.json()
     assert.equal(data.version, 2)
-    assert.equal(typeof data.ready, 'boolean')
+    assert.ok(['paused', 'enabled'].includes(config.checkoutMode))
+    assert.equal(data.ready, config.checkoutMode === 'enabled', 'Unexpected checkout readiness')
+    assert.equal(data.paused ?? false, config.checkoutMode === 'paused', 'Unexpected billing hold')
     console.log('Checkout ready:', data.ready)
   },
   reportAccess: () => request(base + '/api/v1/issue-inventory', post({}), 401)

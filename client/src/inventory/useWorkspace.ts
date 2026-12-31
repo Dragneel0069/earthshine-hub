@@ -1,8 +1,7 @@
-import { invoke } from "./request";
 import { workspaceAction, type Plan } from "./operations";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { workspaceRoute } from "./routes";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
@@ -157,6 +156,7 @@ export function useWorkspace() {
   const [privateMode, setPrivateMode] = useState(false);
   // Opening a public demo must never change the selected customer workspace.
   const { pathname, search, state } = useLocation();
+  const navigate = useNavigate();
   const { demo: inDemo, page, link } = workspaceRoute(pathname);
   const cloud = !!user && !privateMode && !inDemo;
   const org =
@@ -177,25 +177,7 @@ export function useWorkspace() {
     retry: 1,
     gcTime: 0,
     refetchInterval: 120000,
-    queryFn: async () => {
-      const plan = await workspaceAction<Plan>("plan", org.id);
-      // After a renewal, check the provider before showing an expired plan.
-      // A cached, paid period remains usable when the provider is unavailable.
-      if (
-        membership?.org_role === "admin" &&
-        plan.cadence &&
-        (plan.state === "expired" ||
-          !plan.checked ||
-          Date.now() - Date.parse(plan.checked) > 12 * 3600_000)
-      ) {
-        const sync = await invoke("business-billing", {
-          body: { action: "status", org: org.id },
-        });
-        if (!sync.error && sync.data?.state !== "unavailable")
-          return workspaceAction<Plan>("plan", org.id);
-      }
-      return plan;
-    },
+    queryFn: () => workspaceAction<Plan>("plan", org.id),
   });
   const canEdit =
     !cloud ||
@@ -268,13 +250,10 @@ export function useWorkspace() {
       : undefined;
   const requestedYear =
     page === "/calculator" ? Number(new URLSearchParams(search).get("year")) : 0;
-  const defaultYear = years().includes(requestedYear)
+  const year = years().includes(requestedYear)
     ? requestedYear
-    : demo ? demoYear : newest || currentYear();
-  const year =
-    choice?.id === id && choice
-      ? choice.year
-      : (estimate?.year ?? defaultYear);
+    : estimate?.year ?? (choice?.id === id ? choice?.year : undefined) ??
+      (demo ? demoYear : newest || currentYear());
   const availableYears = [
     ...new Set([...years(), ...rows.map((r) => yearOf(r.date))]),
   ].sort((a, b) => b - a);
@@ -433,7 +412,14 @@ export function useWorkspace() {
     link,
     organizations,
     years: availableYears,
-    setYear: (year: number) => setChoice({ id, year }),
+    setYear: (year: number) => {
+      setChoice({ id, year });
+      if (page === "/calculator") {
+        const params = new URLSearchParams(search);
+        params.set("year", String(year));
+        navigate({ pathname, search: params.toString() }, { replace: true, state });
+      }
+    },
     rows,
     demo,
     cloud,

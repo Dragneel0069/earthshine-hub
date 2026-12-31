@@ -831,7 +831,7 @@ def links():
     expect(link("Use")).to_have_count(19)
     for i in range(19):
         el = link("Use").nth(i)
-        value = el.get_attribute("href").split("factor=")[1]
+        value = el.get_attribute("href").split("factor=")[1].split("&")[0]
         jump(el)
         check(
             lab("Activity type").input_value() == value,

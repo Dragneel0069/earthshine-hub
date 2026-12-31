@@ -1,3 +1,5 @@
+import { pausedBilling } from '../../client/supabase/functions/business-billing/paused.ts'
+
 // Keep privileged database and payment credentials inside Supabase.
 export async function edge(req: Request, name: 'business-billing' | 'issue-inventory') {
   const reply = (status: number, error: string) =>
@@ -8,17 +10,17 @@ export async function edge(req: Request, name: 'business-billing' | 'issue-inven
     if (host) sites.push('https://' + host)
   if (process.env.NODE_ENV === 'development') sites.push(new URL(req.url).origin)
   if (origin && !sites.includes(origin)) return reply(403, 'origin')
+  if (name === 'business-billing') return pausedBilling(req)
   const body = await req.json().catch(() => null)
   if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(400, 'request')
-  const availability = name === 'business-billing' && body.action === 'availability'
   const token = req.headers.get('authorization') || ''
-  if (!availability && !/^Bearer [^. ]+\.[^. ]+\.[^. ]+$/.test(token)) return reply(401, 'sign_in')
+  if (!/^Bearer [^. ]+\.[^. ]+\.[^. ]+$/.test(token)) return reply(401, 'sign_in')
   const url = process.env.VITE_SUPABASE_URL
   const apikey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY
   if (!url || !/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) || !apikey)
     return reply(503, 'temporarily_unavailable')
   const headers = new Headers({ apikey, 'Content-Type': 'application/json' })
-  if (!availability) headers.set('Authorization', token)
+  headers.set('Authorization', token)
   try {
     const result = await fetch(url + '/functions/v1/' + name, {
       method: 'POST', headers, body: JSON.stringify(body), redirect: 'error',

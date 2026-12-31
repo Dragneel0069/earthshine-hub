@@ -1,5 +1,5 @@
 import {supabase} from '../integrations/supabase/client'
-export async function invoke(name:'business-billing'|'issue-inventory',options:{body:unknown}){
+export async function invoke(name:'issue-inventory',options:{body:unknown}){
  const {data:{session}}=await supabase.auth.getSession()
  const headers=new Headers({'Content-Type':'application/json'})
  if(session) headers.set('Authorization','Bearer '+session.access_token)

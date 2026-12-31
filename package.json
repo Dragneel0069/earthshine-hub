@@ -1,6 +1,6 @@
 {
   "name": "zerograph",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "",
   "main": "index.js",
   "directories": {
@@ -9,7 +9,7 @@
   "scripts": {
     "test": "npm test --prefix client",
     "postinstall": "npm ci --prefix client --no-audit --no-fund",
-    "workspace": "npm run build --prefix client && mv client/dist/index.html client/dist/workspace-shell.html && cp -r client/dist/. public/",
+    "workspace": "npm run build --prefix client && mv client/dist/index.html client/dist/workspace-shell.html && rm -rf public/assets && cp -r client/dist/. public/",
     "build": "npm run workspace && next build --webpack",
     "start": "next start",
     "dev": "npm run workspace && next dev --webpack",
