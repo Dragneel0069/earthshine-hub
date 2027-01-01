@@ -66,6 +66,18 @@ export async function report<T = unknown>(task: string, args: Params = {}) {
   if (error) throw Error(error.message);
   return data as T;
 }
+export type SupplierInvitation = { email: string; firm: string; topic: string };
+
+export async function createSupplierRequests(ref: Params, invitations: SupplierInvitation[]) {
+  const { data, error } = await rpc("create_supplier_requests", {
+    org: ref.org,
+    fy: ref.year,
+    invitations,
+  });
+  if (error) throw Error(error.message);
+  return data as { created: number; skipped: number };
+}
+
 export const reportIdPattern = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 export const reportIdHint = "Enter the complete report ID printed on the cover.";
 export async function lookup(id: string) {

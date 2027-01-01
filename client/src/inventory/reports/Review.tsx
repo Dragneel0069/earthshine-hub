@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { issue, retrieve, type Meta, type Exchange } from "./api";
 import { Action, Frozen } from "./Shared";
+import { SupplierBatch } from "./SupplierBatch";
 type Props = {
   refData: Record<string, unknown>;
   admin: boolean;
@@ -257,6 +258,7 @@ export function Partners({
           assurance.
         </p>
       </section>
+      {admin && <SupplierBatch refData={refData} />}
       {requests.map((x) => {
         const r = x.response,
           active =

@@ -1,3 +1,4 @@
+import { resourceDisclosures, resourceErrors, type ResourceInputs } from "./resources.ts";
 import { factors, type Factor } from "./library.ts";
 
 export const months = [
@@ -80,6 +81,7 @@ export type Profile = {
   target: string;
   requirements: Requirement[];
   screening: string[];
+  resources?: ResourceInputs;
 };
 export type Pack = {
   org: string;
@@ -342,6 +344,7 @@ export function assess(pack: Pack) {
     (+p.production > 0 && !p.unit.trim())
   )
     errors.push("Check denominators, output unit and reduction percentage.");
+  errors.push(...resourceErrors(p.resources));
   const documents = rows.filter((r) => !!r.proof?.hash).length;
   const primary = rows.filter(
     (r) => r.proof?.kind === "primary" && r.proof.hash,
@@ -459,5 +462,5 @@ export function disclosures(pack: Pack, a = assess(pack)) {
         "FY " + p.base + " · " + p.baseNote,
       ),
     );
-  return data;
+  return [...data, ...resourceDisclosures(p)];
 }

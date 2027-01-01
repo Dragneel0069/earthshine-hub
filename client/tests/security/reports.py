@@ -1,7 +1,7 @@
 """Check the full workflow against the temporary local services only."""
 
 from accounts import signup, request, rpc, record, create
-import os, subprocess, json, base64, time, hashlib, hmac, signal
+import os, subprocess, json, base64, time, hashlib, hmac, signal, shutil
 from contextlib import contextmanager
 
 
@@ -126,6 +126,12 @@ def run():
         reduction="Efficiency",
         requirements=[dict(site="Pune", scope=2, label="Grid electricity", due=[10])],
         screening=["No records available"] * 15,
+        resources=dict(
+            waterConsumption="12",
+            water="Synthetic water metering schedule",
+            plasticWaste="0.4",
+            wasteComposition="Synthetic waste manifest",
+        ),
     )
     call(e, "profile", profile=profile)
     call(e, "submit", deny)
@@ -186,6 +192,14 @@ def run():
         original.startswith(b"%PDF")
         and hashlib.sha256(original).hexdigest() == record1["sha256"]
     )
+    if shutil.which("pdftotext"):
+        contents = subprocess.run(
+            ["pdftotext", "-layout", "-", "-"], input=original, check=True, capture_output=True
+        ).stdout.decode()
+        assert "Water consumption" in contents and "12" in contents
+        assert "Synthetic water metering schedule" in contents
+        assert "Plastic waste" in contents and "0.4" in contents
+        print("PASS signed PDF includes the approved BRSR resource figures")
     if os.getenv("TEST_REPORT_DIR"):
         open(os.environ["TEST_REPORT_DIR"] + "/signed.pdf", "wb").write(original)
         json.dump(record1, open(os.environ["TEST_REPORT_DIR"] + "/public.json", "w"))

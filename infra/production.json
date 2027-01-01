@@ -16,7 +16,7 @@
     "project": "hgupqzkbphxhnesrbkba",
     "authProviders": ["email","google"],
     "merchantSecretNames": ["RAZORPAY_KEY_ID","RAZORPAY_KEY_SECRET"],
-    "functionVersions": {"business-billing":4,"issue-inventory":2,"rag-chat":3,"rag-embed":3},
+    "functionVersions": {"business-billing":4,"issue-inventory":3,"rag-chat":3,"rag-embed":3},
     "cron": {"job":"zerograph-daily","utc":"15 1 * * *","active":true,"command":"select zg_private.maintain();"}
   },
   "checkoutMode": "paused",

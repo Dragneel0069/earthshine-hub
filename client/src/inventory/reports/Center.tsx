@@ -21,6 +21,7 @@ import {
 import { example, entries } from "./draft";
 import { Setup } from "./Profile";
 import { Action } from "./Shared";
+import { FilingCheck } from "./FilingCheck";
 import { Evidence } from "./Evidence";
 import { Partners, Review } from "./Review";
 import "./reports.css";
@@ -105,6 +106,7 @@ export default function Center({ w, s, children }: Props) {
     await w.verifyExport();
     documentPdf(pack, w.demo).save("ZeroGraph-" + base + ".pdf");
   };
+  const disclosureRows = tab === 5 ? disclosures(pack, a) : [];
   const stats = [
     ["Source-months", a.covered + " / " + a.expected],
     ["Primary documents", pct(a.primary, pack.rows.length)],
@@ -205,8 +207,10 @@ export default function Center({ w, s, children }: Props) {
       )}
       {tab === 1 && (
         <Setup
+          key={w.id + ":" + w.year}
           pack={pack}
           local={!w.cloud}
+          canEdit={!w.cloud || w.canEdit}
           save={async (p) => {
             if (w.cloud) await mutate("profile", { profile: p });
             else {
@@ -230,7 +234,7 @@ export default function Center({ w, s, children }: Props) {
         <Review {...{ admin, mutate, versions, refData }} errors={a.errors} />
       )}
       {tab === 4 && w.cloud && (
-        <Partners {...{ admin, mutate, versions, refData, requests }} />
+        <Partners key={w.id + ":" + w.year} {...{ admin, mutate, versions, refData, requests }} />
       )}
       {(tab === 3 || tab === 4) && !w.cloud && (
         <section className="zg-card zg-pad zg-stack">
@@ -251,89 +255,100 @@ export default function Center({ w, s, children }: Props) {
         </section>
       )}
       {tab === 5 && (
-        <section className="zg-card zg-pad zg-stack">
-          <h2>BRSR and GRI preparation</h2>
-          <p>
-            Selected Principle 6 emissions indicators and GRI 305 metrics. E7
-            means essential indicator 7 and L2 means leadership indicator 2.
-            Confirm the applicable reporting year, boundary, gases and
-            denominators before filing. Blank figures require inputs.
-          </p>
-          <div className="rp-row">
-            <Action
-              primary
-              run={async () => {
-                await w.verifyExport();
-                download(
-                  "ZeroGraph-" + base + "-disclosures.csv",
-                  Papa.unparse(
-                    [
+        <>
+          <section className="zg-card zg-pad zg-stack">
+            <h2>BRSR and GRI preparation</h2>
+            <p>
+              Selected Principle 6 emissions, energy, water and waste indicators
+              and GRI 305 emissions metrics. E refers to essential indicators and
+              L to leadership indicators. Confirm your reporting boundary, units
+              and denominators before filing.
+            </p>
+            <div className="rp-row">
+              <button className="zg-btn" onClick={() => show(1)}>
+                Open reporting setup
+              </button>
+              <Action
+                primary
+                run={async () => {
+                  await w.verifyExport();
+                  download(
+                    "ZeroGraph-" + base + "-disclosures.csv",
+                    Papa.unparse(
                       [
-                        "Entity",
-                        "FY start",
-                        "Status",
-                        "Reference",
-                        "Indicator",
-                        "Value",
-                        "Unit",
-                        "Notes",
+                        [
+                          "Entity",
+                          "FY start",
+                          "Status",
+                          "Reference",
+                          "Indicator",
+                          "Value",
+                          "Unit",
+                          "Notes",
+                        ],
+                        ...disclosureRows.map((row) => [
+                          profile.legal,
+                          pack.year,
+                          w.demo ? "Illustrative" : "Draft",
+                          ...row,
+                        ]),
                       ],
-                      ...disclosures(pack, a).map((row) => [
-                        profile.legal,
-                        pack.year,
-                        w.demo ? "Illustrative" : "Draft",
-                        ...row,
-                      ]),
-                    ],
-                    { escapeFormulae: /^\s*[=+@-]|^[\t\r]/ },
-                  ),
-                );
-              }}
-            >
-              Download disclosure CSV
-            </Action>
-            <Action
-              run={async () => {
-                await w.verifyExport();
-                jsonFile(base, {
-                  schema: "zerograph.inventory.v1",
-                  status: w.demo ? "sample" : "draft",
-                  pack,
-                  disclosures: disclosures(pack, a),
-                });
-              }}
-            >
-              Export inventory JSON
-            </Action>
-          </div>
-          <div className="zg-scroll">
-            <table>
-              <thead>
-                <tr>
-                  {["Reference", "Indicator", "Value", "Unit", "Basis"].map(
-                    (t) => (
-                      <th key={t}>{t}</th>
+                      { escapeFormulae: /^\s*[=+@-]|^[\t\r]/ },
                     ),
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {disclosures(pack, a).map((row, i) => (
-                  <tr key={i}>
-                    {row.map((v, j) => (
-                      <td key={j}>{v || "—"}</td>
-                    ))}
+                  );
+                }}
+              >
+                Download disclosure CSV
+              </Action>
+              <Action
+                run={async () => {
+                  await w.verifyExport();
+                  jsonFile(base, {
+                    schema: "zerograph.inventory.v1",
+                    status: w.demo ? "sample" : "draft",
+                    pack,
+                    disclosures: disclosureRows,
+                  });
+                }}
+              >
+                Export inventory JSON
+              </Action>
+            </div>
+            <div className="zg-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    {["Reference", "Indicator", "Value", "Unit", "Basis"].map(
+                      (t) => (
+                        <th key={t}>{t}</th>
+                      ),
+                    )}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p>
-            Use the versioned JSON export for internal integrations. It includes
-            private information. For an approved snapshot open Approval, review
-            the version and export its frozen JSON.
-          </p>
-        </section>
+                </thead>
+                <tbody>
+                  {disclosureRows.map((row, i) => (
+                    <tr key={i}>
+                      {row.map((v, j) => (
+                        <td key={j}>{v || "—"}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Use the versioned JSON export for internal integrations. It includes
+              private information. For an approved snapshot open Approval, review
+              the version and export its frozen JSON.
+            </p>
+          </section>
+          <FilingCheck
+            key={JSON.stringify([w.id, w.year, disclosureRows])}
+            year={w.year}
+            rows={disclosureRows}
+            verifyExport={w.verifyExport}
+          />
+        </>
       )}
     </div>
   );

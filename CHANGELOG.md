@@ -1,5 +1,12 @@
 # ZeroGraph release history
 
+## 1.2.0
+
+- Added annual energy, water and waste inputs and BRSR disclosure exports, including discharge destinations, waste categories and disposal methods.
+- Added market-based Scope 2 calculations for purchased electricity using contractual and unmatched factors.
+- Added CSV batch requests for suppliers with a preview, duplicate checks and atomic creation.
+- Added local XBRL value comparison and downloadable results for selected BRSR disclosures.
+
 ## 1.1.1
 
 - Removed the carbon credit marketplace, its ordering screens and unused dependencies.

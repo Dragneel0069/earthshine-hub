@@ -288,6 +288,27 @@ def run():
     print(
         "PASS rejoining, two roles in two organizations, scoped role downgrade and revocation"
     )
+    def batch(token, invitations, status=(200,)):
+        return request(
+            "/rest/v1/rpc/create_supplier_requests",
+            token,
+            {"org": x, "fy": 2025, "invitations": invitations},
+            status=status,
+        )
+
+    supplier = {"email": "supplier@example.test", "firm": "Example Parts", "topic": "April parts"}
+    request_path = "/rest/v1/rpc/report_workspace"
+    load = {"task": "load", "args": {"org": x, "year": 2025}}
+    batch(b, [supplier], status=denied)
+    batch(None, [supplier], status=denied)
+    batch(a, [{**supplier, "email": email}], status=denied)
+    before = request(request_path, a, load)["requests"]
+    batch(a, [supplier, {**supplier, "email": "invalid"}], status=(400,))
+    assert request(request_path, a, load)["requests"] == before
+    assert batch(a, [supplier, supplier]) == {"created": 1, "skipped": 1}
+    assert batch(a, [supplier]) == {"created": 0, "skipped": 1}
+    assert len(request(request_path, a, load)["requests"]) == len(before) + 1
+    print("PASS supplier batch authorization, atomic rollback and repeat upload")
     request("/auth/v1/logout", a, method="POST")
     assert request(activities, a) == [] and request(accounts, a) == []
     print("PASS signed-out session loses data access")

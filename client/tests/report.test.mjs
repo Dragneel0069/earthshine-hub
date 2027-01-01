@@ -92,3 +92,53 @@ test("Missing activity and an entered zero are distinct in disclosure exports", 
   assert.equal(value("Scopes 1 + 2 / revenue"), "");
   assert.equal(value("All entered scopes / revenue"), "0");
 });
+
+test("Resource disclosures distinguish zero from missing inputs and calculate intensities", () => {
+  const p = inventory();
+  const old = disclosures(p);
+  p.profile.ppp = "2000";
+  p.profile.production = "20";
+  p.profile.unit = "part";
+  p.profile.resources = {
+    renewableEnergy: "0",
+    nonRenewableEnergy: "40",
+    energy: "Annual meter and fuel reconciliation",
+    waterWithdrawal: "18",
+    water: "Calibrated site meter",
+    wasteGenerated: "2",
+  };
+  const byLabel = Object.fromEntries(disclosures(p).map((row) => [row[1], row[2]]));
+  assert.equal(byLabel["Renewable share"], "0");
+  assert.equal(byLabel["Total energy consumed"], "40");
+  assert.equal(byLabel["Energy intensity / PPP-adjusted turnover"], "0.02");
+  assert.equal(byLabel["Water consumption"], "");
+  assert.equal(byLabel["Water consumption intensity / physical output"], "");
+  assert.equal(byLabel["Waste intensity / physical output"], "0.1");
+  assert.ok(assess(p).errors.some((message) => message.startsWith("Waste figures")));
+  assert.equal(disclosures({ ...p, profile: { ...inventory().profile } }).length, old.length);
+});
+
+test("BRSR destination and waste breakdowns calculate totals only when complete", () => {
+  const p = inventory();
+  p.profile.resources = {
+    discharge: "Discharge register",
+    dischargeSurface: "20",
+    dischargeGround: "0",
+    dischargeSea: "0",
+    dischargeThirdParty: "10",
+    dischargeOther: "0",
+    wasteDisposal: "Waste manifests",
+    wasteIncinerated: "1",
+    wasteLandfilled: "0",
+    wasteComposition: "Waste register",
+    plasticWaste: "0.3",
+    electronicWaste: "0",
+  };
+  const rows = disclosures(p);
+  const value = (label) => rows.find((row) => row[1] === label)?.[2];
+  assert.equal(value("Total water discharged across destinations"), "30");
+  assert.equal(value("Discharge to groundwater"), "0");
+  assert.equal(value("Total waste disposed of across methods"), "");
+  assert.equal(value("Waste generated across reported categories"), "");
+  assert.deepEqual(assess(p).errors, []);
+});

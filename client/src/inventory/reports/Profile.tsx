@@ -10,7 +10,9 @@ import {
   type Profile,
   type Requirement,
 } from "./api";
+import { resourceErrors, resourceGroups } from "../../../supabase/functions/issue-inventory/resources.ts";
 import { Action } from "./Shared";
+import { ScopeTwo } from "./ScopeTwo";
 const fields = [
   ["legal", "Legal entity"],
   ["sector", "Industry"],
@@ -36,10 +38,12 @@ export function Setup({
   pack,
   save,
   local,
+  canEdit,
 }: {
   pack: Pack;
   save: (profile: Profile) => Promise<void>;
   local: boolean;
+  canEdit: boolean;
 }) {
   const { rows, year } = pack;
   const [p, set] = useState<Profile>(() => ({
@@ -48,6 +52,7 @@ export function Setup({
   }));
   const [extra, add] = useState({ site: "", label: "", scope: 1 });
   const changes = (patch: Partial<Profile>) => set({ ...p, ...patch });
+  const resourceChecks = resourceErrors(p.resources);
   const stats = assess({ ...pack, profile: p });
   function revise(i: number, due: number[]) {
     changes({
@@ -133,6 +138,59 @@ export function Setup({
             </label>
           ))}
         </div>
+        <ScopeTwo
+          rows={rows}
+          disabled={!canEdit}
+          apply={(market, marketNote) => changes({ market, marketNote })}
+        />
+      </section>
+      <section className="zg-card zg-pad zg-stack">
+        <h2>Energy, water and waste</h2>
+        <p>
+          Enter annual totals and their sources for selected BRSR Principle 6
+          and BRSR Core metrics. Leave unknown amounts blank and use zero only
+          when the records confirm it. Figures and source notes appear in
+          disclosure exports and the detailed inventory. Avoid confidential
+          information in source notes.
+        </p>
+        {resourceGroups.map(({ key, label, ref, unit, fields, help }) => (
+          <fieldset className="rp-item zg-stack" key={key} disabled={!canEdit}>
+            <legend>{label} · {ref}</legend>
+            <p>{help}</p>
+            <div className="rp-grid">
+              {fields.map((f) => (
+                <label className="zg-label" key={f.key}>
+                  {f.label} ({unit})
+                  <input
+                    type="number"
+                    min={0}
+                    step="any"
+                    value={p.resources?.[f.key] ?? ""}
+                    onChange={(event) =>
+                      changes({ resources: { ...p.resources, [f.key]: event.target.value } })
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+            <label className="zg-label">
+              {label} source and calculation basis
+              <textarea
+                maxLength={500}
+                rows={2}
+                value={p.resources?.[key] ?? ""}
+                onChange={(event) =>
+                  changes({ resources: { ...p.resources, [key]: event.target.value } })
+                }
+              />
+            </label>
+          </fieldset>
+        ))}
+        {!!resourceChecks.length && (
+          <ul className="rp-list">
+            {resourceChecks.map((message) => <li key={message}>{message}</li>)}
+          </ul>
+        )}
       </section>
       <section className="zg-card zg-pad zg-stack">
         <h2>
@@ -268,7 +326,7 @@ export function Setup({
         </div>
       </section>
       <div className="rp-save rp-row">
-        <Action primary run={() => save(p)}>
+        <Action primary disabled={!canEdit || !!resourceChecks.length} run={() => save(p)}>
           {local ? "Apply to this draft" : "Save reporting setup"}
         </Action>
         <span>

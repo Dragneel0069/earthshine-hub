@@ -1,3 +1,4 @@
+import { resourceDisclosures } from "./resources.ts";
 import type { jsPDF } from "jspdf";
 import type { autoTable } from "jspdf-autotable";
 import type QR from "qrcode-generator";
@@ -452,6 +453,20 @@ export function render(
     [48, 64, 34, 32],
     7.7,
   );
+  const resources = resourceDisclosures(p);
+  if (resources.length) {
+    page(
+      "06    /    Disclosures",
+      "Energy, water and waste",
+      "Selected Principle 6 resource metrics. Blank values indicate missing inputs.",
+    );
+    grid(
+      ["Reference", "Measure", "Value", "Unit", "Basis"],
+      resources,
+      [23, 44, 25, 30, 56],
+      7.5,
+    );
+  }
   para(
     "Check turnover, PPP adjustment, physical output, gas coverage and boundary against the applicable filing year. This extract is incomplete for regulatory filing.",
     9,

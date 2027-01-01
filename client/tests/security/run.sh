@@ -44,6 +44,7 @@ cat supabase/migrations/20260125{1749,1751,1812,2334}* supabase/migrations/20260
 "${psql_local[@]}" < supabase/migrations/20261220034500_inventory_reports.sql
 "${psql_local[@]}" < supabase/migrations/20261220160000_business_operations.sql
 "${psql_local[@]}" < supabase/migrations/20261220214000_dashboard_owner.sql
+"${psql_local[@]}" < supabase/migrations/20261231180000_bulk_supplier_requests.sql
 "${stack[@]}" up -d rest
 wait_for_http http://127.0.0.1:58422/
 python tests/security/gateway.py & api_pid=$!
@@ -59,3 +60,4 @@ VITE_SUPABASE_URL=http://127.0.0.1:58421 VITE_SUPABASE_PROJECT_ID=localfixture \
 PORT=58420 node "$stage/serve.mjs" & web_pid=$!
 wait_for_http http://127.0.0.1:58420/
 python tests/security/browser.py
+python tests/reports.py 58420

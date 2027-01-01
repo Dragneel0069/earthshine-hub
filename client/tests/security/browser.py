@@ -85,6 +85,27 @@ def test():
             owner.goto(UI + "/settings")
             expect(owner.get_by_role("heading", name="Team access")).to_be_visible()
             print("PASS verified signup, organization, draft and admin controls")
+            owner.goto(UI + "/reports")
+            button(owner, "Setup").click()
+            owner.get_by_label("Water consumption (kL)", exact=True).fill("12")
+            owner.get_by_label("Water source and calculation basis").fill("Synthetic water meter")
+            button(owner, "Save reporting setup").click()
+            expect(owner.get_by_text("Changes saved", exact=True)).to_be_visible()
+            owner.reload()
+            button(owner, "Setup").click()
+            expect(owner.get_by_label("Water consumption (kL)", exact=True)).to_have_value("12")
+            button(owner, "Partners").click()
+            owner.get_by_label("Supplier requests CSV").set_input_files({
+                "name": "requests.csv",
+                "mimeType": "text/csv",
+                "buffer": b"email,firm,topic\nfixture-supplier@example.test,Parts Company,April purchases\n",
+            })
+            expect(owner.get_by_text("Preview of 1 requests")).to_be_visible()
+            button(owner, "Create supplier requests").click()
+            expect(owner.get_by_role("status").filter(has_text="1 created")).to_be_visible()
+            expect(owner.get_by_role("heading", name="Parts Company · Supplier · April purchases")).to_be_visible()
+            print("PASS annual resource inputs persist and CSV supplier upload creates a request")
+            owner.goto(UI + "/settings")
             owner.get_by_label("Monthly reminder inside the workspace").check()
             owner.get_by_label("Create a monthly inventory draft").check()
             button(owner, "Save schedule").click()
