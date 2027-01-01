@@ -12,10 +12,12 @@ const features = [
     'Scope 1, 2 and 3 activity records by facility and Indian financial year',
     'Bill scanning, CSV and Excel uploads, and reusable accounting or utility CSV mappings',
     'Emission-factor suggestions, evidence checks, unusual-quantity flags and prior-year comparisons',
+    'Authenticated activity and interval meter imports with draft review',
   ] },
   { icon: FileChartColumn, title: 'Prepare disclosures', items: [
     'ISO 14064-1 inventory reporting controls and two-person approval',
     'Selected BRSR Core and GRI figures, resource metrics, and XBRL value checks',
+    'IFRS S2 and ESRS E1 workpapers, international disclosure registers, and template-based XBRL updates',
     'Draft and issued PDFs, disclosure CSVs, inventory exports and evidence packs',
   ] },
   { icon: Users, title: 'Collect supplier evidence', items: [
@@ -27,6 +29,7 @@ const features = [
     'Cradle-to-gate product footprints with documented input allocation',
     'CBAM shipment worksheets using supplied embedded emissions intensities',
     'Group inventory consolidation with equity share and documented eliminations',
+    'Lifecycle and bill-of-materials calculations, eco-design comparisons, and passport working-data exports',
   ] },
   { icon: Zap, title: 'Reconcile purchased electricity', items: [
     'Separate location-based and market-based Scope 2 results',
@@ -42,6 +45,7 @@ const features = [
     'Climate risk register with assessed likelihood, severity and mitigation',
     'Impact and financial materiality assessed separately with evidence and owners',
     'Workspace collaboration with administrator, editor and viewer permissions',
+    'Financed-emissions estimates, credit-loss scenarios, sustainable lending KPIs, and Sentinel-2 scene search',
   ] },
   { icon: ShieldCheck, title: 'Verify and share with confidence', items: [
     'Digital signatures and QR-based status checks for issued inventory PDFs',
