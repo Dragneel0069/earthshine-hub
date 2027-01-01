@@ -930,6 +930,7 @@ export type Database = {
         Returns: string
       }
       zg_count: { Args: { kind: string }; Returns: undefined }
+      zg_free_estimate: { Args: { p_kwh?: number | null }; Returns: Json }
       zg_operations: { Args: { op: string; params?: Json }; Returns: Json }
       zg_owner_profile: { Args: Record<PropertyKey, never>; Returns: Json }
       zg_receipt: {

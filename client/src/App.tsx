@@ -14,7 +14,7 @@ import { Navigate, Link } from "react-router-dom";
 import { accountsEnabled } from "./integrations/supabase/client";
 import Password from "./inventory/Password";
 import "./inventory/workspace.css";
-import { workspaceRoutes, demoPath } from "./inventory/routes";
+import { workspaceRoutes } from "./inventory/routes";
 function Home() {
   React.useEffect(() => {
     window.location.replace("/" + window.location.search + window.location.hash);
@@ -25,13 +25,15 @@ const Owner = lazy(() => import("./inventory/Owner"));
 const Inventory = lazy(() => import("./inventory/Workspace"));
 const Guest = lazy(() => import("./inventory/reports/Guest"));
 import Platform from "./inventory/Platform";
+const PublicDemo = lazy(() => import("./pages/PublicDemo"));
+const FreeEstimate = lazy(() => import("./pages/FreeEstimate"));
+const Assurance = lazy(() => import("./pages/Assurance"));
 const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
 
-const Calculators = lazy(() => import("./pages/Calculators"));
 const Certifications = lazy(() => import("./pages/Certifications"));
 const Blog = lazy(() => import("./pages/Blog"));
 const SustainabilityQuiz = lazy(() => import("./pages/SustainabilityQuiz"));
@@ -44,11 +46,10 @@ function LocalOnly() {
       <section className="zg-card zg-pad zg-stack">
         <h1>Local edition</h1>
         <p>
-          Account access and workspace creation require a configured Supabase
-          project. You can explore the sample inventory here.
+          Account access requires a configured Supabase project. You can explore the sample inventory here.
         </p>
         <Link to="/demo" className="zg-btn primary">
-          Explore demo
+          Explore sample inventory
         </Link>
       </section>
     </main>
@@ -61,6 +62,11 @@ function AccountBoundary({ children }: { children: React.ReactNode }) {
       {children}
     </OrganizationProvider>
   );
+}
+function SubscribedWorkspace() {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="zg zg-center">Checking account…</div>;
+  return user ? <Inventory /> : <Navigate to="/demo" replace />;
 }
 const App = () => (
   <GlobalErrorBoundary>
@@ -82,15 +88,17 @@ const App = () => (
                     <Route path="/owner" element={<Owner />} />
                     <Route path="/verify/:id?" element={<Guest />} />
                     <Route path="/exchange" element={<Guest inbox />} />
-                    {workspaceRoutes
-                      .flatMap((path) => [path, demoPath(path)])
-                      .map((path) => (
-                        <Route key={path} path={path} element={<Inventory />} />
-                      ))}
+                    <Route path="/demo" element={<PublicDemo />} />
+                    <Route path="/demo/*" element={<Navigate to="/demo" replace />} />
+                    <Route path="/free-estimate" element={accountsEnabled ? <FreeEstimate /> : <LocalOnly />} />
+                    <Route path="/assurance" element={<Assurance />} />
+                    <Route path="/methodology" element={<Navigate to="/assurance" replace />} />
+                    {workspaceRoutes.map((path) => (
+                      <Route key={path} path={path} element={<SubscribedWorkspace />} />
+                    ))}
                     {[
                       "/pricing",
                       "/billing",
-                      "/methodology",
                       "/pilots",
                       "/security",
                       "/contact",
@@ -136,7 +144,7 @@ const App = () => (
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/blog/:slug" element={<Blog />} />
                     <Route path="/quiz" element={<SustainabilityQuiz />} />
-                    <Route path="/tools/industry" element={<Calculators />} />
+                    <Route path="/tools/industry" element={<Navigate to="/free-estimate" replace />} />
                     <Route
                       path="/certifications"
                       element={<Certifications />}

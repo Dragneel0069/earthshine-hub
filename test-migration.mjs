@@ -8,13 +8,16 @@ for (const path of ['/platform', '/index.html']) {
   assert.equal(redirect.status, 308)
   assert.equal(new URL(redirect.headers.get('location'), origin).href, new URL('/?source=legacy', origin).href)
 }
+const methodology = await fetch(new URL('/methodology', origin), {redirect:'manual'})
+assert.equal(methodology.status, 308)
+assert.equal(new URL(methodology.headers.get('location'), origin).pathname, '/assurance')
 const worker = await fetch(new URL('/sw.js', origin))
 assert.match(worker.headers.get('content-type'), /javascript/)
 assert.match(worker.headers.get('cache-control'), /no-store/)
 assert.match(await worker.text(), /registration\.unregister/)
 console.log('Homepage, legacy redirects and offline upgrade script verified on', origin.host)
 
-for (const path of ['/', '/pricing', '/demo/reports', '/calculator', '/verify/example', '/blog/understanding-scope-emissions']) {
+for (const path of ['/', '/pricing', '/free-estimate', '/assurance', '/demo/reports', '/calculator', '/verify/example', '/blog/understanding-scope-emissions']) {
   const page = await fetch(new URL(path, origin))
   assert.equal(page.status, 200, path)
   assert.match(page.headers.get('content-security-policy') || '', /frame-ancestors 'none'/)

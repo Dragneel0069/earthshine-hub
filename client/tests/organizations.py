@@ -3,6 +3,7 @@
 import shutil
 from playwright.sync_api import sync_playwright, expect
 import sys, time, urllib.parse as url
+from datetime import datetime, timedelta, timezone
 
 with sync_playwright() as p:
     expect.set_options(timeout=30000)
@@ -104,9 +105,27 @@ with sync_playwright() as p:
     )
 
     authorized = True
+    plan = "active"
+    estimate = None
     owner_requests = []
 
+    now = datetime.now(timezone.utc)
+    supplier_requests = [
+        dict(
+            id="00000000-0000-4000-8000-00000000000" + str(index),
+            kind="supplier",
+            recipient="fixture@example.test",
+            firm=firm,
+            topic="Meter readings",
+            created=(now - timedelta(days=age)).isoformat(),
+            expires=(now + timedelta(days=30-age)).isoformat(),
+            **({"responded": now.isoformat()} if index == 3 else {}),
+        )
+        for index, firm, age in [(1, "Overdue supplier", 10), (2, "New supplier", 2), (3, "Answered supplier", 15)]
+    ]
+
     def handler(route):
+        global estimate
         request = route.request
         u = url.urlparse(request.url)
         if u.hostname == "127.0.0.1":
@@ -167,11 +186,38 @@ with sync_playwright() as p:
                     office["reviews"].append(args)
             return reply(office)
         if u.path == "/rest/v1/rpc/zg_workspace":
-            return reply({"state": "trial"})
+            return reply({"state": plan})
+        if u.path == "/rest/v1/rpc/zg_free_estimate":
+            assert request.headers.get("authorization") == "Bearer fixture-session"
+            quantity = request.post_data_json["p_kwh"]
+            if quantity is not None and estimate is None:
+                estimate = {"used": True, "kwh": quantity, "kg": quantity * 0.675, "gas": "CO₂",
+                            "period": "FY 2025–26", "source": "Central Electricity Authority v22"}
+            return reply(estimate or {"used": False})
         if u.path in ("/rest/v1/rpc/workspace_session", "/rest/v1/rpc/has_permission"):
             return reply(True)
         if u.path == "/rest/v1/organization_members":
             return reply(orgs)
+        if u.path == "/rest/v1/rpc/report_workspace":
+            cmd = request.post_data_json
+            args = cmd["args"]
+            if cmd["task"] == "view":
+                name = args["org"]
+                allowed = any(o["org_id"] == name and o["org_role"] != "viewer" for o in orgs)
+                if not allowed:
+                    return route.fulfill(status=403, json={"message": "Report access required"},
+                                         headers={"access-control-allow-origin": "*"})
+                divisor = 1 if name == "Ocean" else 2
+                scopes = [{"factor": {"scope": 1}, "kg": 1000 * divisor},
+                          {"factor": {"scope": 2}, "kg": 500 * divisor}]
+                if name == "River":
+                    scopes.append({"factor": {"scope": 3}, "kg": 3000})
+                return reply({
+                    "meta": {"state": "issued", "id": args["id"], "version": 1, "digest": "d" * 64},
+                    "pack": {"rows": scopes, "year": args["year"]},
+                })
+            assert cmd["task"] == "load" and args["org"] == "Ocean"
+            return reply({"pack": {"rows": [], "baseline": None}, "versions": [], "requests": supplier_requests})
         if u.path == "/rest/v1/emissions_records":
             if request.method == "POST":
                 new = request.post_data_json
@@ -218,16 +264,8 @@ with sync_playwright() as p:
         assert len(data["River"]) == 1
         base = "http://127.0.0.1:" + sys.argv[1]
         page.goto(base + "/demo")
-        expect(page.locator(".zg-switch")).to_contain_text("Demo workspace")
-        page.get_by_role("link", name="Calculator", exact=True).click()
-        page.reload()
-        expect(page.locator(".zg-switch")).to_contain_text("Demo workspace")
-        page.get_by_label("Quantity").fill("1000")
-        page.get_by_role("button", name="Save activity").click()
-        expect(page.locator(".zg-switch")).to_contain_text("Demo workspace")
-        expect(
-            page.get_by_role("heading", name="Activity log", exact=True)
-        ).to_be_visible()
+        expect(page.locator("h1")).to_contain_text("Explore a sample inventory")
+        expect(page.get_by_label("Quantity")).to_have_count(0)
         assert len(data["River"]) == 1 and len(data["Ocean"]) == 2
         page.goto(base + "/dashboard")
         expect(page.locator(".zg-switch")).to_contain_text("River")
@@ -292,10 +330,80 @@ with sync_playwright() as p:
         assert len(owner_requests) == before
         print("PASS public email match alone reveals no operations or metrics")
         page.goto(base + "/dashboard")
-        page.locator(".zg-person").click()
+        page.locator(".zg-switch").click()
+        page.locator(".zg-option").filter(has_text="Ocean").click()
+        page.goto(base + "/reports")
+        expect(page.get_by_role("button", name="Setup", exact=True)).to_be_visible()
+        expect(page.get_by_role("heading", name="Supplier follow-ups")).to_have_count(0)
+        orgs[0]["org_role"] = "admin"
+        page.reload()
+        page.get_by_role("button", name="Review supplier follow-ups").click()
+        table = page.get_by_role("table", name="Unanswered supplier requests", exact=False)
+        expect(table).to_contain_text("Overdue supplier")
+        expect(table).not_to_contain_text("New supplier")
+        expect(table).not_to_contain_text("Answered supplier")
+        page.get_by_label("Show supplier requests").select_option("all")
+        expect(table).to_contain_text("New supplier")
+        expect(table).not_to_contain_text("Answered supplier")
+        draft = page.get_by_role("link", name="Open reminder draft for Overdue supplier · Meter readings")
+        assert draft.get_attribute("href").startswith("mailto:fixture@example.test?")
+        with page.expect_download() as calendar:
+            page.get_by_role("button", name="Download supplier reminders").click()
+        content = calendar.value.path().read_text()
+        assert "BEGIN:VALARM" in content and "fixture@example.test" not in content
+        print("PASS supplier follow-up queue, administrator access, calendar and email draft")
+        scorecards = page.locator("section").filter(has=page.get_by_role("heading", name="Supplier climate scorecards"))
+        scorecards.get_by_label("Supplier request to assess").select_option(label="Answered supplier · Meter readings")
+        scorecards.get_by_role("button", name="Add supplier scorecard").click()
+        for key in ("Emissions inventory coverage", "Emissions data quality", "Reduction targets and actions", "Measured reduction progress"):
+            scorecards.get_by_label(key, exact=False).select_option("4")
+        scorecards.get_by_label("Assessor").fill("Reporting manager")
+        scorecards.get_by_label("Assessment evidence and rationale").fill("Synthetic supplier response and signed inventory")
+        expect(scorecards.get_by_text("Climate practice score 80 / 100")).to_be_visible()
+        scorecards.get_by_role("button", name="Save supplier scorecards").click()
+        with page.expect_download() as scorecard:
+            scorecards.get_by_role("button", name="Download supplier scorecards").click()
+        assert "80,Reporting manager" in scorecard.value.path().read_text()
+        print("PASS supplier scorecard assessment, score calculation and export")
+        page.get_by_role("button", name="Group inventory", exact=True).click()
+        page.get_by_label("Group boundary and subsidiaries").fill("Ocean and River, same reporting period")
+        page.get_by_label("Consolidation method").select_option("equity")
+        company1 = page.get_by_role("group", name="Entity inventory 1")
+        company2 = page.get_by_role("group", name="Entity inventory 2")
+        company1.get_by_label("Issued report ID").fill("00000000-0000-4000-8000-000000000011")
+        company2.get_by_label("Source organization").select_option("River")
+        company2.get_by_label("Issued report ID").fill("00000000-0000-4000-8000-000000000012")
+        company2.get_by_label("Equity share (%)").fill("50")
+        page.get_by_label("Scope 1 intercompany elimination (tCO₂e)").fill("0.5")
+        page.get_by_label("Elimination sources and rationale").fill("Synthetic overlap reconciliation")
+        page.get_by_role("button", name="Calculate group inventory").click()
+        expect(page.get_by_text("Could not load an issued inventory for River", exact=False)).to_be_visible()
+        orgs[1]["org_role"] = "editor"
+        page.get_by_role("button", name="Calculate group inventory").click()
+        expect(page.get_by_text("At least one entity has missing scope data", exact=False)).to_be_visible()
+        balances = page.get_by_role("table", name="Group scope balances")
+        expect(balances.get_by_role("row").nth(1)).to_contain_text("1.5")
+        expect(balances.get_by_role("row").nth(3)).to_contain_text("1.5")
+        with page.expect_download() as group:
+            page.get_by_role("button", name="Download group inventory draft").click()
+        contents = group.value.path().read_text()
+        assert "Synthetic overlap reconciliation" in contents and ("d" * 64) in contents
+        print("PASS permitted issued sources, equity share, scope gaps, eliminations and group export")
+        plan = "expired"
+        page.goto(base + "/dashboard")
+        expect(page.get_by_role("heading", name="Subscription required")).to_be_visible()
+        expect(page.get_by_role("button", name="Add activity")).to_have_count(0)
+        page.get_by_role("link", name="Open my free estimate").click()
+        page.get_by_label("Purchased grid electricity (kWh)").fill("1000")
+        page.get_by_role("button", name="Use my free calculation").click()
+        expect(page.get_by_role("status").filter(has_text="675 kg")).to_be_visible()
+        page.reload()
+        expect(page.get_by_role("status").filter(has_text="675 kg")).to_be_visible()
+        expect(page.get_by_label("Purchased grid electricity (kWh)")).to_have_count(0)
+        print("PASS expired subscription, one-time estimate and saved result after reload")
+        page.goto(base + "/dashboard")
         page.get_by_role("button", name="Sign out").click()
-        expect(page.locator(".zg-switch")).to_contain_text("My inventory")
-        expect(page.locator(".zg-figure")).to_have_text("—")
+        expect(page.locator("h1")).to_contain_text("Explore a sample inventory")
         assert not errors, errors
         print(
             "PASS mocked auth, account selection, org-scoped totals, draft insert, viewer role, sign out"

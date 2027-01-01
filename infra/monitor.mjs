@@ -30,9 +30,9 @@ const checks = {
   },
   estimates: async () => {
     for (const path of ['/api/estimate','/api/v1/estimate']) {
-      const result = await request(base + path, post({key:'grid',amount:1000}))
+      const result = await request(base + path, post({key:'grid',amount:1000}), 401)
       assert.equal(result.headers.get('api-version'), '1')
-      assert.equal((await result.json()).kg, 675)
+      assert.equal((await result.json()).error, 'sign_in')
     }
   },
   billing: async () => {

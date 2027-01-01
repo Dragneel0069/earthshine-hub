@@ -7,7 +7,7 @@ const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 export const accountsEnabled = !!(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
 
-// A source distribution without credentials still supports the local inventory.
+// A source distribution without credentials can render the public sample.
 // The reserved .invalid endpoint cannot connect to a real backend.
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";

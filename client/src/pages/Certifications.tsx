@@ -53,8 +53,8 @@ export default function Certifications() {
             units, then repeat the multiplication. Request an explanation for
             any proxy.
           </p>
-          <Link className="lp-link" to="/methodology">
-            Find an emission factor <ArrowRight />
+          <Link className="lp-link" to="/assurance">
+            Read about reporting standards <ArrowRight />
           </Link>
         </article>
         <article>

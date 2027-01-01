@@ -20,10 +20,19 @@ async function post(path, body, expectedStatus = 200) {
   return responses[1]
 }
 
-assert.equal((await post('estimate', {key:'grid', amount:1000})).kg, 675)
-assert.equal((await post('estimate', {key:'diesel', amount:100})).kg, 266.155)
-assert.equal((await post('estimate', {key:'flight', amount:500})).scope, 3)
-await post('estimate', {key:'grid', amount:-1}, 400)
+assert.deepEqual(await post('estimate', {key:'grid', amount:1000}, 401), {error:'sign_in'})
+for (const prefix of ['/api', '/api/v1']) {
+  const result = await fetch(origin + prefix + '/estimate')
+  assert.equal(result.status, 401)
+  assert.match(result.headers.get('cache-control'), /no-store/)
+  assert.deepEqual(await result.json(), {error:'sign_in'})
+  const invalid = await fetch(origin + prefix + '/estimate', {
+    method: 'POST',
+    headers: {Authorization: 'Bearer fixture.token.value', 'Content-Type': 'application/json'},
+    body: JSON.stringify({key:'grid', amount:-1}),
+  })
+  assert.equal(invalid.status, 400)
+}
 assert.deepEqual(await post('business-billing', {action:'availability'}), {version:2,ready:false,paused:true})
 await post('issue-inventory', {}, 401)
 await post('business-billing', {action:'status', org:'ec8b3b81-e036-4a6c-ae38-291e9a28d6f1'}, 401)

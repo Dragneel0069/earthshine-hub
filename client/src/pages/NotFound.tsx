@@ -77,8 +77,8 @@ const NotFound = () => {
               Check a report
             </Link>
             <span className="text-border">•</span>
-            <Link to="/methodology" className="text-sm text-primary hover:underline">
-              Methodology
+            <Link to="/assurance" className="text-sm text-primary hover:underline">
+              Reporting standards
             </Link>
             <span className="text-border">•</span>
             <Link to="/consultation" className="text-sm text-primary hover:underline">

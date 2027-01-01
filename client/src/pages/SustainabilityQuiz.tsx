@@ -19,8 +19,8 @@ const checks = [
   [
     "Do the units, geography and year match?",
     "Check that the rate uses the same unit as the activity. Identify any proxy and explain why it was used.",
-    "Check factors",
-    "/methodology",
+    "View reporting standards",
+    "/assurance",
   ],
   [
     "Have you checked for gaps and duplicates?",

@@ -70,6 +70,9 @@ export type Profile = {
   gwp: string;
   base: string;
   baseNote: string;
+  isoPurpose?: string;
+  isoUsers?: string;
+  isoSignificance?: string;
   revenue: string;
   ppp: string;
   staff: string;
@@ -110,6 +113,9 @@ export function blank(year: number): Profile {
     gwp: "",
     base: year > 2019 ? String(year - 1) : "",
     baseNote: "",
+    isoPurpose: "",
+    isoUsers: "",
+    isoSignificance: "",
     revenue: "",
     ppp: "",
     staff: "",
@@ -135,6 +141,9 @@ export function demoProfile(year: number): Profile {
     uncertainty:
       "Synthetic activity quantities. UK factors may differ materially from local operations.",
     gwp: "Bundled DESNZ 2025 factors as published. Grid factor covers CO2 only.",
+    isoPurpose: "Illustrate an organization inventory.",
+    isoUsers: "Sample management and reporting team.",
+    isoSignificance: "Screen sources by contribution, influence and data quality.",
     baseNote: "Same six source types and sites. Sample volumes are simulated.",
     revenue: "160000000",
     staff: "125",
@@ -276,6 +285,9 @@ export function assess(pack: Pack) {
       note: p.screening[i]?.trim() || "",
     };
   });
+  if ([p.isoPurpose, p.isoUsers, p.isoSignificance].some(
+    (value) => typeof value !== "string" || !value.trim() || value.trim().length > 500,
+  )) errors.push("Complete the ISO 14064-1 reporting purpose, intended users and significance criteria.");
   const unscreened = scope3.filter((c) => !c.count && !c.note).length;
   if (!rows.length) errors.push("Add at least one activity.");
   if (

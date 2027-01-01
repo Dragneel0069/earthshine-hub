@@ -44,7 +44,6 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS -o /dev/null http://127.0.0.1:4173/
-          python client/tests/workflow.py 4173
           python client/tests/organizations.py 4173
           python client/tests/billing.py 4173
           python client/tests/landing.py 4173

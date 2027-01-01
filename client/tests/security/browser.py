@@ -3,7 +3,7 @@
 import shutil, secrets, os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-from accounts import UI, mail
+from accounts import UI, activate_fixture, mail
 
 
 def button(page, name):
@@ -27,9 +27,11 @@ def register(page, label):
     button(page, "Email a sign-in link").click()
     expect(page.get_by_role("heading", name="Check your inbox")).to_be_visible()
     page.goto(mail(email, "magiclink"))
-    expect(page.get_by_role("heading", name="Create your organization")).to_be_visible(
+    expect(page.get_by_role("heading", name="Your free electricity estimate")).to_be_visible(
         timeout=15000
     )
+    page.get_by_role("link", name="Company workspace").click()
+    expect(page.get_by_role("heading", name="Set up your company for subscription")).to_be_visible()
     return email
 
 
@@ -76,6 +78,9 @@ def test():
             address = register(owner, "Owner")
             owner.get_by_label("Organization name").fill("Coastal Energy")
             button(owner, "Create workspace").click()
+            expect(owner.get_by_role("heading", name="Subscription required")).to_be_visible()
+            activate_fixture(owner_email=address)
+            owner.reload()
             expect(owner.locator(".zg-switch")).to_contain_text("Coastal Energy")
             button(owner, "Add activity").click()
             owner.get_by_label("Quantity").fill("1000")
@@ -200,7 +205,7 @@ def test():
             expect(owner.get_by_text(peer, exact=True)).to_have_count(0)
             # Leave the session open to exercise the real membership refresh interval.
             expect(
-                editor.get_by_role("heading", name="Create your organization")
+                editor.get_by_role("heading", name="Set up your company for subscription")
             ).to_be_visible(timeout=60000)
             assert not editor.get_by_text("Coastal Energy", exact=True).count()
             print("PASS mobile invitation, viewer limits, editor export and revocation")
@@ -218,14 +223,8 @@ def test():
             ).to_be_visible()
             owner.goto(UI + "/settings")
             button(owner, "Sign out").click()
-            expect(owner.locator(".zg-switch")).to_contain_text("My inventory")
-            expect(owner.locator(".zg-switch")).to_contain_text("This browser")
+            expect(owner.get_by_role("heading", name="Explore a sample inventory")).to_be_visible()
             expect(owner.get_by_text(peer, exact=True)).to_have_count(0)
-            owner.locator(".zg-switch").click()
-            owner.locator(".zg-option").filter(has_text="Demo workspace").click()
-            expect(owner.locator(".zg-switch")).to_contain_text("Demo workspace")
-            owner.get_by_role("link", name="Return to my inventory").click()
-            expect(owner.locator(".zg-switch")).to_contain_text("My inventory")
             owner.goto(UI + "/forgot-password")
             owner.get_by_label("Account email").fill(address)
             button(owner, "Email reset link").click()
