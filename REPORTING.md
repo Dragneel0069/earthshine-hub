@@ -57,7 +57,7 @@ Under **Reports → Partners**, score a supplier request on inventory coverage, 
 
 These drafts are stored in the current browser, scoped to the account, workspace and financial year. Export copies for retention. Inventory readiness flags atypical monthly quantities where enough comparable months exist. Factor suggestions use the bundled library, activity text and the selected unit. Review source evidence and factor suitability before accepting a result.
 
-In an organization workspace, **Group inventory** combines current issued reports for the same year from organizations you have permission to report on. Choose the consolidation method, document the group boundary and supply evidence for intercompany eliminations. Each source retains its issued report ID and snapshot digest in the CSV. The group total is blank when any source lacks a scope. Review reported balances, boundaries and overlapping operations before disclosure.
+In an organization workspace, **Group inventory** combines current issued reports for the same year from organizations you have permission to report on. Find the current issued report for each selected entity or enter its ID. Choose the consolidation method, document the group boundary and supply evidence for intercompany eliminations. Each source retains its issued report ID and snapshot digest in the CSV. The group total is blank when any source lacks a scope. Review reported balances, boundaries and overlapping operations before disclosure.
 
 Use **Reduction plan** to draft absolute targets and compare emissions intensity. Enter the applicable SBTi standard version, pathway, covered baseline tonnes and reduction percentage. The annual path uses linear interpolation and can compare later recorded totals for full-scope targets. Confirm that inventory boundaries and factor bases match before using a variance. The benchmark requires a documented reference with the same scope, year, boundary and output unit. Both worksheets export CSV and retain draft settings in the browser.
 
@@ -82,3 +82,72 @@ The reporting migration follows the workspace-access migration. Apply `202612311
 Apply `20270101090000_subscription_and_single_estimate.sql` before activating the new website, and deploy the updated inventory issuer alongside it. Confirm that active paying organizations retain access. Email verification returns to the existing `/dashboard` callback. Organizations without a current paid term lose company workspace access until activation. Existing inventory records are retained. Access is granted by an active paid provider period or by a confirmed manual payment recorded in `zg_private.subscription_access`. For manual activation, an authorized database operator records the organization UUID, paid-through timestamp and invoice reference after confirming payment. Renew by updating those details. Keep payment instrument details out of the reference. Online checkout remains paused.
 
 For local release tests, run npm test, npm run typecheck, npm run lint and npm run build. With the production build on port 4173, run the landing, billing and organization browser tests. With Docker Compose, Playwright, Chromium, Deno 2 and Python cryptography installed, run DENO_BIN="$(command -v deno)" bash client/tests/security/run.sh. This uses a disposable stack with synthetic accounts. No production reports are created.
+
+## Activity feed API
+
+Send JSON to `POST /api/v1/activity-import` with a verified ZeroGraph session bearer token. The account must be able to view and edit emissions for the subscribed organization. Connectors can submit normalized physical quantities as inventory drafts.
+
+```json
+{
+  "organizationId": "10000000-0000-4000-8000-000000000001",
+  "feed": "pune-utility",
+  "factor": "grid",
+  "year": 2025,
+  "records": [
+    {
+      "reference": "bill-102",
+      "start": "2025-04-01",
+      "end": "2025-04-30",
+      "quantity": "1000.5",
+      "unit": "kWh",
+      "facility": "Pune"
+    }
+  ]
+}
+```
+
+Use the same feed and reference on retries. For multi-line bills include a stable `line` on every record in the batch. A batch accepts up to 100 records and 128 KiB. Dates use YYYY-MM-DD and completed periods within one Indian financial year. Use the exact unit for the selected factor. The server uses its factor library and returns counts for imported and unchanged records. A source conflict requires reviewing the existing entry. A retry response means a concurrent import changed the set of rows and the same batch should be resubmitted. Review the resulting drafts and attach source evidence in Reports.
+
+## Climate disclosure preparation
+
+In **Reports → Disclosures**, select **IFRS S2** or **ESRS E1** to prepare selected greenhouse gas figures and add governance, strategy, risk and target narratives. ESRS E1 includes separate location-based and market-based totals where the draft contains the required figures. Missing or invalid scope figures and an undocumented market-based amount stay blank. Save narrative drafts in the current browser and export the CSV for review against the applicable reporting requirements.
+
+## International and specialist preparation
+
+In **Reports → Disclosures**, open the international preparation registers for CSRD, ESRS, CDP, IFRS S1, GRI, TCFD, SASB, EUDR, GRESB and BRSR. Record the applicable framework version and evidence for the organization and year. The registers track per-entry review and export CSV. Review status records a workpaper decision. It does not represent a submission or assurance opinion.
+
+In the BRSR filing check, confirm each annual numeric fact mapping before comparing values. Download an updated XBRL draft to replace the mapped numeric values in your uploaded instance. The export retains the taxonomy reference, reporting contexts, units and declared precision. Validate against the applicable filing rules and review the updated instance before submission.
+
+In **Reports → Specialist tools**, workpapers cover multi-impact lifecycle inventory, nested manufacturing BOM rollups, eco-design comparisons, financed emissions attribution, climate credit-loss scenarios, sustainable lending KPIs, and CBAM certificate budget scenarios. Use the same declared basis for comparisons. These tools depend on documented inputs. They do not choose licensed factors, PCAF asset-class methodologies, future carbon prices, or credit shocks. Export structured working data from the Digital Product Passport register. Use the evidence registers for Digital Product Passports, EPD preparation, environmental observations, EHS actions, employee campaigns and CBAM shipment evidence. Passport publication, EPD verification, satellite imagery retrieval and employee participation management require separate services.
+
+### Shared workpaper drafts
+
+After applying `20270101153000_shared_report_workpapers.sql`, users with reporting access can load workspace copies of the new registers and specialist calculators. An editor can save after loading the current revision. Concurrent edits require reloading before saving. Loading a draft populates the form, and the browser copy remains a separate save. Only share evidence references and data approved for your organization.
+
+## Interval meter API
+
+Send JSON to `POST /api/v1/meter-readings` with a verified ZeroGraph session and access to edit the subscribed organization. An example request is:
+
+```json
+{
+  "organizationId": "10000000-0000-4000-8000-000000000001",
+  "readings": [
+    {
+      "meterId": "meter-pune-1",
+      "facility": "Pune",
+      "startUtc": "2025-04-01T06:00:00Z",
+      "kWh": 3.2
+    }
+  ]
+}
+```
+
+Provide interval consumption, using completed 15-minute UTC intervals. The timestamp and meter ID determine the draft reference. Keep meter IDs unique across gateways within the organization. The server uses the Indian financial year and grid factor. Retry the same request for unchanged readings. Correct conflicting readings in the activity workspace. Connect a meter gateway to send batches, and retain its calibration and completeness records.
+
+## Source connections
+
+Use **Reports → Specialist tools → Sentinel-2 scene catalogue** to find acquisitions for a site and date range. Search requests send the coordinates to Earth Search after the user clicks Search. The results link to public metadata and show scene-wide cloud cover if supplied. Record your interpretation and evidence in the environmental observation register.
+
+Use **Import data → Recurring accounting and utility imports → Accounting** to preview a bill from the configured Zoho Books India organization. Map its physical quantities to an activity factor and confirm the facility, reference and unit before importing. The duplicate checks use the bill and line IDs.
+
+For this workspace-specific connection, configure server-side `ZOHO_BOOKS_WORKSPACE_ID`, `ZOHO_BOOKS_ORGANIZATION_ID`, `ZOHO_BOOKS_CLIENT_ID`, `ZOHO_BOOKS_CLIENT_SECRET`, and `ZOHO_BOOKS_REFRESH_TOKEN`. The OAuth authorization needs the `ZohoBooks.bills.READ` scope in the India data centre. This configuration binds one Zoho organization to one ZeroGraph workspace. Store credentials in Vercel environment settings. The integration reads an explicitly selected bill.

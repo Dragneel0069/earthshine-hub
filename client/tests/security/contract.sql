@@ -7,7 +7,9 @@ begin
     exists (select from auth.users where email not like '%@example.test') then
       raise exception 'Expected only local example.test fixtures';
   end if;
-  if has_table_privilege('anon','public.organization_members','SELECT')
+  if has_function_privilege('anon','public.report_workpaper(uuid,integer,text,text,jsonb,integer)','execute')
+    or has_table_privilege('authenticated','zg_private.report_workpapers','SELECT')
+    or has_table_privilege('anon','public.organization_members','SELECT')
     or has_table_privilege('authenticated','public.organization_members','UPDATE')
     or has_table_privilege('authenticated','zg_private.invites','SELECT')
     or has_column_privilege('authenticated','public.profiles','platform_role','UPDATE')
@@ -35,8 +37,26 @@ begin
   where m.is_active and m.org_role='editor' order by s.created_at desc limit 1;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',e.uid,'session_id',e.sid)::text,true);
   if public.has_permission(e.uid,e.org,'can_edit_emissions') is not true then raise exception 'Missing fixture editor'; end if;
+  if public.report_workpaper(e.org,2025,'test','load') is not null
+    then raise exception 'Shared draft exists unexpectedly'; end if;
+  if public.report_workpaper(e.org,2025,'test','save','{"text":"first"}')->>'revision' <> '1'
+    then raise exception 'Missing shared draft revision'; end if;
+  if public.report_workpaper(e.org,2025,'test','save','{"text":"second"}',1)->>'revision' <> '2'
+    then raise exception 'Shared draft revision did not advance'; end if;
+  begin
+    perform public.report_workpaper(e.org,2025,'test','save','{"text":"stale"}',1);
+    raise exception 'Stale shared draft overwrote the current revision';
+  exception when serialization_failure then null;
+  end;
+  if public.report_workpaper(e.org,2025,'test','load')->'draft'->>'text' <> 'second'
+    then raise exception 'Shared draft content changed unexpectedly'; end if;
   update public.organizations set is_active=false where id=e.org;
   if public.is_org_member(e.uid,e.org) then raise exception 'Inactive organization allowed'; end if;
+  begin
+    perform public.report_workpaper(e.org,2025,'test','load');
+    raise exception 'Inactive organization accessed a shared draft';
+  exception when insufficient_privilege then null;
+  end;
   update public.organizations set is_active=true where id=e.org;
   update public.organization_members set accepted_at=null where id=e.mid;
   if public.has_permission(e.uid,e.org,'can_view_emissions') then raise exception 'Unaccepted membership allowed'; end if;

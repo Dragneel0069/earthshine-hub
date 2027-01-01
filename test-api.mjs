@@ -37,4 +37,11 @@ assert.deepEqual(await post('business-billing', {action:'availability'}), {versi
 await post('issue-inventory', {}, 401)
 await post('business-billing', {action:'status', org:'ec8b3b81-e036-4a6c-ae38-291e9a28d6f1'}, 401)
 assert.equal((await fetch(origin + '/api/v2/estimate', {method:'POST'})).status, 404)
+for (const path of ['activity-import', 'meter-readings', 'satellite-scenes', 'zoho-bill']) {
+  const feed = await fetch(origin + '/api/v1/' + path, {method:'POST'})
+  assert.equal(feed.status, 401)
+  assert.equal(feed.headers.get('api-version'), '1')
+  assert.match(feed.headers.get('cache-control'), /no-store/)
+  assert.deepEqual(await feed.json(), {error:'sign_in'})
+}
 console.log('Legacy and v1 responses match. Unknown major version rejected.')

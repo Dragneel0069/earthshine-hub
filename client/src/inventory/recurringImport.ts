@@ -79,10 +79,8 @@ export async function prepareSourceImport(
     return [field, index];
   })) as Record<Field, number>;
 
-  const previous = new Map(existing.map((row) => [row.id, row]));
   const identifiers = new Set<string>();
   const drafts: Item[] = [];
-  let skipped = 0;
   for (const [index, cells] of table.rows.entries()) {
     try {
       const cell = (field: Field) => cells[indexes[field]]?.trim() ?? "";
@@ -107,24 +105,34 @@ export async function prepareSourceImport(
       const id = await sourceId(workspace, feed, reference, line);
       if (identifiers.has(id)) throw Error("Repeated reference. Map a stable line identifier for multi-line bills.");
       identifiers.add(id);
-      const saved = previous.get(id);
       const row = {
         ...makeItem(factor, Number(quantity), date, facility,
           feed + " · Ref " + reference + (line ? " · Line " + line : "")),
         end, id,
       };
-      if (saved) {
-        if (saved.status === "rejected" || saved.date !== date || (saved.end || saved.date) !== end ||
-          saved.site !== facility || saved.quantity !== row.quantity || saved.factor.key !== factor.key ||
-          saved.factor.unit !== factor.unit)
-          throw Error("This source reference already exists with different data or was rejected. Review the existing entry.");
-        skipped++;
-      } else {
-        drafts.push(row);
-      }
+      drafts.push(row);
     } catch (error) {
       throw Error("CSV row " + (index + 2) + " · " + (error instanceof Error ? error.message : "Invalid record."));
     }
   }
-  return { drafts, skipped };
+  return reconcileSourceImport(drafts, existing);
+}
+
+
+export class SourceConflict extends Error {}
+
+export function reconcileSourceImport(drafts: Item[], existing: Item[]) {
+  const previous = new Map(existing.map((row) => [row.id, row]));
+  const pending = drafts.filter((row) => {
+    const saved = previous.get(row.id);
+    if (!saved) return true;
+    if (saved.status === "rejected" || saved.date !== row.date ||
+      (saved.end || saved.date) !== (row.end || row.date) || saved.site !== row.site ||
+      saved.quantity !== row.quantity || saved.factor.key !== row.factor.key ||
+      saved.factor.unit !== row.factor.unit) {
+      throw new SourceConflict("This source reference already exists with different data or was rejected. Review the existing entry.");
+    }
+    return false;
+  });
+  return { drafts: pending, skipped: drafts.length - pending.length };
 }

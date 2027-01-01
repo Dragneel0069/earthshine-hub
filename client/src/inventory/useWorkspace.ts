@@ -6,36 +6,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useOrganization } from "@/hooks/useOrganization";
 import { supabase } from "@/integrations/supabase/client";
-import type { Tables } from "@/integrations/supabase/types";
-import {
-  currentYear,
-  itemSchema,
-  type Item,
-  yearOf,
-  years,
-} from "./model";
-function fromDb(row: Tables<"emissions_records">): Item {
-  return itemSchema.parse({
-    id: row.id,
-    date: row.reporting_period_start,
-    end: row.reporting_period_end,
-    site: row.facility_location ?? "",
-    note: row.notes ?? "",
-    quantity: row.activity_data,
-    kg: row.co2e_kg,
-    status: row.status,
-    updated: row.updated_at ?? undefined,
-    factor: {
-      key: row.sub_category ?? "legacy",
-      label: row.source || row.category,
-      scope: row.scope,
-      category: row.category,
-      unit: row.activity_unit,
-      rate: row.emission_factor,
-      source: row.emission_factor_source ?? "Unspecified",
-    },
-  });
-}
+import { currentYear, type Item, yearOf, years } from "./model";
+import { activityFields, activityFromDb } from "./activityRecord";
 async function fetchRows(orgId: string, signal: AbortSignal) {
   const rows: Item[] = [];
   let total = 0;
@@ -57,7 +29,7 @@ async function fetchRows(orgId: string, signal: AbortSignal) {
     )
       throw Error("Failed to load the complete inventory.");
     total = count;
-    rows.push(...data.map(fromDb));
+    rows.push(...data.map(activityFromDb));
   } while (rows.length < total);
   if (
     rows.length !== total ||
@@ -65,24 +37,6 @@ async function fetchRows(orgId: string, signal: AbortSignal) {
   )
     throw Error("Data changed during loading.");
   return rows;
-}
-function fields(item: Item) {
-  return {
-    category: item.factor.category,
-    sub_category: item.factor.key,
-    source: item.factor.label,
-    scope: item.factor.scope,
-    activity_data: item.quantity,
-    activity_unit: item.factor.unit,
-    co2e_kg: item.kg,
-    emission_factor: item.factor.rate,
-    emission_factor_source: item.factor.source,
-    facility_location: item.site,
-    notes: item.note,
-    reporting_period_start: item.date,
-    reporting_period_end: item.end || item.date,
-    reporting_year: yearOf(item.date),
-  };
 }
 export function useWorkspace() {
   const { user, loading: authLoading, signOut } = useAuth();
@@ -214,7 +168,7 @@ export function useWorkspace() {
     if (existing) {
       const mutation = remove
         ? supabase.from("emissions_records").delete()
-        : supabase.from("emissions_records").update(fields(batch[0]));
+        : supabase.from("emissions_records").update(activityFields(batch[0]));
       let query = mutation
         .eq("org_id", org.id)
         .eq("status", "draft")
@@ -228,7 +182,7 @@ export function useWorkspace() {
     } else {
       const { error } = await supabase.from("emissions_records").insert(
         batch.map((item) => ({
-          ...fields(item),
+          ...activityFields(item),
           id: item.id,
           org_id: org.id,
           created_by: user.id,

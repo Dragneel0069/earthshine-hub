@@ -27,6 +27,11 @@ import { SupplierScorecards } from "../workpapers/SupplierScorecards";
 import { BrsrCore } from "../workpapers/BrsrCore";
 import { Assessments } from "../workpapers/Assessments";
 import { ProductReports } from "../workpapers/ProductReports";
+import { ClimateDisclosure } from "./ClimateDisclosure";
+import { EvidenceRegisters } from "../workpapers/EvidenceRegisters";
+import { disclosureRegisters, specialistRegisters } from "../workpapers/registerDefinitions";
+import { SatelliteScenes } from "../workpapers/SatelliteScenes";
+import { SpecialistCalculators } from "../workpapers/SpecialistCalculators";
 import { FilingCheck } from "./FilingCheck";
 import { Evidence } from "./Evidence";
 import { Partners, Review } from "./Review";
@@ -43,6 +48,7 @@ const tabs = [
   "Products",
   "Assessments",
   "Group inventory",
+  "Specialist tools",
 ];
 type Props = { w: Workspace; s: Summary; children: ReactNode };
 export default function Center({ w, s, children }: Props) {
@@ -303,6 +309,13 @@ export default function Center({ w, s, children }: Props) {
           </div>
         </section>
       )}
+      {tab === 9 && (
+        <>
+          <SatelliteScenes key={w.id + ":" + w.year} w={w} />
+          <SpecialistCalculators key={w.id + ":" + w.year} w={w} />
+          <EvidenceRegisters key={w.id + ":" + w.year} w={w} title="Specialist evidence and action registers" definitions={specialistRegisters} />
+        </>
+      )}
       {tab === 8 && w.cloud && <GroupInventory key={w.id + ":" + w.year} w={w} />}
       {tab === 7 && <Assessments key={w.id + ":" + w.year} w={w} />}
       {tab === 6 && <ProductReports key={w.id + ":" + w.year} w={w} />}
@@ -394,6 +407,8 @@ export default function Center({ w, s, children }: Props) {
               the version and export its frozen JSON.
             </p>
           </section>
+          <ClimateDisclosure key={w.id + ":" + w.year} w={w} pack={pack} inventory={a} />
+          <EvidenceRegisters key={w.id + ":" + w.year} w={w} title="International and filing preparation registers" definitions={disclosureRegisters} />
           <BrsrCore key={w.id + ":" + w.year} w={w} />
           <FilingCheck
             key={JSON.stringify([w.id, w.year, disclosureRows])}

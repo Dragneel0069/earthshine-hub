@@ -7,6 +7,7 @@ export type FilingFact = {
   value: string;
   decimals: string;
   unit: string;
+  unitRef: string;
   repeated: boolean;
 };
 
@@ -77,12 +78,20 @@ export function compareFilingValue(expected: string, fact: Pick<FilingFact, "val
   return "Different";
 }
 
-export function readFiling(xml: string, year: number): FilingContext[] {
+function parseInstance(xml: string) {
   if (/<!\s*(?:doctype|entity)\b/i.test(xml)) throw Error("Use an XBRL instance without DTD or entity declarations.");
   const doc = new DOMParser().parseFromString(xml, "application/xml");
   const root = doc.documentElement;
   if (root.namespaceURI !== instance || root.localName !== "xbrl" || doc.getElementsByTagName("parsererror").length)
     throw Error("Choose a standalone XBRL instance file (.xbrl or .xml).");
+  return doc;
+}
+
+export function readFiling(xml: string, year: number): FilingContext[] {
+  return readContexts(parseInstance(xml).documentElement, year);
+}
+
+function readContexts(root: Element, year: number): FilingContext[] {
   const contexts = new Map<string, FilingContext>();
   const units = new Map<string, ReturnType<typeof readUnit>>();
   const contextIds = new Set<string>();
@@ -107,7 +116,8 @@ export function readFiling(xml: string, year: number): FilingContext[] {
   const seen = new Map<string, FilingFact>();
   for (const e of root.children) {
     const context = contexts.get(e.getAttribute("contextRef") || "");
-    const unit = units.get(e.getAttribute("unitRef") || "");
+    const unitRef = e.getAttribute("unitRef") || "";
+    const unit = units.get(unitRef);
     if (!context || !unit || !e.namespaceURI) continue;
     const key = JSON.stringify([context.id, e.namespaceURI, e.localName, unit.key]);
     const value = e.textContent?.trim() || "";
@@ -118,11 +128,45 @@ export function readFiling(xml: string, year: number): FilingContext[] {
       continue;
     }
     const fact = {
-      concept: e.nodeName, namespace: e.namespaceURI, value, decimals, unit: unit.label, repeated: false,
+      concept: e.nodeName, namespace: e.namespaceURI, value, decimals, unit: unit.label, unitRef, repeated: false,
     };
     seen.set(key, fact);
     if (!e.children.length && !["true", "1"].includes(e.getAttributeNS(schemaInstance, "nil") || "") && decimal(value))
       context.facts.push(fact);
   }
   return Array.from(contexts.values()).filter((context) => context.facts.length);
+}
+
+
+type FilingUpdate = {
+  entity: string;
+  context: string;
+  fact: FilingFact;
+  expected: string;
+};
+
+export function draftFiling(xml: string, year: number, updates: FilingUpdate[]) {
+  const doc = parseInstance(xml);
+  const root = doc.documentElement;
+  const contexts = readContexts(root, year);
+  const changed = new Set<Element>();
+  if (!updates.length) throw Error("Compare at least one disclosure before exporting an updated draft.");
+  for (const { entity, context, fact, expected } of updates) {
+    const contextData = contexts.find((entry) => entry.id === context && entry.entity === entity);
+    const candidate = contextData?.facts.find((entry) => !entry.repeated && entry.namespace === fact.namespace &&
+      entry.concept === fact.concept && entry.unitRef === fact.unitRef && entry.value === fact.value);
+    const target = Array.from(root.children).find((element) => element.namespaceURI === fact.namespace &&
+      element.nodeName === fact.concept && element.getAttribute("contextRef") === context &&
+      element.getAttribute("unitRef") === fact.unitRef);
+    const value = decimal(expected);
+    if (!candidate || !target || !value) throw Error("Only uniquely matched annual numeric facts may be updated.");
+    if (changed.has(target)) throw Error("Map each filing fact to only one ZeroGraph disclosure.");
+    changed.add(target);
+    const signed = value.digits < 0n ? "-" : "";
+    const digits = (value.digits < 0n ? -value.digits : value.digits).toString();
+    const padded = digits.padStart(value.places + 1, "0");
+    target.textContent = signed + (value.places <= 0 ? digits + "0".repeat(-value.places)
+      : padded.slice(0, -value.places) + "." + padded.slice(-value.places));
+  }
+  return new XMLSerializer().serializeToString(doc);
 }

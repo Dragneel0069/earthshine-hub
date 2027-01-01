@@ -58,6 +58,7 @@ export default {
         source: prefix + '/:operation(estimate|business-billing|issue-inventory)',
         headers: [{key: 'API-Version', value: '1'}]
       })),
+      {source: '/api/v1/:operation(activity-import|meter-readings|satellite-scenes|zoho-bill)', headers: [{key: 'API-Version', value: '1'}]},
       {source: '/sw.js', headers: [{key: 'Cache-Control', value: 'no-store'}]}
     ]
   }

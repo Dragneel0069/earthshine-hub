@@ -1,5 +1,12 @@
 # ZeroGraph release history
 
+## 1.4.0
+
+- Added international disclosure preparation and evidence registers, selected IFRS S2 and ESRS E1 emissions crosswalks, and template-based updates to matched BRSR XBRL facts.
+- Added lifecycle, manufacturing BOM, eco-design, financed-emissions, lending, stress scenario, and CBAM budget workpapers.
+- Added private shared drafts with revision checks and lookup of current issued reports for group consolidation.
+- Added authenticated activity and interval-meter batch intake, Sentinel-2 catalogue search, and a read-only Zoho Books India bill preview for configured workspaces.
+
 ## 1.3.0
 
 - Published a read-only sample inventory and one saved electricity estimate per verified account.

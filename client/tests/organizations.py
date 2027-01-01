@@ -107,6 +107,8 @@ with sync_playwright() as p:
     authorized = True
     plan = "active"
     estimate = None
+    filing_fixture = False
+    shared_drafts = {}
     owner_requests = []
 
     now = datetime.now(timezone.utc)
@@ -128,6 +130,10 @@ with sync_playwright() as p:
         global estimate
         request = route.request
         u = url.urlparse(request.url)
+        if u.hostname == "127.0.0.1" and u.path == "/api/v1/satellite-scenes":
+            assert request.post_data_json["organizationId"] == "Ocean"
+            return route.fulfill(json={"scenes": [{"id": "fixture-sentinel-2", "date": "2025-01-01T00:00:00Z",
+                "cloud": 12, "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/fixture-sentinel-2"}]})
         if u.hostname == "127.0.0.1":
             return route.continue_()
 
@@ -198,6 +204,17 @@ with sync_playwright() as p:
             return reply(True)
         if u.path == "/rest/v1/organization_members":
             return reply(orgs)
+        if u.path == "/rest/v1/rpc/report_workpaper":
+            command = request.post_data_json
+            assert command["workspace"] == "Ocean"
+            name = command["workpaper"]
+            if command["operation"] == "save":
+                assert command["expected_revision"] == (shared_drafts.get(name) or {}).get("revision")
+                shared_drafts[name] = {"revision": (command["expected_revision"] or 0) + 1, "draft": command["payload"]}
+            if name not in shared_drafts:
+                return route.fulfill(body="null", content_type="application/json",
+                                     headers={"access-control-allow-origin": "*"})
+            return reply(shared_drafts[name])
         if u.path == "/rest/v1/rpc/report_workspace":
             cmd = request.post_data_json
             args = cmd["args"]
@@ -217,7 +234,15 @@ with sync_playwright() as p:
                     "pack": {"rows": scopes, "year": args["year"]},
                 })
             assert cmd["task"] == "load" and args["org"] == "Ocean"
-            return reply({"pack": {"rows": [], "baseline": None}, "versions": [], "requests": supplier_requests})
+            rows = [{
+                "id": "filing-entry", "date": str(args["year"]) + "-04-01", "site": "Pune",
+                "quantity": 100, "kg": 200, "note": "",
+                "factor": {"key": "filing-fixture", "label": "Test fuel", "scope": 1,
+                           "unit": "L", "rate": 2, "source": "Fixture 2025", "category": "Fuel"},
+            }] if filing_fixture else []
+            return reply({"pack": {"rows": rows, "baseline": None, "year": args["year"]},
+                          "versions": [{"id": "00000000-0000-4000-8000-000000000011", "state": "issued"}],
+                          "requests": supplier_requests})
         if u.path == "/rest/v1/emissions_records":
             if request.method == "POST":
                 new = request.post_data_json
@@ -370,7 +395,8 @@ with sync_playwright() as p:
         page.get_by_label("Consolidation method").select_option("equity")
         company1 = page.get_by_role("group", name="Entity inventory 1")
         company2 = page.get_by_role("group", name="Entity inventory 2")
-        company1.get_by_label("Issued report ID").fill("00000000-0000-4000-8000-000000000011")
+        company1.get_by_role("button", name="Find current issued report").click()
+        expect(company1.get_by_label("Issued report ID")).to_have_value("00000000-0000-4000-8000-000000000011")
         company2.get_by_label("Source organization").select_option("River")
         company2.get_by_label("Issued report ID").fill("00000000-0000-4000-8000-000000000012")
         company2.get_by_label("Equity share (%)").fill("50")
@@ -389,6 +415,90 @@ with sync_playwright() as p:
         contents = group.value.path().read_text()
         assert "Synthetic overlap reconciliation" in contents and ("d" * 64) in contents
         print("PASS permitted issued sources, equity share, scope gaps, eliminations and group export")
+        page.get_by_role("button", name="Disclosures", exact=True).click()
+        expect(page.get_by_role("table", name="IFRS S2 greenhouse gas metrics")).to_contain_text("Review needed")
+        page.get_by_label("Climate disclosure framework").select_option("esrs-e1")
+        expect(page.get_by_role("table", name="ESRS E1 greenhouse gas metrics")).to_contain_text("Total, market-based")
+        page.get_by_label("Governance and oversight").fill("Reviewed by the reporting committee")
+        page.get_by_role("button", name="Save climate draft").click()
+        page.reload()
+        page.get_by_role("button", name="Disclosures", exact=True).click()
+        page.get_by_label("Climate disclosure framework").select_option("esrs-e1")
+        expect(page.get_by_label("Governance and oversight")).to_have_value("Reviewed by the reporting committee")
+        with page.expect_download() as climate:
+            page.get_by_role("button", name="Download climate disclosure CSV").click()
+        exported = climate.value.path().read_text()
+        assert 'Reviewed by the reporting committee' in exported and 'ESRS E1' in exported
+        print("PASS climate disclosure frameworks, saved narratives and export")
+
+        registers = page.locator("section").filter(has=page.get_by_role("heading", name="International and filing preparation registers"))
+        registers.get_by_role("combobox").select_option("cdp")
+        page.get_by_role("button", name="Add register entry").click()
+        page.get_by_label("Questionnaire year and version").fill("2026 corporate")
+        page.get_by_label("Question ID").fill("TestQ1")
+        page.get_by_label("Draft response").fill("Fixture response")
+        page.get_by_label("Evidence reference").fill("Working paper 12")
+        page.get_by_label("Owner", exact=True).fill("Reporting manager")
+        page.get_by_label("Review status").select_option("Reviewed")
+        expect(page.get_by_text("1 of 1 entries contain", exact=False)).to_be_visible()
+        with page.expect_download() as register:
+            page.get_by_role("button", name="Download register CSV").click()
+        assert "Fixture response" in register.value.path().read_text()
+        page.get_by_role("button", name="Specialist tools", exact=True).click()
+        satellite = page.locator("section").filter(has=page.get_by_role("heading", name="Sentinel-2 scene catalogue"))
+        satellite.get_by_label("Latitude", exact=True).fill("18.5")
+        satellite.get_by_label("Longitude", exact=True).fill("73.8")
+        satellite.get_by_role("button", name="Search Sentinel-2 scenes").click()
+        expect(satellite.get_by_role("link", name="fixture-sentinel-2")).to_be_visible()
+        expect(satellite.get_by_role("table", name="Sentinel-2 catalogue matches")).to_contain_text("12%")
+        page.get_by_role("button", name="Add calculation line").click()
+        page.get_by_label("Functional units produced").fill("2")
+        page.get_by_label("Lifecycle stage").select_option("Materials")
+        page.get_by_label("Activity or material").fill("Test material")
+        page.get_by_label("Activity quantity").fill("4")
+        page.get_by_label("Activity unit", exact=True).fill("kg")
+        page.get_by_label("kg CO₂e per activity unit").fill("3")
+        page.get_by_label("Factor, method or evidence reference").fill("Fixture 2025")
+        page.get_by_role("button", name="Calculate results").click()
+        expect(page.locator("dl dd").filter(has_text="Review needed")).to_have_count(2)
+        with page.expect_download() as workpaper:
+            page.get_by_role("button", name="Download workpaper CSV").click()
+        assert "kg CO₂e per functional unit,6" in workpaper.value.path().read_text()
+        specialist = page.locator("section").filter(has=page.get_by_role("heading", name="Specialist calculations"))
+        specialist.get_by_role("button", name="Load shared draft").click()
+        expect(page.get_by_text("This workspace has no shared draft", exact=False)).to_be_visible()
+        specialist.get_by_role("button", name="Save shared draft").click()
+        expect(page.get_by_text("Saved shared draft revision 1.", exact=True)).to_be_visible()
+        page.get_by_label("Activity quantity").fill("99")
+        specialist.get_by_role("button", name="Load shared draft").click()
+        expect(page.get_by_label("Activity quantity")).to_have_value("4")
+        print("PASS evidence register, lifecycle export and shared workspace drafts")
+
+        filing_fixture = True
+        page.reload()
+        page.get_by_role("button", name="Disclosures", exact=True).click()
+        filing_year = int(page.get_by_label("Financial year", exact=True).input_value())
+        xml = f"""<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:test="urn:fixture" xmlns:link="http://www.xbrl.org/2003/linkbase" xmlns:xlink="http://www.w3.org/1999/xlink">
+          <link:schemaRef xlink:type="simple" xlink:href="https://example.test/taxonomy.xsd"/>
+          <xbrli:context id="fy"><xbrli:entity><xbrli:identifier scheme="urn:entity">Ocean</xbrli:identifier></xbrli:entity>
+          <xbrli:period><xbrli:startDate>{filing_year}-04-01</xbrli:startDate><xbrli:endDate>{filing_year + 1}-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+          <xbrli:unit id="u"><xbrli:measure>test:tCO2e</xbrli:measure></xbrli:unit>
+          <test:scope1 contextRef="fy" unitRef="u" decimals="3">9</test:scope1></xbrli:xbrl>"""
+        filing = page.locator("section").filter(has=page.get_by_role("heading", name="BRSR filing check", exact=True))
+        filing.get_by_label("XBRL instance file").set_input_files(
+            {"name": "fixture.xbrl", "mimeType": "application/xml", "buffer": xml.encode()}
+        )
+        filing.get_by_label("Filing entity and context").select_option("fy")
+        filing.get_by_label("ZeroGraph disclosure").select_option("0")
+        filing.get_by_label("XBRL concept and unit").select_option("0")
+        filing.get_by_role("checkbox").check()
+        filing.get_by_role("button", name="Compare values").click()
+        with page.expect_download() as xbrl:
+            filing.get_by_role("button", name="Download updated XBRL draft").click()
+        updated = xbrl.value.path().read_text()
+        assert '>0.2</test:scope1>' in updated and 'decimals="3"' in updated and 'taxonomy.xsd' in updated
+        print("PASS template-based XBRL draft export")
+
         plan = "expired"
         page.goto(base + "/dashboard")
         expect(page.get_by_role("heading", name="Subscription required")).to_be_visible()

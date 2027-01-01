@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { invoke } from "./request";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { factors, fy, precise, sum } from "./model";
@@ -32,6 +33,7 @@ function loadProfile(w: Workspace, mode: Mode): ImportProfile {
 export function RecurringImport({ w }: { w: Workspace }) {
   const [mode, setMode] = useState<Mode>("utility");
   const [profile, setProfile] = useState(() => loadProfile(w, "utility"));
+  const [billId, setBillId] = useState("");
   const [table, setTable] = useState<SourceTable>();
   const [review, setReview] = useState<Awaited<ReturnType<typeof prepareSourceImport>>>();
   const [confirmed, setConfirmed] = useState(false);
@@ -66,6 +68,34 @@ export function RecurringImport({ w }: { w: Workspace }) {
     } catch (e) {
       setReview(undefined);
       setError(e instanceof Error ? e.message : "Could not prepare this import.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function loadZohoBill() {
+    if (!w.canEdit || busy) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const { data, error } = await invoke("zoho-bill", { body: { organizationId: w.id, billId: billId.trim() } });
+      if (error) {
+        const message = await error.context.json().catch(() => null);
+        throw Error(message?.error || "Could not load the Zoho Books bill.");
+      }
+      setConfirmed(false);
+      setReview(undefined);
+      setTable({ header: data.header, rows: data.rows });
+      setProfile({
+        ...defaults.accounting,
+        feed: "zoho-books",
+        columns: { ...defaults.accounting.columns, reference: "bill id", line: "line id" },
+      });
+      setNotice(data.rows.length + " lines loaded. Review the units, activity factor and facility." +
+        (data.omitted ? " " + data.omitted + " lines lacked usable physical quantities." : ""));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not read the Zoho Books bill.");
     } finally {
       setBusy(false);
     }
@@ -134,6 +164,17 @@ export function RecurringImport({ w }: { w: Workspace }) {
           }} />
         </label>
       </div>
+      {mode === "accounting" && w.canEdit && (
+        <details className="rp-item zg-stack">
+          <summary>Load a bill from Zoho Books India</summary>
+          <p>Use the bill ID from the connected organization. The preview uses item names, line references, dates, quantities and units.</p>
+          <label className="zg-label">Zoho Books bill ID
+            <input inputMode="numeric" maxLength={30} value={billId} onChange={(event) => setBillId(event.target.value)} />
+          </label>
+          <div><button className="zg-btn" type="button" disabled={busy || !/^\d{1,30}$/.test(billId.trim())}
+            onClick={loadZohoBill}>Load Zoho bill</button></div>
+        </details>
+      )}
       {table && (
         <>
           <div className="zg-columns">

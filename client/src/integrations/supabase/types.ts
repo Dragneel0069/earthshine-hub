@@ -872,6 +872,17 @@ export type Database = {
         Args: { _emission_id: string; _reason: string }
         Returns: Json
       }
+      report_workpaper: {
+        Args: {
+          workspace: string
+          financial_year: number
+          workpaper: string
+          operation: string
+          payload?: Json
+          expected_revision?: number | null
+        }
+        Returns: Json
+      }
       report_workspace: { Args: { args: Json; task: string }; Returns: Json }
       seal_inventory: { Args: { payload: Json }; Returns: Json }
       search_chunks_fulltext: {

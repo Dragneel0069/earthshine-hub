@@ -2,7 +2,7 @@ import { useState } from "react";
 import Papa from "papaparse";
 import { download } from "../csv";
 import { Action } from "./Shared";
-import { compareFilingValue, readFiling, type FilingContext, type FilingFact } from "./xbrl";
+import { compareFilingValue, draftFiling, readFiling, type FilingContext, type FilingFact } from "./xbrl";
 
 type CheckedFact = {
   reference: string;
@@ -24,6 +24,7 @@ export function FilingCheck({
   rows: string[][];
   verifyExport: () => Promise<void>;
 }) {
+  const [original, setOriginal] = useState("");
   const [contexts, setContexts] = useState<FilingContext[]>([]);
   const [contextId, setContextId] = useState("");
   const [metricId, setMetricId] = useState("");
@@ -51,6 +52,7 @@ export function FilingCheck({
           event.currentTarget.value = "";
           if (!file) return;
           setBusy(true);
+          setOriginal("");
           setContexts([]);
           setChecked([]);
           setContextId("");
@@ -61,7 +63,9 @@ export function FilingCheck({
           setMessage("");
           try {
             if (file.size > 4 * 1024 * 1024) throw Error("Choose an XBRL or XML file up to 4 MiB.");
-            const parsed = readFiling(await file.text(), year);
+            const xml = await file.text();
+            const parsed = readFiling(xml, year);
+            setOriginal(xml);
             setContexts(parsed);
             setMessage(parsed.length
               ? "Found " + parsed.length + " annual contexts with numeric facts."
@@ -183,10 +187,20 @@ export function FilingCheck({
                   c.context, c.fact.namespace, c.fact.concept, c.fact.value, c.fact.unit, c.fact.decimals, c.result]),
               ], { escapeFormulae: /^\s*[=+@-]|^[\t\r]/ }));
             }}>Download filing check CSV</Action>
+            <Action run={async () => {
+              await verifyExport();
+              const xml = draftFiling(original, year, checked);
+              const url = URL.createObjectURL(new Blob([xml], { type: "application/xml" }));
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = "ZeroGraph-FY" + year + "-updated-draft.xbrl";
+              link.click();
+              setTimeout(() => URL.revokeObjectURL(url), 2000);
+            }}>Download updated XBRL draft</Action>
           </div>
         </>
       )}
-      <p>Supported checks cover numeric facts in annual, non-dimensional contexts. Differences strictly below half of the XBRL reporting unit are shown as within declared rounding. Use the exchange’s current taxonomy and filing validator for submission.</p>
+      <p>Supported checks cover numeric facts in annual, non-dimensional contexts. Differences strictly below half of the XBRL reporting unit are shown as within declared rounding. The updated draft preserves the uploaded taxonomy, contexts, units and declared precision. Review the values and use the exchange’s filing validator before submission.</p>
     </section>
   );
 }

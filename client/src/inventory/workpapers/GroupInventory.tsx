@@ -3,7 +3,7 @@ import Papa from "papaparse";
 import { download } from "../csv";
 import { fy, precise } from "../model";
 import type { Workspace } from "../useWorkspace";
-import { report, reportIdPattern, sum, type Snapshot } from "../reports/api";
+import { report, reportIdPattern, sum, type Inventory, type Snapshot } from "../reports/api";
 import { Action } from "../reports/Shared";
 import { required } from "./calculations";
 import { consolidate, type EntityInventory } from "./consolidation";
@@ -118,6 +118,19 @@ export function GroupInventory({ w }: { w: Workspace }) {
                     {method === "equity" && <TextField label="Equity share (%)" type="number" value={source.ownership}
                       update={(ownership) => change({ ownership })} />}
                   </div>
+                  <div><Action disabled={busy || !source.org} run={async () => {
+                    setBusy(true);
+                    try {
+                      const inventory = await report<Inventory>("load", { org: source.org, year: w.year });
+                      const issued = inventory.versions.filter((version) => version.state === "issued");
+                      if (issued.length !== 1 || !reportIdPattern.test(issued[0].id))
+                        throw Error("A single current issued inventory is required for that organization and financial year.");
+                      change({ reportId: issued[0].id });
+                      setPreview(undefined);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}>Find current issued report</Action></div>
                   {sources.length > 2 && <div><button className="zg-link" onClick={() => {
                     setSources(sources.filter((_, i) => i !== index));
                     setPreview(undefined);
