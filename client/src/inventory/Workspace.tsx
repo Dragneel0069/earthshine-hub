@@ -2,7 +2,6 @@ import {
   Access,
   Start,
   Sites,
-  Calendar,
   CloudSettings,
   Help,
 } from "./Customer";
@@ -564,11 +563,7 @@ export default function Inventory() {
               <section className="zg-card zg-pad zg-stack">
                 <h2>{w.name}</h2>
                 <p>{type} · Financial years run from April to March.</p>
-                <p>
-                  {w.cloud
-                    ? "Records sync with your organization's Supabase account."
-                    : "This workspace is stored on this device. Anyone who uses this browser profile can access it. Download your records before clearing site data."}
-                </p>
+                <p>Records sync with your organization’s account.</p>
                 <button onClick={() => setModal("switch")} className="zg-btn">
                   Switch workspace
                 </button>
@@ -597,17 +592,7 @@ export default function Inventory() {
               <section className="zg-card zg-pad zg-stack">
                 <Help w={w} />
                 <h2>From your first bill to a report</h2>
-                <p>
-                  1.{" "}
-                  <button
-                    className="zg-link"
-                    onClick={() => setModal("create")}
-                  >
-                    Create a workspace
-                  </button>{" "}
-                  to keep your figures separate from the demo. Browser
-                  workspaces stay on this device.
-                </p>
+                <p>1. Select the organization and financial year for your inventory.</p>
                 <p>
                   2. Gather your utility bills, fuel receipts and travel logs.
                   Use the{" "}

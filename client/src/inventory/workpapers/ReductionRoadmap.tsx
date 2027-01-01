@@ -88,7 +88,7 @@ export function ReductionRoadmap({ w, summary }: { w: Workspace; summary: Summar
           );
         })}
         <div className="rp-row">
-          <label className="zg-label">Roadmap horizon 
+          <label className="zg-label">Roadmap horizon
             <select value={state.horizon} onChange={(event) => revise({ ...state, horizon: Number(event.target.value) as typeof state.horizon })}>
               {[3, 5, 10].map((years) => <option key={years} value={years}>{years} years</option>)}
             </select>
