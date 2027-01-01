@@ -1,6 +1,6 @@
 const pages = [
   'owner', 'verify', 'verify/:id', 'exchange',
-  'pricing', 'billing', 'methodology', 'pilots', 'security', 'contact',
+  'pricing', 'billing', 'assurance', 'free-estimate', 'pilots', 'security', 'contact',
   'login', 'forgot-password', 'reset-password', 'signup', 'privacy', 'terms',
   'blog', 'quiz', 'tools/industry', 'certifications', 'demo', 'dashboard',
   'blog/understanding-scope-emissions', 'blog/getting-started-carbon-accounting',
@@ -13,7 +13,7 @@ for (const page of ['activity', 'calculator', 'reports', 'data-import', 'factors
 const redirects = {
   platform: '/', 'index.html': '/', about: '/', knowledge: '/', suppliers: '/',
   integrations: '/', cbam: '/', calculators: '/calculator', compliance: '/reports',
-  consultation: '/contact'
+  consultation: '/contact', methodology: '/assurance'
 }
 const policy = [
   "default-src 'self'",

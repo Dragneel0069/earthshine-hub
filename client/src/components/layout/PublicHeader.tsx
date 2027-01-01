@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 import { ArrowLeft } from "lucide-react";
 
 export function PublicHeader() {
+  const { user } = useAuth();
   return (
     <header
       className="zg zg-between"
@@ -15,9 +17,9 @@ export function PublicHeader() {
         <img src="/mark.svg" alt="" />
         ZeroGraph
       </Link>
-      <Link className="zg-link" to="/dashboard">
+      <Link className="zg-link" to={user ? "/dashboard" : "/"}>
         <ArrowLeft size={16} />
-        Dashboard
+        {user ? "Dashboard" : "Home"}
       </Link>
     </header>
   );

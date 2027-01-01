@@ -15,7 +15,7 @@ const sections = [
 
 Direct enquiries and support requests store your message and contact details for follow-up. Aggregate page counters record daily totals without a visitor ID. Authorized operators can review enquiries, organization names and subscription records. Inventory recovery snapshots stay in the project database for 30 days and scheduled monthly drafts for up to 400 days.
 
-Browser workspaces and demo edits are saved in local storage on this browser profile. They are separate from your account and remain on the device after you sign out. Delete a browser workspace from Settings or clear site data to remove it. Signed-in organization records are stored in Supabase.
+The demo uses fictional data. We save the input, result and creation time of your one-time electricity estimate with your account in Supabase. Company records are also stored in Supabase. Browser settings and previously downloaded files may remain on your device after sign-out.
 
 By accessing or using our services, you agree to this Privacy Policy. If you do not agree with our policies, please do not use our platform.`,
   },

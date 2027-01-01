@@ -12,7 +12,7 @@ import { contactEmail, contactHref } from "@/lib/contact";
 import { workspaceRoute } from "./routes";
 import { WorkspaceLink } from "./WorkspaceLink";
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Building2,
@@ -35,7 +35,6 @@ import {
   Settings2,
   Target,
   UserRound,
-  Leaf,
   ListChecks,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -49,6 +48,9 @@ import { SEO } from "@/components/shared/SEO";
 import { Overview } from "./Charts";
 import { ActivityList, Calculator, ActivityForm } from "./Activity";
 import { Factors, ImportData, Export, Reports } from "./Reporting";
+import { PlanningTools } from "./workpapers/PlanningTools";
+import { ReductionRoadmap } from "./workpapers/ReductionRoadmap";
+import { RecurringImport } from "./RecurringImport";
 import {
   format,
   fy,
@@ -93,14 +95,12 @@ const navigation = [
   },
   { path: "/help", label: "Help & support", icon: CircleHelp },
 ];
-type Modal = "switch" | "create" | "export" | "activity" | "delete" | "account";
+type Modal = "switch" | "export" | "activity" | "account";
 function NewWorkspace({
   w,
-  online = false,
   done,
 }: {
   w: Workspace;
-  online?: boolean;
   done: () => void;
 }) {
   const [name, setName] = useState("");
@@ -113,7 +113,7 @@ function NewWorkspace({
         e.preventDefault();
         setBusy(true);
         try {
-          await w.create(name, online);
+          await w.create(name);
           done();
           toast.success("Workspace created");
         } catch (err) {
@@ -134,11 +134,7 @@ function NewWorkspace({
           onChange={(e) => setName(e.target.value)}
         />
       </label>
-      <p>
-        {online
-          ? "Your new organization will be linked to your account."
-          : "Your new inventory starts empty. It stays in this browser and is visible to anyone using this browser profile. Clearing site data removes it."}
-      </p>
+      <p>Your new organization will be linked to your account.</p>
       {error && <p role="alert">{error}</p>}
       <button disabled={busy} className="zg-btn primary">
         Create workspace <ArrowRight size={16} />
@@ -263,6 +259,9 @@ export default function Inventory() {
       toast.error(err.message);
     }
   }
+  if (!w.cloud) return <Navigate to="/demo" replace />;
+  if (!w.loading && !w.problem && w.needsOrg && !w.verificationRequired && page.path !== "/settings")
+    return <Navigate to="/free-estimate" replace />;
   if (w.loading || w.problem || w.needsOrg)
     return (
       <main className="zg zg-center">
@@ -288,8 +287,9 @@ export default function Inventory() {
                 Open supplier or auditor inbox
               </Link>
               {ownerLink}
-              <h2>Create your organization</h2>
-              <NewWorkspace w={w} online done={home} />
+              <Link className="zg-link" to="/free-estimate">Open my free estimate</Link>
+              <h2>Set up your company for subscription</h2>
+              <NewWorkspace w={w} done={home} />
               <JoinTeam w={w} done={home} />
             </>
           )}
@@ -308,6 +308,27 @@ export default function Inventory() {
               Sign out
             </button>
           )}
+        </section>
+      </main>
+    );
+  if (!w.subscribed)
+    return (
+      <main className="zg zg-center">
+        <section className="zg-card zg-pad zg-stack">
+          <Brand />
+          <h1>{w.accessError ? "Subscription status unavailable" : "Subscription required"}</h1>
+          <p>{w.name} can open the sample inventory and use the account's one-time estimate. Activate a subscription to open the company inventory.</p>
+          <div className="zg-actions">
+            <Link className="zg-btn primary" to="/pricing">View subscription</Link>
+            <Link className="zg-btn" to="/free-estimate">Open my free estimate</Link>
+            <Link className="zg-btn" to="/demo">Explore sample data</Link>
+          </div>
+          {w.organizations.filter((o) => o.id !== w.id).map((o) => (
+            <button key={o.id} className="zg-link" onClick={() => w.select(o.id)}>Open {o.name}</button>
+          ))}
+          <Link className="zg-link" to="/exchange">Open supplier or auditor inbox</Link>
+          {ownerLink}
+          <button className="zg-link" onClick={() => w.signOut()}>Sign out</button>
         </section>
       </main>
     );
@@ -383,23 +404,6 @@ export default function Inventory() {
         {nav(5, 7)}
       </nav>
       <div className="zg-bottom">
-        {w.demo && (
-          <div className="zg-promo">
-            <Leaf size={20} />
-            <b>Try your own data</b>
-            <p>Start with a blank workspace for your business.</p>
-            {w.canManageWorkspaces ? (
-              <button onClick={() => {
-                setMobile(false);
-                setModal("create");
-              }}>
-                Create workspace <ArrowRight size={15} />
-              </button>
-            ) : (
-              <Link to="/login">Sign in to create a workspace <ArrowRight size={15} /></Link>
-            )}
-          </div>
-        )}
         <nav aria-label="More">{nav(7, 9)}</nav>
         <button
           className="zg-person"
@@ -430,8 +434,6 @@ export default function Inventory() {
       : "Add activity",
     export: "Export report",
     switch: "Switch workspace",
-    create: "Create workspace",
-    delete: w.demo ? "Reset demo data?" : "Delete workspace?",
     account: "Your account",
   };
   return (
@@ -534,7 +536,7 @@ export default function Inventory() {
         )}
         <div
           className="zg-stack zg-content"
-          key={page.path === "/calculator" ? w.id : w.id + "-" + w.year}
+          key={(w.user?.id || "browser") + ":" + (page.path === "/calculator" ? w.id : w.id + "-" + w.year)}
         >
           {page.path === "/dashboard" && (
             <>
@@ -549,8 +551,13 @@ export default function Inventory() {
           )}
           {page.path === "/calculator" && <Calculator w={w} />}
           {page.path === "/reports" && <Reports w={w} summary={s} />}
-          {page.path === "/plan" && <Plan s={s} />}
-          {page.path === "/data-import" && <ImportData w={w} />}
+          {page.path === "/plan" && <><Plan s={s} /><ReductionRoadmap w={w} summary={s} /><PlanningTools w={w} summary={s} /></>}
+          {page.path === "/data-import" && (
+            <>
+              <ImportData w={w} />
+              <RecurringImport w={w} />
+            </>
+          )}
           {page.path === "/factors" && <Factors w={w} />}
           {page.path === "/settings" && (
             <div className="zg-columns">
@@ -565,23 +572,6 @@ export default function Inventory() {
                 <button onClick={() => setModal("switch")} className="zg-btn">
                   Switch workspace
                 </button>
-                {w.canManageWorkspaces ? (
-                  <button onClick={() => setModal("create")} className="zg-btn primary">
-                    Create browser workspace
-                  </button>
-                ) : (
-                  <Link className="zg-btn primary" to="/login">Sign in to create a workspace</Link>
-                )}
-                {!w.cloud && <Calendar />}
-                {!w.cloud && <LocalBackup w={w} done={home} />}
-                {!w.cloud && (
-                  <button
-                    className="zg-btn danger-light"
-                    onClick={() => setModal("delete")}
-                  >
-                    {w.demo ? "Reset demo data" : "Delete workspace"}
-                  </button>
-                )}
               </section>
               <section className="zg-card zg-pad zg-stack">
                 <h2>Account</h2>
@@ -691,7 +681,6 @@ export default function Inventory() {
             <ActivityForm w={w} item={item} onDone={close} />
           )}
           {modal === "export" && <Export w={w} summary={s} />}
-          {modal === "create" && (w.canManageWorkspaces ? <NewWorkspace w={w} done={home} /> : <Link to="/login">Sign in to create a workspace</Link>)}
           {modal === "switch" && (
             <div className="zg-stack">
               {w.organizations.map((o) => (
@@ -708,29 +697,6 @@ export default function Inventory() {
                   {w.id === o.id && <Check size={16} />}
                 </button>
               ))}
-              {w.spaces.map((space) => (
-                <button
-                  key={space.id}
-                  className="zg-option"
-                  onClick={() => choose(space.id)}
-                >
-                  <Building2 size={18} />
-                  <span>
-                    {space.name}
-                    <small>
-                      {space.id === "demo" ? "Demo workspace" : "This browser"}
-                    </small>
-                  </span>
-                  {w.id === space.id && <Check size={16} />}
-                </button>
-              ))}
-              {w.canManageWorkspaces ? (
-                <button className="zg-btn primary" onClick={() => setModal("create")}>
-                  <Plus size={17} /> Create workspace
-                </button>
-              ) : (
-                <Link className="zg-btn primary" to="/login">Sign in to create a workspace</Link>
-              )}
             </div>
           )}
           {modal === "account" && (
@@ -742,79 +708,9 @@ export default function Inventory() {
               {account}
             </div>
           )}
-          {modal === "delete" && (
-            <div className="zg-stack">
-              <p>
-                This will{" "}
-                {w.demo
-                  ? "replace changes to the demo with the original sample records."
-                  : "permanently remove all local records for " +
-                    w.name +
-                    "."}{" "}
-                Other workspaces will be unchanged.
-              </p>
-              <button
-                className="zg-btn danger"
-                onClick={() => {
-                  try {
-                    w.removeLocal();
-                    if (w.demo) {
-                      close();
-                      navigate("/demo");
-                    } else home();
-                  } catch (err) {
-                    toast.error(err.message);
-                  }
-                }}
-              >
-                {w.demo ? "Reset demo data" : "Confirm deletion"}
-              </button>
-            </div>
-          )}
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-function LocalBackup({ w, done }: { w: Workspace; done: () => void }) {
-  const [error, setError] = useState("");
-  return (
-    <>
-      <h2>Backup and recovery</h2>
-      <p>
-        Keep a copy of all years and original factors. Sign in to restore a backup
-        as a separate browser workspace.
-      </p>
-      {!w.demo && (
-        <button className="zg-btn" onClick={w.backup}>
-          <Download size={16} />
-          Download backup
-        </button>
-      )}
-      {w.canManageWorkspaces && <label className="zg-label">
-        Restore a ZeroGraph backup
-        <input
-          type="file"
-          accept=".json,application/json"
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            if (!file) return;
-            setError("");
-            try {
-              if (file.size > 5_000_000)
-                throw Error("This backup is over 5 MB.");
-              w.restore(await file.text());
-              done();
-              toast.success("Backup restored to a new workspace");
-            } catch (err) {
-              setError(err.message);
-            }
-          }}
-        />
-      </label>}
-      {error && <p role="alert">{error}</p>}
-    </>
   );
 }
 function Brand() {

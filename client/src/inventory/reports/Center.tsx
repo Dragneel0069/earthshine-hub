@@ -1,10 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import Papa from "papaparse";
 import { type Workspace } from "../useWorkspace";
-import { activityCount, summarize, type Summary } from "../model";
+import { activityCount, precise, summarize, type Summary } from "../model";
 import { download } from "../csv";
 import {
   assess,
@@ -21,9 +21,17 @@ import {
 import { example, entries } from "./draft";
 import { Setup } from "./Profile";
 import { Action } from "./Shared";
+import { quantityAnomalies } from "../workpapers/dataQuality";
+import { GroupInventory } from "../workpapers/GroupInventory";
+import { SupplierScorecards } from "../workpapers/SupplierScorecards";
+import { BrsrCore } from "../workpapers/BrsrCore";
+import { Assessments } from "../workpapers/Assessments";
+import { ProductReports } from "../workpapers/ProductReports";
 import { FilingCheck } from "./FilingCheck";
 import { Evidence } from "./Evidence";
 import { Partners, Review } from "./Review";
+import { SupplierFollowUps } from "./SupplierFollowUps";
+import { needsFollowUp, pendingSuppliers } from "./supplierFollowUps";
 import "./reports.css";
 const tabs = [
   "Overview",
@@ -32,6 +40,9 @@ const tabs = [
   "Approval",
   "Partners",
   "Disclosures",
+  "Products",
+  "Assessments",
+  "Group inventory",
 ];
 type Props = { w: Workspace; s: Summary; children: ReactNode };
 export default function Center({ w, s, children }: Props) {
@@ -47,6 +58,13 @@ export default function Center({ w, s, children }: Props) {
   });
   const [draft, setDraft] = useState<Profile>();
   const [tab, show] = useState(0);
+  const [now, setNow] = useState(Date.now);
+  const checkFollowUps = w.cloud && w.canExport && w.role === "admin";
+  useEffect(() => {
+    if (!checkFollowUps) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, [checkFollowUps]);
   if (!w.canExport) return children;
   if (w.cloud && (cloud.isError || !cloud.data))
     return (
@@ -84,6 +102,9 @@ export default function Center({ w, s, children }: Props) {
     ? cloud.data
     : { requests: [], versions: [] };
   const admin = w.role === "admin";
+  const due = checkFollowUps && tab === 0
+    ? pendingSuppliers(requests, now).filter((request) => needsFollowUp(request, now)).length
+    : 0;
   const base = "FY" + w.year + "-draft";
   async function mutate(task: string, args: Record<string, unknown> = {}) {
     if (task !== "refresh") await report(task, { ...refData, ...args });
@@ -106,6 +127,7 @@ export default function Center({ w, s, children }: Props) {
     await w.verifyExport();
     documentPdf(pack, w.demo).save("ZeroGraph-" + base + ".pdf");
   };
+  const anomalies = tab === 0 ? quantityAnomalies(pack.rows) : [];
   const disclosureRows = tab === 5 ? disclosures(pack, a) : [];
   const stats = [
     ["Source-months", a.covered + " / " + a.expected],
@@ -116,7 +138,7 @@ export default function Center({ w, s, children }: Props) {
   return (
     <div className="zg-stack rp">
       <nav className="rp-tabs" aria-label="Report tools">
-        {tabs.map((t, i) => (
+        {tabs.map((t, i) => (i === 8 && !w.cloud ? null :
           <button
             key={t}
             aria-current={tab === i ? "page" : undefined}
@@ -128,6 +150,13 @@ export default function Center({ w, s, children }: Props) {
       </nav>
       {tab === 0 && (
         <>
+          {due > 0 && (
+            <section className="zg-card zg-pad zg-stack">
+              <h2>Supplier follow-ups</h2>
+              <p>{due} supplier {due === 1 ? "request needs" : "requests need"} follow-up.</p>
+              <div><button className="zg-btn" onClick={() => show(4)}>Review supplier follow-ups</button></div>
+            </section>
+          )}
           <section className="zg-card zg-pad zg-stack">
             <div className="rp-row">
               <h2>Inventory readiness</h2>
@@ -163,6 +192,17 @@ export default function Center({ w, s, children }: Props) {
                 There are no activity records for this year. Add records to
                 assess coverage and evidence.
               </p>
+            )}
+            {anomalies.length > 0 && (
+              <details>
+                <summary>Review unusual activity quantities ({anomalies.length})</summary>
+                <p>Compare each flagged month with the other recorded months for the same facility and activity. Check seasonality, billing changes and source records.</p>
+                <ul className="rp-list">
+                  {anomalies.slice(0, 20).map((row, index) => (
+                    <li key={index}>{row.site} · {row.label} · {row.month} · {precise(row.quantity)} {row.unit} (typical {precise(row.baseline)})</li>
+                  ))}
+                </ul>
+              </details>
             )}
             {a.errors.length > 0 && (
               <details>
@@ -209,6 +249,7 @@ export default function Center({ w, s, children }: Props) {
         <Setup
           key={w.id + ":" + w.year}
           pack={pack}
+          w={w}
           local={!w.cloud}
           canEdit={!w.cloud || w.canEdit}
           save={async (p) => {
@@ -234,7 +275,15 @@ export default function Center({ w, s, children }: Props) {
         <Review {...{ admin, mutate, versions, refData }} errors={a.errors} />
       )}
       {tab === 4 && w.cloud && (
-        <Partners key={w.id + ":" + w.year} {...{ admin, mutate, versions, refData, requests }} />
+        <>
+          {admin && (
+            <SupplierFollowUps key={w.id + ":" + w.year} requests={requests}
+              year={w.year} now={now} verifyExport={w.verifyExport} />
+          )}
+          <Partners key={w.id + ":" + w.year} {...{ admin, mutate, versions, refData, requests }} />
+          {admin && <SupplierScorecards key={w.id + ":" + w.year} w={w} requests={requests} />}
+
+        </>
       )}
       {(tab === 3 || tab === 4) && !w.cloud && (
         <section className="zg-card zg-pad zg-stack">
@@ -254,6 +303,9 @@ export default function Center({ w, s, children }: Props) {
           </div>
         </section>
       )}
+      {tab === 8 && w.cloud && <GroupInventory key={w.id + ":" + w.year} w={w} />}
+      {tab === 7 && <Assessments key={w.id + ":" + w.year} w={w} />}
+      {tab === 6 && <ProductReports key={w.id + ":" + w.year} w={w} />}
       {tab === 5 && (
         <>
           <section className="zg-card zg-pad zg-stack">
@@ -342,6 +394,7 @@ export default function Center({ w, s, children }: Props) {
               the version and export its frozen JSON.
             </p>
           </section>
+          <BrsrCore key={w.id + ":" + w.year} w={w} />
           <FilingCheck
             key={JSON.stringify([w.id, w.year, disclosureRows])}
             year={w.year}

@@ -21,6 +21,7 @@ export type Exchange = {
   firm: string;
   topic: string;
   expires: string;
+  created?: string;
   report?: string;
   submitted?: string;
   responded?: string;

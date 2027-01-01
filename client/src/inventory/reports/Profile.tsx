@@ -1,3 +1,5 @@
+import type { Workspace } from "../useWorkspace";
+import { ElectricityRegister } from "../workpapers/ElectricityRegister";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
@@ -25,6 +27,11 @@ const fields = [
   ["baseNote", "Comparison basis and recalculation policy"],
   ["reduction", "Actions, owners and timelines"],
 ] as const;
+const isoFields = [
+  ["isoPurpose", "Inventory purpose"],
+  ["isoUsers", "Intended report users"],
+  ["isoSignificance", "Criteria for significant indirect emissions"],
+] as const;
 const numeric = [
   ["revenue", "Turnover in INR"],
   ["ppp", "PPP-adjusted turnover in international dollars"],
@@ -36,11 +43,13 @@ const numeric = [
 ] as const;
 export function Setup({
   pack,
+  w,
   save,
   local,
   canEdit,
 }: {
   pack: Pack;
+  w: Workspace;
   save: (profile: Profile) => Promise<void>;
   local: boolean;
   canEdit: boolean;
@@ -119,6 +128,17 @@ export function Setup({
             </select>
           </label>
         </div>
+        <h2>ISO 14064-1:2018 reporting controls</h2>
+        <p>Record how the inventory will be used and how sources of indirect emissions are assessed for inclusion.</p>
+        <div className="rp-grid">
+          {isoFields.map(([field, label]) => (
+            <label key={field} className="zg-label">
+              {label}
+              <textarea maxLength={500} rows={3} value={p[field] ?? ""}
+                onChange={(event) => changes({ [field]: event.target.value })} />
+            </label>
+          ))}
+        </div>
         <h2>Optional performance data</h2>
         <p>
           Leave unavailable figures blank. The market-based figure is shown
@@ -143,6 +163,8 @@ export function Setup({
           disabled={!canEdit}
           apply={(market, marketNote) => changes({ market, marketNote })}
         />
+        <ElectricityRegister w={w} rows={rows} apply={(market, marketNote) => changes({ market, marketNote })} />
+
       </section>
       <section className="zg-card zg-pad zg-stack">
         <h2>Energy, water and waste</h2>

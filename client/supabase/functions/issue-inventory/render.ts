@@ -471,6 +471,10 @@ export function render(
     "Check turnover, PPP adjustment, physical output, gas coverage and boundary against the applicable filing year. This extract is incomplete for regulatory filing.",
     9,
   );
+  sub("ISO 14064-1:2018 reporting controls");
+  field("Inventory purpose", p.isoPurpose ?? "");
+  field("Intended report users", p.isoUsers ?? "");
+  field("Criteria for significant indirect emissions", p.isoSignificance ?? "");
   para(
     "GHG Protocol Corporate Standard concepts inform the scopes. ISO 14064-1 inventory topics are covered in sections 1-5 and the registers. ISO 14064-3 verification requires a separate engagement. No certification or compliance opinion is implied.",
     9,

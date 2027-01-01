@@ -16,6 +16,7 @@ export TEST_JWT="$(python -c 'import secrets;print(secrets.token_hex(48))')"
 export TEST_AUTOCONFIRM=true
 project="zg-test-$(python -c 'import secrets;print(secrets.token_hex(6))')"
 stage="$(mktemp -d "$PWD/.zg-stage.XXXXXX")"
+export ZG_TEST_PROJECT="$project"
 stack=(docker compose -f tests/security/compose.yml -p "$project")
 cleanup() {
   if [[ -n ${web_pid:-} ]]; then kill "$web_pid" 2>/dev/null || true; fi
@@ -45,6 +46,7 @@ cat supabase/migrations/20260125{1749,1751,1812,2334}* supabase/migrations/20260
 "${psql_local[@]}" < supabase/migrations/20261220160000_business_operations.sql
 "${psql_local[@]}" < supabase/migrations/20261220214000_dashboard_owner.sql
 "${psql_local[@]}" < supabase/migrations/20261231180000_bulk_supplier_requests.sql
+"${psql_local[@]}" < supabase/migrations/20270101090000_subscription_and_single_estimate.sql
 "${stack[@]}" up -d rest
 wait_for_http http://127.0.0.1:58422/
 python tests/security/gateway.py & api_pid=$!
@@ -60,4 +62,3 @@ VITE_SUPABASE_URL=http://127.0.0.1:58421 VITE_SUPABASE_PROJECT_ID=localfixture \
 PORT=58420 node "$stage/serve.mjs" & web_pid=$!
 wait_for_http http://127.0.0.1:58420/
 python tests/security/browser.py
-python tests/reports.py 58420

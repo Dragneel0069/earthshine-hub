@@ -1,9 +1,9 @@
 """Functional checks against the disposable local stack. No external URLs accepted."""
 
-import html, json, re, secrets, time
+import html, json, os, re, secrets, subprocess, time
 from http.client import HTTPConnection
 from urllib.parse import urlsplit, parse_qs
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 UI = "http://127.0.0.1:58420"
 API = "http://127.0.0.1:58421"
@@ -95,6 +95,24 @@ def rpc(t, name, body, **kw):
     return request("/rest/v1/rpc/team_" + name, t, body, **kw)
 
 
+def activate_fixture(*, org_id=None, owner_email=None):
+    project = os.environ["ZG_TEST_PROJECT"]
+    assert re.fullmatch(r"zg-test-[0-9a-f]{12}", project)
+    if org_id:
+        find_org = "select id from public.organizations where id = '" + str(UUID(org_id)) + "'"
+    else:
+        assert re.fullmatch(r"[a-z0-9]+@example.test", owner_email)
+        find_org = ("select m.org_id from public.organization_members m join auth.users u "
+                    "on u.id=m.user_id where m.org_role='admin' and u.email='" + owner_email + "'")
+    subprocess.run(
+        ["docker", "compose", "-f", "tests/security/compose.yml", "-p", project,
+         "exec", "-T", "pg", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1"],
+        input=("insert into zg_private.subscription_access (org, paid_until, payment_reference) "
+               "select id, now()+interval '1 day', 'test-fixture' from (" + find_org + ") as fixture(id);"),
+        text=True, check=True,
+    )
+
+
 def create(t, name):
     request("/rest/v1/organizations", t, {"name": name})
     orgs = request(
@@ -106,7 +124,12 @@ def create(t, name):
         and orgs[0]["org_role"] == "admin"
         and orgs[0]["organizations"]["name"] == name
     )
-    return orgs[0]["org_id"]
+    org = orgs[0]["org_id"]
+    assert request("/rest/v1/rpc/zg_workspace", t, {"op": "plan", "o": org})["state"] == "expired"
+    request("/rest/v1/emissions_records", t, record(orgs[0]["user_id"], org), status=(403,))
+    rpc(t, "invite", {"workspace": org, "recipient": "invite@example.test", "access_role": "viewer"}, status=(403,))
+    activate_fixture(org_id=org)
+    return org
 
 
 def record(uid, org):
@@ -138,6 +161,15 @@ def run():
     peer, pid, b = signup("member")
     _, cid, c = signup("other")
     print("PASS local delivery, signup, confirmation and sign-in for three accounts")
+    estimates = "/rest/v1/rpc/zg_free_estimate"
+    request(estimates, body={}, status=(*denied, 404))
+    assert request(estimates, a, {}) == {"used": False}
+    first = request(estimates, a, {"p_kwh": 1000})
+    assert first["used"] and first["kg"] == 675
+    assert request(estimates, a, {"p_kwh": 2000}) == first
+    assert request(estimates, a, {}) == first
+    assert request(estimates, b, {}) == {"used": False}
+    print("PASS first free calculation is saved and isolated")
     x = create(a, "Coastal Energy")
     y = create(c, "Other Co")
     assert x != y

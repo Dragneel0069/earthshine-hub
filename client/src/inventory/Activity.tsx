@@ -1,3 +1,4 @@
+import { suggestFactors } from "./workpapers/dataQuality";
 import { WorkspaceLink } from "./WorkspaceLink";
 import { useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -73,11 +74,14 @@ export function ActivityForm({
   const [label, setLabel] = useState(recorded?.label ?? "");
   const [unit, setUnit] = useState(recorded?.unit ?? "");
   const [scope, setScope] = useState<Scope>(recorded?.scope ?? 1);
+  const [factorSearch, searchFactors] = useState("");
+  const [factorUnit, filterFactorUnit] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState(false);
   const year = date ? yearOf(date) : w.year;
   const library = factors(year);
+  const suggested = suggestFactors(library, factorSearch, factorUnit);
   const custom = source === "custom";
   const f: Factor = custom
     ? {
@@ -181,6 +185,29 @@ export function ActivityForm({
             <option value="custom">Custom emission factor</option>
           </select>
         </label>
+        {!item && (
+          <details className="launch-info">
+            <summary>Find a suggested factor</summary>
+            <div className="zg-pair">
+              <label className="zg-label">Activity description
+                <input value={factorSearch} maxLength={120} onChange={(event) => searchFactors(event.target.value)} />
+              </label>
+              <label className="zg-label">Recorded physical unit
+                <select value={factorUnit} onChange={(event) => filterFactorUnit(event.target.value)}>
+                  <option value="">Any unit</option>
+                  {Array.from(new Set(library.map(({ unit }) => unit))).map((unit) => <option key={unit}>{unit}</option>)}
+                </select>
+              </label>
+            </div>
+            {suggested.map((option) => (
+              <div key={option.key}>
+                <button type="button" className="zg-link" onClick={() => setSource(option.key)}>Use {option.label} ({option.unit})</button>
+                <small> {option.source}</small>
+              </div>
+            ))}
+            {factorSearch.trim().length >= 3 && !suggested.length && <p>No matching factor in the library. Review the activity and unit or supply a documented custom factor.</p>}
+          </details>
+        )}
         {custom && (
           <>
             <div className="zg-pair">

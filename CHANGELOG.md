@@ -1,5 +1,12 @@
 # ZeroGraph release history
 
+## 1.3.0
+
+- Published a read-only sample inventory and one saved electricity estimate per verified account.
+- Required an active subscription for company inventories, reports and team tools. Confirmed manual payments can activate access while online checkout is paused.
+- Added ISO 14064-1:2018 purpose, intended audience and significance criteria to inventory review and issued reports. Updated the public report verification guidance.
+- Expanded the landing page and added recurring imports, supplier follow-ups and reporting workpapers for product footprints, electricity, group inventory, reduction plans and risk assessment.
+
 ## 1.2.0
 
 - Added annual energy, water and waste inputs and BRSR disclosure exports, including discharge destinations, waste categories and disposal methods.

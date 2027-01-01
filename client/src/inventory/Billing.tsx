@@ -37,8 +37,7 @@ export default function Billing() {
               </li>
             </ul>
             <p>
-              Your first organization includes a 30-day trial with no automatic
-              charge. Contact us to arrange access or discuss your renewal.
+              Use the one-time electricity estimate with a verified account. Full workspace access requires a subscription. Contact us to arrange access or discuss your renewal.
             </p>
             <div className="lp-flex">
               <Link to="/terms">Payment terms</Link>

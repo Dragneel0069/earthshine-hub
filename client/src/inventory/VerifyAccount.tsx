@@ -39,13 +39,13 @@ export function VerifyAccount({ email }: { email: string }) {
       <p style={{ overflowWrap: "anywhere" }}>
         {sent
           ? "Open the sign-in link sent to "
-          : "To access company data, confirm this sign-in with a secure link sent to "}
+          : "Confirm this sign-in with a secure link sent to "}
         <b>{email}</b>.
       </p>
       {sent && (
         <p role="status">
           Open the newest link in this browser on this device. It will take you
-          to your dashboard.
+          back to ZeroGraph.
         </p>
       )}
       {error && (

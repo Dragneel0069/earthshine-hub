@@ -92,15 +92,15 @@ begin
  order by s.created_at desc limit 1;
  perform set_config('request.jwt.claims',jsonb_build_object('sub',e.uid,'session_id',e.sid)::text,true);
  begin perform public.zg_operations('load');raise exception 'Wrong account';exception when insufficient_privilege then null;end;
- if public.zg_workspace('plan',e.org)->>'state'<>'trial' then raise exception 'Expected free trial';end if;
+ if public.zg_workspace('plan',e.org)->>'state'<>'active' then raise exception 'Expected active fixture subscription';end if;
  perform public.zg_workspace('schedule',e.org,'{"reminder":true,"schedule":true}');
  perform zg_private.maintain(); select count(*) into n from zg_private.archives;
  perform zg_private.maintain();
  if n=0 or n<>(select count(*) from zg_private.archives) or not exists(select from zg_private.monthly_alerts where org=e.org) then raise exception 'Missing or duplicate daily schedule'; end if;
  select id into strict id1 from zg_private.archives where org=e.org limit 1;
  if jsonb_array_length(public.zg_workspace('read',e.org,jsonb_build_object('id',id1))->'rows')<1 then raise exception 'No backup data';end if;
- update public.organizations set created_at=now()-interval '31 days' where id=e.org;
- if public.zg_workspace('plan',e.org)->>'state'<>'expired' then raise exception 'Trial still active';end if;
+ update zg_private.subscription_access set paid_until=now()-interval '1 second' where org=e.org;
+ if public.zg_workspace('plan',e.org)->>'state'<>'expired' then raise exception 'Expired subscription still active';end if;
  begin update public.emissions_records set org_id=e.org where org_id=e.org;raise exception 'Unexpected edit';exception when insufficient_privilege then null;end;
  insert into public.business_subscriptions(org_id,plan_id,subscription_id,cadence,paid_until,paid_count,provider_state)
  values(e.org,'plan_Example','sub_Example','yearly',now()+interval '365 days',1,'active') returning id into id1;
@@ -136,4 +136,4 @@ begin
 end $$;
 rollback to operations_check;
 \echo PASS owner is JK Singh, anonymous and wrong Google account denied, unverified identity and OTP denied, verified identity bound once, mismatched principal denied
-\echo PASS daily snapshots, reminder, trial expiry, annual payment and MRR, receipt, Google-only owner, ticket, review and audit
+\echo PASS daily snapshots, reminder, subscription expiry, annual payment and MRR, receipt, Google-only owner, ticket, review and audit

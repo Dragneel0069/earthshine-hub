@@ -99,7 +99,7 @@ We reserve the right to investigate and take appropriate action against anyone w
     title: "7. Payment Terms",
     content: `**Subscription Plans** · Certain features require a paid subscription. By subscribing, you agree to pay all applicable fees as described on our pricing page.
 
-**Billing** · Online payments are paused. Contact us to arrange Business access, discuss a renewal or request cancellation. The listed price is ₹2,999 per organization each month or ₹29,990 per year. Your first organization includes a 30-day trial without automatic payment. After expiry, existing inventories and exports remain available to authorized members. Renew to create or edit cloud records. All fees are non-refundable except as required by law.
+**Billing** · Online payments are paused. Contact us to arrange Business access, discuss a renewal or request cancellation. The listed price is ₹2,999 per organization each month or ₹29,990 per year. The fictional demo is public. Each verified account can generate and retrieve one personal grid electricity estimate. An active subscription gives your authorized members access to the company workspace and its exports. Renew to regain access after expiry. All fees are non-refundable except as required by law.
 
 **Price Changes** · We may change our prices at any time. Price changes will take effect at the start of your next billing cycle.
 

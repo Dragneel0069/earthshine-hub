@@ -2,7 +2,7 @@
 import re
 import shutil
 import sys
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -41,34 +41,8 @@ with sync_playwright() as pw:
     print("PASS enquiry-only billing, no provider requests")
 
     visit("/factors")
-    year = page.get_by_role("combobox", name="Financial year", exact=True)
-    year.select_option("2024")
-    links = page.locator('a[href*="calculator?factor="]')
-    assert links.count() > 0
-    for href in links.evaluate_all("links => links.map(link => link.href)"):
-        assert parse_qs(urlparse(href).query)["year"] == ["2024"]
-    page.locator('a[href*="factor=grid&"]').click()
-    expect(year).to_have_value("2024")
-    url = page.url
-
-    def check_grid(pg):
-        expect(pg.get_by_label("Activity type")).to_have_value("grid")
-        expect(pg.get_by_role("combobox", name="Financial year", exact=True)).to_have_value("2024")
-        pg.get_by_label("Quantity").first.fill("1000")
-        expect(pg.locator(".zg-result")).to_contain_text("710 kg")
-
-    check_grid(page)
-    page.reload(wait_until="domcontentloaded")
-    check_grid(page)
-    tab = context.new_page()
-    tab.goto(url, wait_until="domcontentloaded")
-    check_grid(tab)
-    tab.close()
-    year.select_option("2025")
-    expect(page.locator(".zg-result")).to_contain_text("675 kg")
-    page.reload(wait_until="domcontentloaded")
-    expect(year).to_have_value("2025")
-    print("PASS financial year preserved on reload, new tab and manual change")
+    expect(page).to_have_url(re.compile("/demo$"))
+    expect(page.get_by_role("heading", name="Explore a sample inventory")).to_be_visible()
 
     page.set_viewport_size({"width": 390, "height": 844})
     visit("/")
@@ -80,7 +54,7 @@ with sync_playwright() as pw:
     expect(menu).not_to_have_attribute("open", "")
     expect(toggle).to_be_focused()
     toggle.click()
-    menu.get_by_role("link", name="Platform").click()
+    menu.get_by_role("link", name="Features").click()
     expect(page).to_have_url(re.compile(r"/#platform$"))
     expect(menu).not_to_have_attribute("open", "")
     expect(page.locator("#platform")).to_be_in_viewport()

@@ -124,7 +124,7 @@ const Signup = () => {
               Build your carbon inventory
             </p>
             <p className="text-muted-foreground text-lg mb-8">
-              Bring your activity data and emission factors together in a shared company inventory.
+              Explore a sample and save one estimate. Subscribe to bring your team’s activity data together in one company inventory.
             </p>
             <ul className="space-y-4">
               {benefits.map((benefit, index) => (
@@ -144,7 +144,7 @@ const Signup = () => {
               </div>
               <h1 className="text-2xl font-display font-semibold leading-none tracking-tight">Create an account</h1>
               <CardDescription>
-                Verify your email to open a shared workspace.
+                Verify your sign-in to save your free electricity estimate. Shared company workspaces require a subscription.
               </CardDescription>
             </CardHeader>
             <CardContent>
