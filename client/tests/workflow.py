@@ -1,7 +1,7 @@
 """Run against a local production build using the preview port or path to the portable HTML file."""
 
 import shutil, tempfile
-import sys, csv, pathlib, math
+import sys, csv, pathlib, math, re, time
 from playwright.sync_api import sync_playwright, expect
 
 artifacts = tempfile.TemporaryDirectory()
@@ -83,6 +83,56 @@ with sync_playwright() as p:
             sum(float(r["kg_co2e"]) for r in rows), 1193920.82724
         )
         page.keyboard.press("Escape")
+        expect(btn("Create workspace")).to_have_count(0)
+        link("Sign in to create a workspace").click()
+        expect(page).to_have_url(re.compile(r"/login$"))
+        page.goto(url + "/settings")
+        expect(btn("Create browser workspace")).to_have_count(0)
+        expect(page.get_by_label("Restore a ZeroGraph backup")).to_have_count(0)
+        page.locator(".zg-switch").click()
+        expect(page.get_by_role("dialog").get_by_role("link", name="Sign in to create a workspace")).to_be_visible()
+        assert page.evaluate('!localStorage.getItem("zerograph.inventory.v1")')
+        print("PASS guests cannot create or restore a workspace")
+        if portable:
+            sys.exit(0)
+
+        # A fixture session lets the following workflow check browser workspaces
+        # without creating an account or hitting a live backend.
+        key = "sb-zerograph-test-auth-token"
+        user = {"id": "test-creator", "aud": "authenticated", "email": "creator@example.test"}
+        session = {"access_token": "fixture-session", "refresh_token": "fixture-refresh",
+                   "expires_at": int(time.time()) + 3600, "user": user}
+        verified = False
+
+        def auth_fixture(route):
+            path = route.request.url.split("?", 1)[0]
+            headers = {"access-control-allow-origin": "*"}
+            if route.request.method == "OPTIONS":
+                return route.fulfill(status=204, headers={
+                    **headers, "access-control-allow-methods": "GET,POST,OPTIONS",
+                    "access-control-allow-headers": "*",
+                })
+            if path.endswith("/rest/v1/rpc/workspace_session"):
+                return route.fulfill(json=verified, headers=headers)
+            if path.endswith("/rest/v1/organization_members"):
+                return route.fulfill(json=[], headers=headers)
+            if path.endswith("/auth/v1/user"):
+                return route.fulfill(json=user, headers=headers)
+            return route.fulfill(status=404, json={}, headers=headers)
+        page.route("https://zerograph-test.supabase.co/**", auth_fixture)
+        page.evaluate("([key, session]) => localStorage.setItem(key, JSON.stringify(session))", [key, session])
+        page.goto(url + "/dashboard")
+        expect(page.get_by_role("heading", name="Verify your email")).to_be_visible()
+        page.goto(url + "/demo")
+        expect(btn("Create workspace")).to_have_count(0)
+        verified = True
+        page.reload()
+
+        def open_saved_workspace(name):
+            page.goto(url + "/demo")
+            page.locator(".zg-switch").click()
+            page.get_by_role("dialog").locator(".zg-option").filter(has_text=name).click()
+
         btn("Create workspace").click()
         dialog = page.get_by_role("dialog")
         dialog.get_by_label("Organization name").fill("Coastal Energy")
@@ -96,7 +146,7 @@ with sync_playwright() as p:
         snap("entry")
         btn("Add activity", dialog).click()
         expect(page.locator(".zg-figure")).to_contain_text("0.675")
-        page.reload()
+        open_saved_workspace("Coastal Energy")
         expect(page.locator(".zg-figure")).to_contain_text("0.675")
         btn("Grid electricity").click()
         dialog.get_by_label("Quantity").fill("2000")
@@ -107,7 +157,7 @@ with sync_playwright() as p:
         link("Reports").click()
         page.reload()
         expect(page.locator(".zg-switch")).to_contain_text("Demo workspace")
-        page.goto(url + "/dashboard")
+        open_saved_workspace("Coastal Energy")
         expect(page.locator(".zg-switch")).to_contain_text("Coastal Energy")
         expect(page.locator(".zg-figure")).to_contain_text("1.35")
         print("CRUD, demo isolation and persistence ok")
@@ -155,6 +205,7 @@ with sync_playwright() as p:
         link("Reduction plan").click()
         page.locator("input[type=range]").first.fill("50")
         print("filters and reduction scenario ok")
+        page.evaluate("(key) => localStorage.removeItem(key)", key)
         for route in [
             "/",
             "/platform",

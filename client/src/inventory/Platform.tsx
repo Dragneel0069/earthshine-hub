@@ -492,7 +492,7 @@ function Pricing({ full = false }: { full?: boolean }) {
 const questions = [
   [
     "Do I need an account to try ZeroGraph?",
-    "No. You can explore the fictional demo, calculate emissions and create a workspace in your browser without a credit card. Sign in to work with teammates.",
+    "You can explore the fictional demo and try the calculator. A verified sign-in is required to create your own workspace.",
   ],
   [
     "Can I import my existing spreadsheet?",

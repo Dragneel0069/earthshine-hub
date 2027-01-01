@@ -44,11 +44,11 @@ function LocalOnly() {
       <section className="zg-card zg-pad zg-stack">
         <h1>Local edition</h1>
         <p>
-          Account access requires a configured Supabase project. Your
-          calculator, reports and browser workspaces are available here.
+          Account access and workspace creation require a configured Supabase
+          project. You can explore the sample inventory here.
         </p>
-        <Link to="/dashboard" className="zg-btn primary">
-          Open dashboard
+        <Link to="/demo" className="zg-btn primary">
+          Explore demo
         </Link>
       </section>
     </main>

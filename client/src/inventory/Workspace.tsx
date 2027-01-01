@@ -143,12 +143,6 @@ function NewWorkspace({
       <button disabled={busy} className="zg-btn primary">
         Create workspace <ArrowRight size={16} />
       </button>
-      {!online && !w.user && (
-        <p>
-          For an account workspace, <Link to="/signup">sign up</Link> or{" "}
-          <Link to="/login">sign in</Link>.
-        </p>
-      )}
     </form>
   );
 }
@@ -394,14 +388,16 @@ export default function Inventory() {
             <Leaf size={20} />
             <b>Try your own data</b>
             <p>Start with a blank workspace for your business.</p>
-            <button
-              onClick={() => {
+            {w.canManageWorkspaces ? (
+              <button onClick={() => {
                 setMobile(false);
                 setModal("create");
-              }}
-            >
-              Create workspace <ArrowRight size={15} />
-            </button>
+              }}>
+                Create workspace <ArrowRight size={15} />
+              </button>
+            ) : (
+              <Link to="/login">Sign in to create a workspace <ArrowRight size={15} /></Link>
+            )}
           </div>
         )}
         <nav aria-label="More">{nav(7, 9)}</nav>
@@ -569,12 +565,13 @@ export default function Inventory() {
                 <button onClick={() => setModal("switch")} className="zg-btn">
                   Switch workspace
                 </button>
-                <button
-                  onClick={() => setModal("create")}
-                  className="zg-btn primary"
-                >
-                  Create browser workspace
-                </button>
+                {w.canManageWorkspaces ? (
+                  <button onClick={() => setModal("create")} className="zg-btn primary">
+                    Create browser workspace
+                  </button>
+                ) : (
+                  <Link className="zg-btn primary" to="/login">Sign in to create a workspace</Link>
+                )}
                 {!w.cloud && <Calendar />}
                 {!w.cloud && <LocalBackup w={w} done={home} />}
                 {!w.cloud && (
@@ -694,7 +691,7 @@ export default function Inventory() {
             <ActivityForm w={w} item={item} onDone={close} />
           )}
           {modal === "export" && <Export w={w} summary={s} />}
-          {modal === "create" && <NewWorkspace w={w} done={home} />}
+          {modal === "create" && (w.canManageWorkspaces ? <NewWorkspace w={w} done={home} /> : <Link to="/login">Sign in to create a workspace</Link>)}
           {modal === "switch" && (
             <div className="zg-stack">
               {w.organizations.map((o) => (
@@ -727,13 +724,13 @@ export default function Inventory() {
                   {w.id === space.id && <Check size={16} />}
                 </button>
               ))}
-              <button
-                className="zg-btn primary"
-                onClick={() => setModal("create")}
-              >
-                <Plus size={17} />
-                Create workspace
-              </button>
+              {w.canManageWorkspaces ? (
+                <button className="zg-btn primary" onClick={() => setModal("create")}>
+                  <Plus size={17} /> Create workspace
+                </button>
+              ) : (
+                <Link className="zg-btn primary" to="/login">Sign in to create a workspace</Link>
+              )}
             </div>
           )}
           {modal === "account" && (
@@ -785,8 +782,8 @@ function LocalBackup({ w, done }: { w: Workspace; done: () => void }) {
     <>
       <h2>Backup and recovery</h2>
       <p>
-        Keep a copy of all years and original factors. Restore a backup as a
-        separate browser workspace. Store your backup securely.
+        Keep a copy of all years and original factors. Sign in to restore a backup
+        as a separate browser workspace.
       </p>
       {!w.demo && (
         <button className="zg-btn" onClick={w.backup}>
@@ -794,7 +791,7 @@ function LocalBackup({ w, done }: { w: Workspace; done: () => void }) {
           Download backup
         </button>
       )}
-      <label className="zg-label">
+      {w.canManageWorkspaces && <label className="zg-label">
         Restore a ZeroGraph backup
         <input
           type="file"
@@ -815,7 +812,7 @@ function LocalBackup({ w, done }: { w: Workspace; done: () => void }) {
             }
           }}
         />
-      </label>
+      </label>}
       {error && <p role="alert">{error}</p>}
     </>
   );

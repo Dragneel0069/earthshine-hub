@@ -158,6 +158,7 @@ export function useWorkspace() {
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
   const { demo: inDemo, page, link } = workspaceRoute(pathname);
+  const canManageWorkspaces = !!user && !authLoading && !orgLoading && !verificationRequired && !orgError;
   const cloud = !!user && !privateMode && !inDemo;
   const org =
     user &&
@@ -179,14 +180,14 @@ export function useWorkspace() {
     refetchInterval: 120000,
     queryFn: () => workspaceAction<Plan>("plan", org.id),
   });
-  const canEdit =
-    !cloud ||
-    (canView &&
+  const canEdit = cloud
+    ? canView &&
       writer &&
       !!access.data &&
       !access.isError &&
       access.data.state !== "expired" &&
-      membership.permissions.includes("can_edit_emissions"));
+      membership.permissions.includes("can_edit_emissions")
+    : inDemo || canManageWorkspaces;
   const canExport =
     !cloud ||
     (canView &&
@@ -292,9 +293,10 @@ export function useWorkspace() {
     setChoice(undefined);
   }
   async function create(name: string, online = false) {
+    if (!canManageWorkspaces) throw Error("Verify your sign-in to create a workspace.");
     if (!name.trim()) throw Error("Enter a workspace name.");
     if (online) {
-      if (!user || org || verificationRequired || orgError)
+      if (org)
         throw Error("Sign in to create your organization.");
       const { error } = await supabase
         .from("organizations")
@@ -337,6 +339,7 @@ export function useWorkspace() {
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
   function restore(text: string) {
+    if (!canManageWorkspaces) throw Error("Verify your sign-in to restore a workspace.");
     if (cloud) throw Error("Choose a local workspace first.");
     const recovered = restoreText(text);
     const space = {
@@ -436,6 +439,7 @@ export function useWorkspace() {
     access: cloud ? access.data : undefined,
     accessError: cloud && access.isError,
     canEdit,
+    canManageWorkspaces,
     canExport,
     verifyExport,
     role: cloud ? membership?.org_role : undefined,
