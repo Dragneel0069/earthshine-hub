@@ -120,7 +120,7 @@ with sync_playwright() as p:
                 )
             if path in ("/", "/contact"):
                 assert contact in metadata
-                assert "JK Singh" in text
+                assert "JK Singh" not in text
             if path == "/tools/industry":
                 page.get_by_label("Financial year").select_option("2025")
                 expect(page.locator("#subtotal")).to_contain_text("Enter a quantity")

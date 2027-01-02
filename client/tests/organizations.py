@@ -299,9 +299,10 @@ with sync_playwright() as p:
         page.locator(".zg-person").click()
         page.get_by_role("link", name="Business operations").click()
         expect(page.locator(".launch-owner")).to_contain_text(
-            "JK Singh · Owner · zerograph.in@gmail.com"
+            "Owner · zerograph.in@gmail.com"
         )
-        print("PASS owner link, name and email on the authorized dashboard fixture")
+        expect(page.locator("body")).not_to_contain_text("JK Singh")
+        print("PASS owner link and email on the authorized dashboard fixture")
 
         def tab(name):
             btn = page.get_by_role("button", name=name, exact=True)

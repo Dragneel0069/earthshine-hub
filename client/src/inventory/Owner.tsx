@@ -12,7 +12,6 @@ import {
   type Ticket,
   type Fields,
 } from "./operations";
-import { ownerName } from "@/lib/contact";
 import "./launch.css";
 
 type Line = Record<string, string | number | boolean>;
@@ -184,7 +183,7 @@ function OfficeView({ id }: { id: string }) {
   return (
     <>
       <p className="launch-owner">
-        <strong>{query.data.profile.name}</strong> · Owner ·{" "}
+        <strong>Owner</strong> ·{" "}
         {query.data.profile.email}
       </p>
       <div className="zg-between">
@@ -493,8 +492,7 @@ export default function Owner() {
           <section className="zg-card zg-pad zg-stack">
             <h2>Private dashboard</h2>
             <p>
-              Sign in with the Google account for {ownerName}, the owner of
-              ZeroGraph.
+              Sign in with the designated owner’s Google account.
             </p>
             <Link to="/login" className="zg-btn primary">
               Sign in

@@ -41,8 +41,7 @@ with sync_playwright() as pw:
         text = page.locator("body").inner_text()
         if path in ["/terms", "/privacy", "/help", "/contact"]:
             assert mail in text, path
-        if path in ["/", "/owner", "/contact"]:
-            assert owner in text, path
+        assert owner.casefold() not in page.content().casefold(), path
         if path in ["/", "/contact"]:
             tags = " ".join(
                 page.locator('script[type="application/ld+json"]').all_text_contents()
@@ -55,7 +54,7 @@ with sync_playwright() as pw:
         ):
             assert urlsplit(url).path == mail, url
         print(
-            "PASS", path, r.status, "owner", owner in text, "addresses", sorted(emails)
+            "PASS", path, r.status, "owner name hidden", "addresses", sorted(emails)
         )
         if path == "/contact":
             page.get_by_label("Your name").fill("Example visitor")
