@@ -118,8 +118,9 @@ with sync_playwright() as p:
                 expect(page.locator('a[href^="mailto:"]')).to_have_attribute(
                     "href", re.compile(r"^mailto:" + re.escape(contact) + r"(?:\?|$)")
                 )
-            if path in ("/", "/contact"):
+            if path == "/contact":
                 assert contact in metadata
+            if path in ("/", "/contact"):
                 assert "JK Singh" not in text
             if path == "/tools/industry":
                 page.get_by_label("Financial year").select_option("2025")

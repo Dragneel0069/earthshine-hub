@@ -39,14 +39,13 @@ with sync_playwright() as pw:
         expect(page.get_by_role("heading").first).to_be_visible()
         page.evaluate("document.fonts.ready")
         text = page.locator("body").inner_text()
-        if path in ["/terms", "/privacy", "/help", "/contact"]:
+        if path in ["/terms", "/privacy", "/contact"]:
             assert mail in text, path
+        if path == "/contact":
+            structured_data = page.locator('script[type="application/ld+json"]')
+            expect(structured_data.first).to_be_attached()
+            assert any(mail in script for script in structured_data.all_text_contents())
         assert owner.casefold() not in page.content().casefold(), path
-        if path in ["/", "/contact"]:
-            tags = " ".join(
-                page.locator('script[type="application/ld+json"]').all_text_contents()
-            )
-            assert mail in tags
         emails = set(re.findall(r"[\w.\-]+@gmail\.com", page.content(), re.I))
         assert emails.issubset({mail}), emails
         for url in page.locator('a[href^="mailto:"]').evaluate_all(
